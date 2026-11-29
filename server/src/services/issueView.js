@@ -26,6 +26,9 @@ export const summary = (issue) => ({
   createdAt: issue.createdAt,
 });
 
+const timeline = (history = []) =>
+  history.map((h) => ({ status: h.status, at: h.at, role: h.role ?? null, note: h.note ?? null }));
+
 /** Staff queue row: what staff need to find and fix it, still without the reporter's identity. */
 export const staffItem = (issue) => ({
   ...summary(issue),
@@ -37,6 +40,7 @@ export const staffItem = (issue) => ({
   holdReason: issue.holdReason ?? null,
   publicHidden: issue.publicHidden ?? false,
   supportCount: issue.supportCount ?? 0,
+  timeline: timeline(issue.statusHistory), // the drawer's History tab; roles, never people
 });
 
 // ~110 m: enough to show the street on a map, not the doorstep (M4-PUB).
@@ -64,9 +68,6 @@ export const publicItem = (issue) => ({
 });
 
 /** Status history with the actor's role only (M1 rows have no role: null). */
-const timeline = (history = []) =>
-  history.map((h) => ({ status: h.status, at: h.at, role: h.role ?? null, note: h.note ?? null }));
-
 /** The reporter's tracking page (and every write's answer). */
 export async function detail(issue) {
   const dept = issue.departmentId

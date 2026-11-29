@@ -57,5 +57,13 @@
   "staff.visibility.hint": "यह सिर्फ़ कर्मचारी और ऑडिट लॉग देखते हैं। शिकायतकर्ता अपनी शिकायत देखता रहेगा।",
   "staff.visibility.showHint": "यह अपने पिनकोड की सार्वजनिक सूची और नक्शे पर फिर दिखेगी।",
   "staff.visibility.hidden": "सार्वजनिक नक्शे से छिपाया गया",
-  "staff.visibility.shown": "सार्वजनिक नक्शे पर वापस"
+  "staff.visibility.shown": "सार्वजनिक नक्शे पर वापस",
+  "staff.tab.details": "विवरण",
+  "staff.tab.photos": "फ़ोटो",
+  "staff.tab.history": "इतिहास",
+  "staff.tab.label": "शिकायत के हिस्से",
+  "staff.tab.noPhotos": "अभी कोई फ़ोटो नहीं।",
+  "staff.next.assigned": "स्वीकार करें",
+  "staff.next.in_progress": "काम शुरू करें",
+  "staff.next.resolved": "ठीक हुआ बताएं"
 }

@@ -49,7 +49,8 @@ async function openResolvePanel(page, api) {
   api.answers.me = STAFF_ME;
   await page.goto("/staff");
   await page.getByRole("button", { name: /Deep pothole/ }).click();
-  await page.getByRole("button", { name: "Change status" }).click();
+  // In progress has one next step, so it is the drawer's main button.
+  await page.getByRole("button", { name: "Mark fixed" }).click();
   await expect(page.getByRole("radio", { name: "Resolved" })).toBeChecked();
 }
 

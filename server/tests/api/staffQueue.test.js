@@ -52,6 +52,11 @@ describe("GET /api/staff/issues", () => {
       location: { lat: 31.38, lng: 75.38 },
       version: 0,
     });
+    // The drawer's History tab: status, time, role and note, never who.
+    expect(res.body.items[0].timeline).toEqual([
+      expect.objectContaining({ status: "submitted", role: expect.anything() }),
+    ]);
+    expect(res.body.items[0].timeline[0]).not.toHaveProperty("by");
     expect(res.body.items[0]).not.toHaveProperty("reporterId");
   });
 

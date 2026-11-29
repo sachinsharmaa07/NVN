@@ -57,5 +57,13 @@
   "staff.visibility.hint": "Only staff and the audit log see this. The reporter still sees their ticket.",
   "staff.visibility.showHint": "It will appear again in the public list and map for its pincode.",
   "staff.visibility.hidden": "Hidden from the public map",
-  "staff.visibility.shown": "Back on the public map"
+  "staff.visibility.shown": "Back on the public map",
+  "staff.tab.details": "Details",
+  "staff.tab.photos": "Photos",
+  "staff.tab.history": "History",
+  "staff.tab.label": "Issue sections",
+  "staff.tab.noPhotos": "No photos yet.",
+  "staff.next.assigned": "Accept",
+  "staff.next.in_progress": "Start work",
+  "staff.next.resolved": "Mark fixed"
 }

@@ -59,10 +59,11 @@ function NoteField({ id, label, value, onChange, hint }) {
   );
 }
 
-export function StatusPanel({ issue, onDone }) {
+export function StatusPanel({ issue, onDone, initial }) {
   const { user } = useAuth();
   const options = nextStatuses(issue, user.role);
-  const [status, setStatus] = useState(options[0] ?? "");
+  // `initial`: the next-step button already said which status ("Start work" -> in_progress).
+  const [status, setStatus] = useState(options.includes(initial) ? initial : (options[0] ?? ""));
   const [note, setNote] = useState("");
   const uploads = usePhotoUploads();
   const { submit, error, pending } = useStaffSubmit(issue, onDone);

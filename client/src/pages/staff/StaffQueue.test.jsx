@@ -53,11 +53,14 @@ describe("Staff queue", () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it("opens a row in the drawer and offers only the next status", async () => {
+  it("opens a row in the drawer; the next step is the one button and offers only that status", async () => {
     setup();
     fireEvent.click(await screen.findByRole("button", { name: /Deep pothole/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "Change status" }));
+    // One possible status: its own button ("Start work"), no separate "Change status".
+    expect(screen.queryByRole("button", { name: "Change status" })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Start work" }));
     expect(screen.getAllByRole("radio").map((r) => r.value)).toEqual(["in_progress"]);
+    expect(screen.getByRole("radio", { name: "In progress" })).toBeChecked();
   });
 
   it("a 409 says so, keeps the panel and refetches the queue", async () => {
@@ -65,7 +68,7 @@ describe("Staff queue", () => {
       "/status": [409, { error: { code: "CONFLICT", message: "x" } }],
     });
     fireEvent.click(await screen.findByRole("button", { name: /Deep pothole/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "Change status" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Start work" }));
     fireEvent.click(screen.getByRole("button", { name: "Save status" }));
     const sent = await waitFor(() => {
       const call = spy.mock.calls.find(([u]) => String(u).includes("/status"));

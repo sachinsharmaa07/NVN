@@ -18,13 +18,13 @@ import { PageHeader } from "@/components/system/PageHeader";
 import { StatusBadge } from "@/components/system/StatusBadge";
 import { SlaCountdown } from "@/components/system/SlaCountdown";
 import { StatusTimeline } from "@/components/system/StatusTimeline";
+import { stepsOf } from "@/components/issues/timelineSteps";
 import { TicketId } from "@/components/system/TicketId";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIssue } from "@/hooks/useIssues";
 import { t } from "@/i18n/t";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { roleName } from "@/lib/roles";
 
 // Same centred max-w-6xl frame as every other page, so the title starts at the same x (review m12);
 // the ticket itself stays a readable max-w-2xl column, aligned left.
@@ -33,17 +33,6 @@ const frame =
 
 // Leaflet only loads when a ticket with a pin opens (spec §8.4); the box keeps its 200 px meanwhile.
 const IssueMap = lazy(() => import("@/components/issues/IssueMap"));
-
-// Oldest first; the last entry is where the ticket is now. Who did it is a role, never a person.
-const stepsOf = (timeline) =>
-  timeline.map((entry, index) => ({
-    status: entry.status,
-    at: entry.role
-      ? t("issues.timeline.by", { date: formatDateTime(entry.at), who: roleName(entry.role) })
-      : formatDateTime(entry.at),
-    note: entry.note,
-    state: index === timeline.length - 1 ? "current" : "done",
-  }));
 
 function NotFound() {
   return (
