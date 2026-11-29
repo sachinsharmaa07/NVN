@@ -85,4 +85,13 @@ describe("GET /api/pincodes/:pin/issues", () => {
     const res = await request(app).get("/api/pincodes/144601/issues");
     expect(res.body.items[0].title).toBe("Car [hidden] on drain, call [hidden]");
   });
+
+  it("shows a photo only when the reporter opted in (M5-PHOTO)", async () => {
+    const photo = [{ publicId: "nivaran/test/reports/p1", width: 10, height: 10 }];
+    await makeIssue(w, { photos: photo, createdAt: new Date(Date.parse("2026-11-20T00:00:00Z")) });
+    await makeIssue(w, { photos: photo, photosPublic: true });
+    const res = await request(app).get("/api/pincodes/144601/issues");
+    expect(res.body.items[0].photo).toMatch(/nivaran\/test\/reports\/p1$/);
+    expect(res.body.items[1].photo).toBeNull();
+  });
 });

@@ -85,5 +85,7 @@
   "report.startOver.title": "Start this report again?",
   "report.startOver.body": "Your pincode, pin and photos will be cleared.",
   "report.startOver.confirm": "Start over",
-  "report.startOver.keep": "Keep my report"
+  "report.startOver.keep": "Keep my report",
+  "report.details.photosPublicLabel": "Show my photo on the public map",
+  "report.details.photosPublicHint": "Anyone can see it. Faces and number plates in the photo stay visible."
 }

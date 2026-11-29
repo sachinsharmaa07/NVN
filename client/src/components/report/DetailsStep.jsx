@@ -31,6 +31,7 @@ export function DetailsStep({ draft, uploads, submit, onBack, onSubmit }) {
     category: draft.category ?? "",
     title: draft.title ?? "",
     description: draft.description ?? "",
+    photosPublic: draft.photosPublic ?? false, // M5-PHOTO, off by default
   });
   const [tried, setTried] = useState(false);
   const titleRef = useRef(null);
@@ -108,6 +109,26 @@ export function DetailsStep({ draft, uploads, submit, onBack, onSubmit }) {
         </div>
 
         <PhotoPicker uploads={uploads} />
+        {uploads.publicIds.length > 0 && (
+          <div className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              id={`${id}-photos-public`}
+              checked={fields.photosPublic}
+              onChange={(e) => set("photosPublic")(e.target.checked)}
+              aria-describedby={`${id}-photos-public-hint`}
+              className="mt-1 size-5 shrink-0 accent-primary"
+            />
+            <div className="flex flex-col gap-1">
+              <label htmlFor={`${id}-photos-public`} className="font-medium">
+                {t("report.details.photosPublicLabel")}
+              </label>
+              <p id={`${id}-photos-public-hint`} className="text-sm text-muted-foreground">
+                {t("report.details.photosPublicHint")}
+              </p>
+            </div>
+          </div>
+        )}
 
         <section aria-labelledby={`${id}-review`} className="panel flex flex-col gap-3 p-4 md:p-6">
           <h2 id={`${id}-review`} className="font-display text-xl font-semibold">

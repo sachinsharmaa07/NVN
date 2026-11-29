@@ -55,7 +55,9 @@ export const publicItem = (issue) => ({
     lat: coarse(issue.location.coordinates[1]),
     lng: coarse(issue.location.coordinates[0]),
   },
-  photo: issue.photos?.length ? photos(issue.photos.slice(0, 1))[0].url : null,
+  // M5-PHOTO: only when the reporter opted in.
+  photo:
+    issue.photosPublic && issue.photos?.length ? photos(issue.photos.slice(0, 1))[0].url : null,
 });
 
 /** Status history with the actor's role only (M1 rows have no role: null). */
@@ -70,6 +72,7 @@ export async function detail(issue) {
   return {
     ...summary(issue),
     precision: issue.precision,
+    photosPublic: issue.photosPublic ?? false,
     department: dept ? { id: String(dept._id), name: dept.name } : null,
     photos: photos(issue.photos),
     afterPhotos: photos(issue.afterPhotos),

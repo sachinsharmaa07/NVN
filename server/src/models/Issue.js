@@ -74,6 +74,8 @@ const issueSchema = new mongoose.Schema(
       default: [],
       validate: { validator: (v) => v.length <= MAX_PHOTOS, message: "at most 3 photos" },
     },
+    // M5-PHOTO: the reporter's photos appear in public lists only when they opted in.
+    photosPublic: { type: Boolean, default: false },
     status: { type: String, enum: ISSUE_STATUSES, required: true, default: "submitted" },
     statusHistory: { type: [historySchema], default: [] },
     afterPhotos: {

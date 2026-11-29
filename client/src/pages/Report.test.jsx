@@ -160,6 +160,7 @@ describe("Report step 3: submit", () => {
       category: "pothole",
       title: "Deep pothole",
       description: "A deep pothole outside the bus stand.",
+      photosPublic: false,
       photos: [],
     });
     expect(sessionStorage.getItem("nivaran.report.draft")).toBeNull();

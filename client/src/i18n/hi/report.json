@@ -85,5 +85,7 @@
   "report.startOver.title": "यह रिपोर्ट फिर से शुरू करें?",
   "report.startOver.body": "आपका पिनकोड, पिन और फ़ोटो हटा दिए जाएँगे।",
   "report.startOver.confirm": "फिर से शुरू करें",
-  "report.startOver.keep": "मेरी रिपोर्ट रखें"
+  "report.startOver.keep": "मेरी रिपोर्ट रखें",
+  "report.details.photosPublicLabel": "मेरी फ़ोटो सार्वजनिक नक्शे पर दिखाएँ",
+  "report.details.photosPublicHint": "इसे कोई भी देख सकता है। फ़ोटो में चेहरे और नंबर प्लेट दिखते रहेंगे।"
 }

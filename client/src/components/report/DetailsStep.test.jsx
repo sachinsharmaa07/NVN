@@ -81,6 +81,7 @@ describe("Report step 3: details", () => {
       category: "garbage",
       title: "Garbage pile",
       description: "Pile by the school gate, three days old.",
+      photosPublic: false,
     });
     expect(JSON.parse(sessionStorage.getItem("nivaran.report.draft"))).toMatchObject({
       category: "garbage",
