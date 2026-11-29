@@ -142,4 +142,39 @@ describe("blog", () => {
       .send({ ...draft, pincode: "999999" });
     expect(unknown.status).toBe(404);
   });
+
+  it("keeps the area filter on the next page (cursor and area both apply)", async () => {
+    const pub = { status: "published" };
+    const statePost = (title) =>
+      as(app, w.state, MFA)
+        .post("/api/admin/blog")
+        .send({ ...draft, ...pub, scope: "state", pincode: undefined, title });
+    // Oldest to newest: Punjab one, the Pune-only post, Punjab two.
+    await statePost("Punjab one");
+    await as(app, w.admin2, MFA)
+      .post("/api/admin/blog")
+      .send({ ...draft, ...pub, pincode: "411001", title: "Pune only post" });
+    await statePost("Punjab two");
+    const first = await request(app).get("/api/blog?pincode=144601&limit=1");
+    const next = await request(app).get(
+      `/api/blog?pincode=144601&limit=1&cursor=${first.body.nextCursor}`,
+    );
+    expect(first.body.items.map((p) => p.title)).toEqual(["Punjab two"]);
+    expect(next.body.items.map((p) => p.title)).toEqual(["Punjab one"]);
+  });
+
+  it("deletes your own post (audited), not someone else's; shows state names", async () => {
+    const made = await as(app, w.state, MFA)
+      .post("/api/admin/blog")
+      .send({ ...draft, status: "published", scope: "state", pincode: undefined });
+    expect(made.body.stateName).toBe("Punjab");
+    expect((await as(app, w.admin, MFA).delete(`/api/admin/blog/${made.body.id}`)).status).toBe(
+      404,
+    );
+    expect((await as(app, w.state, MFA).delete(`/api/admin/blog/${made.body.id}`)).status).toBe(
+      204,
+    );
+    expect((await request(app).get(`/api/blog/${made.body.slug}`)).status).toBe(404);
+    expect(await AuditLog.exists({ action: "blog.delete" })).toBeTruthy();
+  });
 });

@@ -28,3 +28,8 @@ export async function create(req, res) {
 export async function update(req, res) {
   res.json(await blog.updatePost(req.user, req.valid.params.id, req.valid.body, ctx(req)));
 }
+
+export async function remove(req, res) {
+  await blog.deletePost(req.user, req.valid.params.id, ctx(req));
+  res.status(204).end();
+}

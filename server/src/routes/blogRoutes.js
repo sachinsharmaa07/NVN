@@ -46,3 +46,9 @@ blogAdminRoutes.patch(
   validate({ params: v.blogIdParams, body: v.updateBlogBody, query: none }),
   c.update,
 );
+blogAdminRoutes.delete(
+  "/:id",
+  ...writer,
+  validate({ params: v.blogIdParams, query: none }),
+  c.remove,
+);

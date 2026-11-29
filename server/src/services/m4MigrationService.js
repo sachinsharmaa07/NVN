@@ -16,6 +16,8 @@ export async function migrateM4Indexes({ apply = false } = {}) {
   }
   if (!apply) return report;
   for (const model of MODELS) await model.createIndexes();
+  // Posts from before blog scopes (M4-SCOPE) are for everyone.
+  await BlogPost.collection.updateMany({ scope: { $exists: false } }, { $set: { scope: "india" } });
   report.applied = true;
   return report;
 }

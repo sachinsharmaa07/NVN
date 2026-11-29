@@ -37,6 +37,7 @@ const ALLOWED_KEYS = {
   // M4-BLOG: never the title or body.
   "blog.create": ["slug", "status"],
   "blog.update": ["slug", "status"],
+  "blog.delete": ["slug", "status"],
 };
 const targetOf = (action) => action.split(".")[0];
 

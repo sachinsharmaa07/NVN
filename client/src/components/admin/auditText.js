@@ -31,6 +31,7 @@ export const AUDIT_ACTIONS = [
   "department.update",
   "blog.create",
   "blog.update",
+  "blog.delete",
 ];
 export const AUDIT_TARGETS = ["user", "issue", "post", "comment", "city", "department", "blog"];
 

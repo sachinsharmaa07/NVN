@@ -5,7 +5,7 @@ import { BlogPost } from "../models/BlogPost.js";
 import { Pincode } from "../models/Pincode.js";
 import { User } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
-import { stateCodeFor } from "../utils/india.js";
+import { stateCodeFor, stateNameFor } from "../utils/india.js";
 import { decodeCursor, pageOf } from "../utils/cursor.js";
 import { record } from "./auditService.js";
 import { forbidden, inTransaction, notFound, sameId, trusted } from "./adminUserSupport.js";
@@ -32,6 +32,7 @@ const summary = (p, author) => ({
   author: author ? { name: author.name || null, role: author.role } : null,
   scope: p.scope ?? "india",
   stateCode: p.stateCode ?? null,
+  stateName: p.stateCode ? stateNameFor(p.stateCode) : null,
   pincode: p.pincode ?? null,
 });
 const full = (p, author) => ({ ...summary(p, author), body: p.body });
@@ -49,9 +50,9 @@ const olderThan = ({ createdAt, _id }) => ({
 });
 
 async function page(filter, { cursor, limit }) {
-  const rows = await BlogPost.find(
-    cursor ? { ...filter, ...olderThan(decodeCursor(cursor)) } : filter,
-  )
+  // $and: the area filter is an $or of its own, which the cursor's $or must not overwrite.
+  const where = cursor ? { $and: [filter, olderThan(decodeCursor(cursor))] } : filter;
+  const rows = await BlogPost.find(where)
     .sort({ createdAt: -1, _id: -1 })
     .limit(limit + 1)
     .lean();
@@ -63,26 +64,26 @@ async function page(filter, { cursor, limit }) {
 /**
  * GET /api/blog: published only, newest first. `pincode`: India + that pincode's state + that pincode;
  * `state`: India + that state; neither: everything.
- * shortcut: the area filter rides on the { status, createdAt } index and filters the rest in Mongo;
- * add { status, scope, stateCode, createdAt } if blog volume ever makes that scan slow.
  */
 export async function listPublished({ pincode, state, ...q }) {
-  const filter = { status: "published" };
   let stateCode = state;
   if (pincode) {
     const pin = await Pincode.findOne({ pin: pincode }, "state").lean();
     if (!pin) throw new AppError("PINCODE_NOT_FOUND", 404, "We don't know this pincode.");
     stateCode = stateCodeFor(pin.state);
   }
-  if (pincode || state) {
-    filter.$or = [
-      { scope: "india" },
-      { scope: trusted({ $exists: false }) }, // posts from before scopes existed are for everyone
-      ...(stateCode ? [{ scope: "state", stateCode }] : []),
-      ...(pincode ? [{ scope: "pincode", pincode }] : []),
-    ];
-  }
-  return page(filter, q);
+  if (!pincode && !state) return page({ status: "published" }, q);
+  // One branch per audience, each served by its own { status, scope, ..., createdAt } index.
+  return page(
+    {
+      $or: [
+        { status: "published", scope: "india" },
+        ...(stateCode ? [{ status: "published", scope: "state", stateCode }] : []),
+        ...(pincode ? [{ status: "published", scope: "pincode", pincode }] : []),
+      ],
+    },
+    q,
+  );
 }
 
 /**
@@ -178,5 +179,14 @@ export async function updatePost(actor, id, changes, ctx = {}) {
     await p.save({ session });
     await audit(actor, ctx, "blog.update", p, { slug: p.slug, status: p.status }, session);
     return full(p.toObject(), (await authorsOf([p]))(p));
+  });
+}
+
+/** DELETE /api/admin/blog/:id: the author or super_admin; anyone else gets the same 404 as a missing post. */
+export async function deletePost(actor, id, ctx = {}) {
+  await inTransaction(async (session) => {
+    const p = await BlogPost.findOneAndDelete({ _id: id, ...ownScope(actor) }, { session }).lean();
+    if (!p) throw notFound();
+    await audit(actor, ctx, "blog.delete", p, { slug: p.slug, status: p.status }, session);
   });
 }

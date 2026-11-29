@@ -25,7 +25,11 @@ const blogPostSchema = new mongoose.Schema(
 );
 
 blogPostSchema.index({ slug: 1 }, { unique: true });
-blogPostSchema.index({ status: 1, createdAt: -1, _id: -1 }); // public list
+blogPostSchema.index({ status: 1, createdAt: -1, _id: -1 }); // public list, no area
+// The area filter's three $or branches (m5 step 10): India, a state, a pincode.
+blogPostSchema.index({ status: 1, scope: 1, createdAt: -1, _id: -1 });
+blogPostSchema.index({ status: 1, scope: 1, stateCode: 1, createdAt: -1, _id: -1 });
+blogPostSchema.index({ status: 1, scope: 1, pincode: 1, createdAt: -1, _id: -1 });
 blogPostSchema.index({ authorId: 1, createdAt: -1, _id: -1 }); // "my posts"
 
 export const BlogPost = mongoose.model("BlogPost", blogPostSchema);

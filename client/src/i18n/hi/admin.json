@@ -209,5 +209,6 @@
   "admin.audit.action.issueVisibility": "सार्वजनिक दृश्यता बदली गई",
   "admin.audit.action.blogCreate": "ब्लॉग पोस्ट बनाई गई",
   "admin.audit.action.blogUpdate": "ब्लॉग पोस्ट बदली गई",
-  "admin.audit.target.blog": "ब्लॉग पोस्ट"
+  "admin.audit.target.blog": "ब्लॉग पोस्ट",
+  "admin.audit.action.blogDelete": "ब्लॉग पोस्ट हटाई गई"
 }

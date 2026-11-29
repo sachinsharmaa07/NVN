@@ -98,6 +98,13 @@ const CODE_BY_STATE = new Map(
 /** Our state code for a state name in any common spelling, or null. */
 export const stateCodeFor = (name) => CODE_BY_STATE.get(stateKey(name)) ?? null;
 
+// "PB" -> "Punjab", "AN" -> "Andaman and Nicobar Islands" (the first spelling, title case; "and" stays small).
+export const stateNameFor = (code) =>
+  STATE_NAMES[code]?.[0]
+    .split(" ")
+    .map((w) => (w === "and" ? w : w[0].toUpperCase() + w.slice(1)))
+    .join(" ") ?? null;
+
 /** City code for a district city (decision O2): "PB" + "South West Delhi" -> "PB-SOUTH-WEST-DELHI". */
 export const districtCityCode = (stateCode, district) =>
   `${stateCode}-${String(district)

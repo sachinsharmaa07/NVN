@@ -30,6 +30,7 @@ const SERVER_ACTIONS = [
   "department.update",
   "blog.create",
   "blog.update",
+  "blog.delete",
 ];
 
 describe("audit labels", () => {
