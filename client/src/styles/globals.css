@@ -18,40 +18,40 @@
 .light {
   --radius: 1rem;
   /* UI.md §0 (FE-2): macOS window grey behind a white document area. */
-  --background: oklch(0.985 0.006 200);
-  --foreground: oklch(0.2 0.015 215);
-  --card: oklch(0.965 0.01 200);
-  --card-foreground: oklch(0.2 0.015 215);
-  --popover: oklch(0.95 0.012 200);
-  --popover-foreground: oklch(0.2 0.015 215);
-  --primary: oklch(0.47 0.085 210);
+  --background: #f7fafb;
+  --foreground: #152025;
+  --card: #ffffff;
+  --card-foreground: #152025;
+  --popover: #ffffff;
+  --popover-foreground: #152025;
+  --primary: #0b7285;
   /* The counterfoil's round date stamp only (UI.md §1). */
   --postmark: oklch(0.53 0.153 32);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.925 0.014 200);
-  --secondary-foreground: oklch(0.24 0.02 215);
-  --muted: oklch(0.925 0.014 200);
-  --muted-foreground: oklch(0.46 0.02 215);
-  --accent: oklch(0.9 0.04 200);
-  --accent-foreground: oklch(0.25 0.05 210);
-  --destructive: oklch(0.52 0.19 25);
-  --destructive-foreground: oklch(0.985 0.004 220);
-  --border: oklch(0.86 0.012 205);
-  --input: oklch(0.58 0.02 210);
-  --ring: oklch(0.47 0.085 210);
-  --chart-1: oklch(0.47 0.08 215);
-  --chart-2: oklch(0.7 0.13 75);
-  --chart-3: oklch(0.55 0.03 250);
-  --chart-4: oklch(0.58 0.11 150);
-  --chart-5: oklch(0.56 0.13 350);
-  --sidebar: oklch(0.965 0.01 200);
-  --sidebar-foreground: oklch(0.2 0.015 215);
-  --sidebar-primary: oklch(0.47 0.085 210);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.9 0.04 200);
-  --sidebar-accent-foreground: oklch(0.22 0.05 210);
-  --sidebar-border: oklch(0.86 0.012 205);
-  --sidebar-ring: oklch(0.47 0.085 210);
+  --primary-foreground: #ffffff;
+  --secondary: #eff4f6;
+  --secondary-foreground: #152025;
+  --muted: #eff4f6;
+  --muted-foreground: #4b5c64;
+  --accent: #e6f6f8;
+  --accent-foreground: #0a4752;
+  --destructive: #b93a26;
+  --destructive-foreground: #ffffff;
+  --border: #e3eaed;
+  --input: #8597a0;
+  --ring: #0b7285;
+  --chart-1: #0b7285;
+  --chart-2: #f5a524;
+  --chart-3: #647780;
+  --chart-4: #2fa35a;
+  --chart-5: #e5487a;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #152025;
+  --sidebar-primary: #0b7285;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e6f6f8;
+  --sidebar-accent-foreground: #0a4752;
+  --sidebar-border: #e3eaed;
+  --sidebar-ring: #0b7285;
   --status-submitted: oklch(0.95 0.008 250);
   --status-submitted-foreground: oklch(0.4 0.03 250);
   --status-assigned: oklch(0.95 0.025 290);
@@ -76,22 +76,22 @@
   --sla-paused-foreground: oklch(0.4 0.03 250);
 
   /* FE-3 icon tiles: pale tone behind a deep icon (UI.md §0). */
-  --tile-amber: oklch(0.93 0.05 70);
-  --tile-amber-foreground: oklch(0.42 0.12 70);
-  --tile-green: oklch(0.93 0.05 150);
-  --tile-green-foreground: oklch(0.42 0.12 150);
-  --tile-yellow: oklch(0.93 0.05 95);
-  --tile-yellow-foreground: oklch(0.42 0.12 95);
-  --tile-blue: oklch(0.93 0.05 250);
-  --tile-blue-foreground: oklch(0.42 0.12 250);
-  --tile-teal: oklch(0.93 0.05 190);
-  --tile-teal-foreground: oklch(0.42 0.12 190);
-  --tile-violet: oklch(0.93 0.05 295);
-  --tile-violet-foreground: oklch(0.42 0.12 295);
-  --tile-rose: oklch(0.93 0.05 15);
-  --tile-rose-foreground: oklch(0.42 0.12 15);
-  --tile-slate: oklch(0.93 0.05 240);
-  --tile-slate-foreground: oklch(0.42 0.12 240);
+  --tile-amber: #fff1d1;
+  --tile-amber-foreground: #b86e00;
+  --tile-green: #ddf5e3;
+  --tile-green-foreground: #1c6e3b;
+  --tile-yellow: #fff6c7;
+  --tile-yellow-foreground: #8a6d00;
+  --tile-blue: #e0eeff;
+  --tile-blue-foreground: #1f4fa8;
+  --tile-teal: #c2eaf0;
+  --tile-teal-foreground: #0a5b6a;
+  --tile-violet: #eee9ff;
+  --tile-violet-foreground: #5a3fc0;
+  --tile-rose: #ffe0ec;
+  --tile-rose-foreground: #a8264f;
+  --tile-slate: #e3eaed;
+  --tile-slate-foreground: #36444b;
 
   /* §3 Z-index layers (only these; never a raw z-[999]) */
   --z-sticky: 20;
@@ -105,43 +105,62 @@
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 320ms;
+  /* FE-5 additions (UI.md §2): action colours with their pressable edges, category hues, ramps used directly. */
+  --brand-edge: #0a4752;
+  --report: #f5a524;
+  --report-edge: #b86e00;
+  --on-report: #5c3700;
+  --celebrate: #c92a62;
+  --celebrate-edge: #8e1f44;
+  --on-celebrate: #ffffff;
+  --destructive-edge: #7e2416;
+  --neutral-edge: #cbd6db;
+  --cat-pothole: #f5a524;
+  --cat-garbage: #2fa35a;
+  --cat-streetlight: #f2c81b;
+  --cat-water: #3a7bea;
+  --cat-drainage: #0e8ba0;
+  --cat-other: #8b6cf0;
+  --map-land: #eef3ec;
+  --toast: #152025;
+  --on-toast: #ffffff;
 }
 
 /* ---------- §2 Colour tokens (dark) ---------- */
 .dark {
-  --background: oklch(0.165 0.01 210);
-  --foreground: oklch(0.93 0.01 200);
-  --card: oklch(0.205 0.012 210);
-  --card-foreground: oklch(0.93 0.01 200);
-  --popover: oklch(0.235 0.014 210);
-  --popover-foreground: oklch(0.93 0.01 200);
-  --primary: oklch(0.8 0.1 200);
+  --background: #0c1519;
+  --foreground: #eaf2f4;
+  --card: #152025;
+  --card-foreground: #eaf2f4;
+  --popover: #1b2a31;
+  --popover-foreground: #eaf2f4;
+  --primary: #52c0d1;
   --postmark: oklch(0.7 0.13 32);
-  --primary-foreground: oklch(0.24 0.05 210);
-  --secondary: oklch(0.255 0.014 210);
-  --secondary-foreground: oklch(0.92 0.01 200);
-  --muted: oklch(0.255 0.014 210);
-  --muted-foreground: oklch(0.74 0.02 205);
-  --accent: oklch(0.34 0.045 205);
-  --accent-foreground: oklch(0.92 0.04 200);
-  --destructive: oklch(0.72 0.15 22);
-  --destructive-foreground: oklch(0.16 0.02 230);
-  --border: oklch(0.32 0.015 210);
-  --input: oklch(0.6 0.02 205);
-  --ring: oklch(0.8 0.1 200);
-  --chart-1: oklch(0.76 0.1 205);
-  --chart-2: oklch(0.8 0.13 80);
-  --chart-3: oklch(0.7 0.03 250);
-  --chart-4: oklch(0.74 0.12 150);
-  --chart-5: oklch(0.72 0.13 350);
-  --sidebar: oklch(0.19 0.011 210);
-  --sidebar-foreground: oklch(0.93 0.01 200);
-  --sidebar-primary: oklch(0.8 0.1 200);
-  --sidebar-primary-foreground: oklch(0.24 0.05 210);
-  --sidebar-accent: oklch(0.34 0.045 205);
-  --sidebar-accent-foreground: oklch(0.93 0.04 200);
-  --sidebar-border: oklch(0.32 0.015 210);
-  --sidebar-ring: oklch(0.8 0.1 200);
+  --primary-foreground: #08343c;
+  --secondary: #0f1b20;
+  --secondary-foreground: #eaf2f4;
+  --muted: #1b2a31;
+  --muted-foreground: #a9b8bf;
+  --accent: #08343c;
+  --accent-foreground: #c2eaf0;
+  --destructive: #ffa898;
+  --destructive-foreground: #561608;
+  --border: #22333b;
+  --input: #647780;
+  --ring: #52c0d1;
+  --chart-1: #52c0d1;
+  --chart-2: #ffd27a;
+  --chart-3: #a9b8bf;
+  --chart-4: #8fdba5;
+  --chart-5: #ff9ebe;
+  --sidebar: #152025;
+  --sidebar-foreground: #eaf2f4;
+  --sidebar-primary: #52c0d1;
+  --sidebar-primary-foreground: #08343c;
+  --sidebar-accent: #08343c;
+  --sidebar-accent-foreground: #c2eaf0;
+  --sidebar-border: #22333b;
+  --sidebar-ring: #52c0d1;
   --status-submitted: oklch(0.3 0.02 250);
   --status-submitted-foreground: oklch(0.88 0.02 250);
   --status-assigned: oklch(0.31 0.07 290);
@@ -164,22 +183,40 @@
   --sla-breached-foreground: oklch(0.87 0.06 25);
   --sla-paused: oklch(0.3 0.02 250);
   --sla-paused-foreground: oklch(0.88 0.02 250);
-  --tile-amber: oklch(0.33 0.07 70);
-  --tile-amber-foreground: oklch(0.9 0.08 70);
-  --tile-green: oklch(0.33 0.07 150);
-  --tile-green-foreground: oklch(0.9 0.08 150);
-  --tile-yellow: oklch(0.33 0.07 95);
-  --tile-yellow-foreground: oklch(0.9 0.08 95);
-  --tile-blue: oklch(0.33 0.07 250);
-  --tile-blue-foreground: oklch(0.9 0.08 250);
-  --tile-teal: oklch(0.33 0.07 190);
-  --tile-teal-foreground: oklch(0.9 0.08 190);
-  --tile-violet: oklch(0.33 0.07 295);
-  --tile-violet-foreground: oklch(0.9 0.08 295);
-  --tile-rose: oklch(0.33 0.07 15);
-  --tile-rose-foreground: oklch(0.9 0.08 15);
-  --tile-slate: oklch(0.33 0.07 240);
-  --tile-slate-foreground: oklch(0.9 0.08 240);
+  --tile-amber: #5c3700;
+  --tile-amber-foreground: #ffd27a;
+  --tile-green: #0d3a1e;
+  --tile-green-foreground: #8fdba5;
+  --tile-yellow: #463700;
+  --tile-yellow-foreground: #f2c81b;
+  --tile-blue: #10285a;
+  --tile-blue-foreground: #99c2ff;
+  --tile-teal: #08343c;
+  --tile-teal-foreground: #52c0d1;
+  --tile-violet: #2b1c66;
+  --tile-violet-foreground: #bfaeff;
+  --tile-rose: #5a1229;
+  --tile-rose-foreground: #ff9ebe;
+  --tile-slate: #233036;
+  --tile-slate-foreground: #cbd6db;
+  --brand-edge: #0e8ba0;
+  --report: #ffd27a;
+  --report-edge: #d98a0b;
+  --on-report: #5c3700;
+  --celebrate: #ff9ebe;
+  --celebrate-edge: #e5487a;
+  --on-celebrate: #5a1229;
+  --destructive-edge: #e5533d;
+  --neutral-edge: #36444b;
+  --cat-pothole: #ffd27a;
+  --cat-garbage: #8fdba5;
+  --cat-streetlight: #f2c81b;
+  --cat-water: #99c2ff;
+  --cat-drainage: #52c0d1;
+  --cat-other: #bfaeff;
+  --map-land: #13221f;
+  --toast: #eaf2f4;
+  --on-toast: #152025;
 }
 
 /*
@@ -187,6 +224,23 @@
  * "inline" makes utilities use the var() itself, so switching .dark updates every utility.
  */
 @theme inline {
+  --color-brand-edge: var(--brand-edge);
+  --color-report: var(--report);
+  --color-report-edge: var(--report-edge);
+  --color-on-report: var(--on-report);
+  --color-celebrate: var(--celebrate);
+  --color-celebrate-edge: var(--celebrate-edge);
+  --color-on-celebrate: var(--on-celebrate);
+  --color-destructive-edge: var(--destructive-edge);
+  --color-neutral-edge: var(--neutral-edge);
+  --color-cat-pothole: var(--cat-pothole);
+  --color-cat-garbage: var(--cat-garbage);
+  --color-cat-streetlight: var(--cat-streetlight);
+  --color-cat-water: var(--cat-water);
+  --color-cat-drainage: var(--cat-drainage);
+  --color-cat-other: var(--cat-other);
+  --color-toast: var(--toast);
+  --color-on-toast: var(--on-toast);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -259,11 +313,11 @@
   --color-tile-slate: var(--tile-slate);
   --color-tile-slate-foreground: var(--tile-slate-foreground);
 
-  /* UI.md §0 (FE-3): Roboto where it exists (Android), else the platform font; Mukta for Devanagari. */
-  --font-sans: Roboto, system-ui, -apple-system, "Segoe UI", "Mukta", sans-serif;
-  --font-display: Roboto, system-ui, -apple-system, "Segoe UI", "Mukta", sans-serif;
+  /* FE-5: Mukta for reading, Baloo 2 for headings, numbers and stamps (both cover Devanagari). */
+  --font-sans: "Mukta", system-ui, sans-serif;
+  --font-display: "Baloo 2", "Mukta", system-ui, sans-serif;
   /* The two bold moments only: the six pincode boxes and ticket IDs (UI.md §0). */
-  --font-stamp: "Anek Devanagari Variable", "Mukta", system-ui, sans-serif;
+  --font-stamp: "Baloo 2", "Mukta", system-ui, sans-serif;
   /* Language names in their own script (हिन्दी) on English pages: no Devanagari webfont for one word. */
   --font-system: system-ui, sans-serif;
 
@@ -294,42 +348,37 @@
   /* 360px: the small-phone step (PIN boxes, hero padding). Tailwind's own breakpoints start at 640px. */
   --breakpoint-xs: 22.5rem;
 
-  /* FE-3 type: small text 13 / 15px (M3 body small / label large) so nothing reads tiny; 2xl-4xl on 25/31/39px. */
-  --text-xs: 0.8125rem;
+  /* FE-5 type (UI.md §3): Mukta sizes for reading; headings are the responsive utilities text-display..text-h3. */
+  --text-xs: 0.8125rem; /* 13: badges, timestamps only */
   --text-xs--line-height: 1.4;
-  --text-sm: 0.9375rem;
-  --text-sm--line-height: 1.5;
-  --text-lg: 1.1875rem;
-  --text-lg--line-height: 1.45;
-  --text-2xl: 1.5625rem; /* 25px */
-  --text-2xl--line-height: 1.2;
-  --text-3xl: 1.9375rem; /* 31px: mobile h1 */
-  --text-3xl--line-height: 1.2;
-  --text-4xl: 2.4375rem; /* 39px: desktop h1 */
-  --text-4xl--line-height: 1.2;
+  --text-sm: 0.875rem; /* 14: supporting text */
+  --text-sm--line-height: 1.57;
+  --text-base: 1rem; /* 16: body */
+  --text-base--line-height: 1.625;
+  --text-lg: 1.125rem; /* 18: reading */
+  --text-lg--line-height: 1.67;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.25;
 
-  /* v2 type roles (UI.md §1 Typography). Desktop sizes; mobile pairs them down, e.g. `text-h2 lg:text-h1`. */
-  --text-display: 3.0625rem; /* 49px: Landing h1 only */
-  --text-display--line-height: 1.1;
-  --text-display--letter-spacing: -0.015em;
-  --text-h1: 2.4375rem; /* 39px */
-  --text-h1--line-height: 1.2;
-  --text-h1--letter-spacing: -0.01em;
-  --text-h2: 1.9375rem; /* 31px */
-  --text-h2--line-height: 1.2;
-  --text-h2--letter-spacing: -0.005em;
-  --text-h3: 1.25rem; /* 20px */
-  --text-h3--line-height: 1.3;
+  /* FE-5 shapes (UI.md §4): rounded-chip, rounded-input, rounded-button, rounded-card, rounded-map, rounded-sheet. */
+  --radius-chip: 0.5rem;
+  --radius-input: 0.75rem;
+  --radius-button: 0.875rem;
+  --radius-card: 1.25rem;
+  --radius-map: 1.5rem;
+  --radius-sheet: 1.75rem;
   --tracking-wordmark: -0.01em; /* BrandMark wordmark (UI.md §1.2) */
 
   --shadow-edge: inset 0 1px 0 oklch(1 0 0 / 0.05); /* dark only, on top of a level (UI.md §3) */
   --shadow-sm: 0 1px 2px oklch(0.22 0.02 235 / 0.06); /* inputs, pressed chips */
   --shadow-md:
     0 2px 6px oklch(0.22 0.02 235 / 0.08), 0 1px 2px oklch(0.22 0.02 235 / 0.06); /* bottom bar, popover, chat bubble */
-  --shadow-lg:
-    0 4px 8px 3px oklch(0 0 0 / 0.15), 0 1px 3px oklch(0 0 0 / 0.3); /* M3 elevation 3: dialog, sheet, menu, FAB */
+  --shadow-lg: 0 12px 32px #0c15192e; /* dialogs, sheets (same as float) */
+  --shadow-lift:
+    0 1px 2px #0c151914, 0 8px 24px #0c151914; /* hovered cards, menus, map chips (UI.md §4) */
+  --shadow-float: 0 12px 32px #0c15192e; /* dialogs, sheets, FABs, the map frame */
 
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* M3 standard */ /* moves and stays on screen */
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1); /* FE-5 ease-out: moves and stays on screen */
   --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1); /* arriving */
   --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15); /* leaving (fast or base only) */
 }
@@ -367,7 +416,7 @@
   h2,
   h3 {
     @apply font-display;
-    font-weight: 500;
+    font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.2;
     text-wrap: balance;
@@ -505,6 +554,99 @@
 @utility vibrancy-bar {
   background-color: var(--background);
 }
+/* FE-5 type roles (UI.md §3): mobile size first, desktop from 1024px. */
+@utility text-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.25rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  @media (width >= 64rem) {
+    font-size: 3.25rem;
+    line-height: 1.1;
+  }
+}
+@utility text-h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  @media (width >= 64rem) {
+    font-size: 2.25rem;
+  }
+}
+@utility text-h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.375rem;
+  line-height: 1.3;
+  @media (width >= 64rem) {
+    font-size: 1.625rem;
+  }
+}
+@utility text-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  @media (width >= 64rem) {
+    font-size: 1.25rem;
+  }
+}
+@utility text-stat {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  @media (width >= 64rem) {
+    font-size: 2.5rem;
+  }
+}
+
+/*
+ * The chunky press (UI.md §5): a solid edge under the button that sinks when pressed. The edge colour comes from
+ * an edge-* utility. Flat when disabled; no movement under reduced motion.
+ */
+@utility press-edge {
+  box-shadow: 0 4px 0 var(--btn-edge, var(--neutral-edge));
+  translate: 0 -2px;
+  transition:
+    translate var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+  &:active:not(:disabled) {
+    translate: 0 2px;
+    box-shadow: 0 0 0 var(--btn-edge, var(--neutral-edge));
+  }
+  &:disabled {
+    box-shadow: none;
+    translate: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    translate: none;
+    &:active:not(:disabled) {
+      translate: none;
+    }
+  }
+}
+@utility edge-brand {
+  --btn-edge: var(--brand-edge);
+}
+@utility edge-report {
+  --btn-edge: var(--report-edge);
+}
+@utility edge-celebrate {
+  --btn-edge: var(--celebrate-edge);
+}
+@utility edge-danger {
+  --btn-edge: var(--destructive-edge);
+}
+@utility edge-neutral {
+  --btn-edge: var(--neutral-edge);
+}
+
 /* M3 buttons are flat; hovering raises the filled one to elevation 1. */
 @utility shadow-push {
   &:hover:not(:disabled) {
@@ -516,18 +658,20 @@
 @utility shadow-push-2 {
   box-shadow: none;
 }
-/* M3 filled card (UI.md §0): surface container low, 16px corners, no outline. */
+/* FE-5 card (UI.md §4): surface, 20px corners, 1px border. */
 @utility panel {
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background-color: var(--card);
+  border: 1px solid var(--border);
 }
-/* An M3 list inside one card: rows split by a hairline inset from the edges. */
+/* A list of rows inside one card, split by hairlines. */
 @utility grouped {
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background-color: var(--card);
+  border: 1px solid var(--border);
   overflow: hidden;
   & > * + * {
-    border-top: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+    border-top: 1px solid var(--border);
   }
 }
 /* OSM fallback in dark mode (M5-TILES): OSM has no dark style, so its tiles are inverted, not the markers. */
