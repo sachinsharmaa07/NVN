@@ -211,3 +211,42 @@ describe("MFA_REQUIRED loop guard", () => {
     await waitFor(() => expect(window.sessionStorage.getItem("nivaran.mfaAttemptAt")).toBeNull());
   });
 });
+
+// lib/silentRestore.js: a reload lost the in-memory tokens, but the SDK's cookie says this browser has a session.
+describe("restoring a session after a reload", () => {
+  const COOKIE = "auth0.c.is.authenticated=true";
+  afterEach(() => {
+    document.cookie = `${COOKIE.split("=")[0]}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+  });
+
+  it("with the SDK's cookie, sends the tab to Auth0 once with prompt=none and shows loading", async () => {
+    document.cookie = `${COOKIE}; path=/`;
+    const sdk = setAuth0({ isAuthenticated: false });
+    vi.stubGlobal("fetch", fakeFetch({}));
+    mount();
+    expect(status()).toBe("loading");
+    await waitFor(() => expect(sdk.loginWithRedirect).toHaveBeenCalledTimes(1));
+    expect(sdk.loginWithRedirect.mock.calls[0][0].authorizationParams).toEqual({ prompt: "none" });
+  });
+
+  it("without the cookie, no redirect: simply signed out", async () => {
+    const sdk = setAuth0({ isAuthenticated: false });
+    vi.stubGlobal("fetch", fakeFetch({}));
+    mount();
+    await waitFor(() => expect(status()).toBe("signedOut"));
+    expect(sdk.loginWithRedirect).not.toHaveBeenCalled();
+  });
+
+  it("Auth0 answering login_required is signed out, not an error screen", async () => {
+    document.cookie = `${COOKIE}; path=/`;
+    window.sessionStorage.setItem("nivaran.restoreAt", String(Date.now())); // the one try already happened
+    const sdk = setAuth0({
+      isAuthenticated: false,
+      error: { error: "login_required", message: "x" },
+    });
+    vi.stubGlobal("fetch", fakeFetch({}));
+    mount();
+    await waitFor(() => expect(status()).toBe("signedOut"));
+    expect(sdk.loginWithRedirect).not.toHaveBeenCalled();
+  });
+});

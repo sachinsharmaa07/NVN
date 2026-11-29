@@ -48,8 +48,12 @@ export function Report() {
   const [resets, setResets] = useState(0);
   // The receipt's heading is the page h1; it takes focus so screen readers hear "Report submitted".
   const title = useRef(null);
+  // The receipt replaces the form on the same address, so nothing resets the scroll for it: back to the top
+  // first (a heading under the sticky top bar counts as "visible", so focus alone wouldn't scroll).
   useEffect(() => {
-    if (issue) title.current?.focus();
+    if (!issue) return;
+    window.scrollTo({ top: 0 });
+    title.current?.focus({ preventScroll: true });
   }, [issue]);
   // Set synchronously on the first click: a double click lands before React re-renders Submit as disabled.
   const inFlight = useRef(false);

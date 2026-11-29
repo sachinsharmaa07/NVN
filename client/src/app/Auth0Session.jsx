@@ -5,6 +5,7 @@ import { ME_KEY, useMeQuery } from "@/hooks/useMe";
 import { t } from "@/i18n/t";
 import { SUPPORT_CONTACT, authConfig } from "@/lib/authConfig";
 import { claimMfaAttempt, clearMfaAttempt, mfaAttempted } from "@/lib/mfaGuard";
+import { claimRestore, hadSession, isSilentFailure, restoreAttempted } from "@/lib/silentRestore";
 import { levelOf } from "@/lib/roles";
 import { safePath } from "@/lib/safePath";
 import { router } from "./router";
@@ -60,6 +61,12 @@ function AuthBridge({ onChange }) {
   const [expired, setExpired] = useState(false);
   // Did we already send this tab to Auth0 for two-step verification? Read once, at page load.
   const [mfaTried] = useState(() => mfaAttempted());
+  // A reload lost the in-memory tokens and the iframe check failed (blocked cookie), but the SDK's cookie says
+  // this browser has a session: try one full-page prompt=none visit to Auth0 (lib/silentRestore.js).
+  const [restoreTried] = useState(() => restoreAttempted());
+  const silentFailed = isSilentFailure(error);
+  const restoring =
+    !isLoading && !isAuthenticated && !error && !restoreTried && hadSession(authConfig.clientId);
 
   const getAuthHeaders = useCallback(
     async (options) => ({ Authorization: `Bearer ${await getAccessTokenSilently(options)}` }),
@@ -102,6 +109,20 @@ function AuthBridge({ onChange }) {
     return result.data;
   }, [getAccessTokenSilently, refetch]);
 
+  useEffect(() => {
+    if (restoring && claimRestore()) {
+      loginWithRedirect({
+        appState: { returnTo: safePath(window.location.pathname + window.location.search) },
+        authorizationParams: { prompt: "none" },
+      });
+    }
+  }, [restoring, loginWithRedirect]);
+
+  // Auth0 said "can't sign you in silently": you are signed out; drop its ?error=…&state=… from the address.
+  useEffect(() => {
+    if (silentFailed) window.history.replaceState(null, "", window.location.pathname);
+  }, [silentFailed]);
+
   const mfaRequired = me.error?.code === "MFA_REQUIRED";
   useEffect(() => {
     // The server wants two-step verification this session did not use: sign in again from
@@ -132,8 +153,10 @@ function AuthBridge({ onChange }) {
 
   // Order matters: the first matching line wins (the rule table is in docs/phase-1-auth.md 10.3).
   let status = "signedIn";
-  if (isLoading || (isAuthenticated && !sessionEnded && me.isPending)) status = "loading";
-  else if (!isAuthenticated || sessionEnded) status = error ? "error" : "signedOut";
+  if (isLoading || restoring || (isAuthenticated && !sessionEnded && me.isPending))
+    status = "loading";
+  else if (!isAuthenticated || sessionEnded)
+    status = error && !silentFailed ? "error" : "signedOut";
   else if (me.error?.code === "SUSPENDED" || me.data?.status === "suspended") status = "suspended";
   else if (me.isError) status = "error";
 

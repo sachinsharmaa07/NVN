@@ -293,13 +293,15 @@ test("Pick on the map: the pin stays in the middle, street zoom unlocks it, and 
   expect(Object.keys(sent).sort()).toEqual(["lat", "lng"]);
 });
 
-test("Track this issue opens the ticket at the top of the page", async ({ page }) => {
+test("the receipt and then the ticket both open at the top of the page", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 700 });
   await toDetailsStep(page);
   await fillDetails(page, { photo: false });
   await submit(page).scrollIntoViewIfNeeded();
   await submit(page).click();
   await expect(counterfoil(page)).toBeVisible();
+  // The receipt replaces the form on the same address, so it must reset the scroll itself.
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await page.getByRole("link", { name: "Track this issue" }).click();
   await expect(page).toHaveURL(/\/issues\/NIV-/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
