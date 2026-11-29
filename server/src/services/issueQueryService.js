@@ -13,9 +13,15 @@ const olderThan = ({ createdAt, _id }) => ({
   $or: [{ createdAt: trusted({ $lt: createdAt }) }, { createdAt, _id: trusted({ $lt: _id }) }],
 });
 
-/** GET /api/issues/mine: newest first, index { reporterId, createdAt }. */
-export async function listMine(actor, { cursor, limit }) {
+const MINE_STATES = { open: OPEN_STATUSES, fixed: ["resolved", "closed"] };
+
+/**
+ * GET /api/issues/mine: newest first, index { reporterId, createdAt } (all) or
+ * { reporterId, status, createdAt, _id } (state=open|fixed).
+ */
+export async function listMine(actor, { cursor, limit, state }) {
   const filter = { reporterId: actor.id };
+  if (state) filter.status = trusted({ $in: MINE_STATES[state] });
   if (cursor) Object.assign(filter, olderThan(decodeCursor(cursor)));
   const rows = await Issue.find(filter)
     .sort({ createdAt: -1, _id: -1 })

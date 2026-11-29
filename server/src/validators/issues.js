@@ -28,8 +28,10 @@ const page = {
   limit: z.coerce.number().int().min(1).max(50).default(20),
 };
 
-// GET /api/issues/mine
-export const mineQuery = z.object(page).strict();
+// GET /api/issues/mine: state open (submitted..reopened) or fixed (resolved, closed); none means all.
+export const mineQuery = z
+  .object({ ...page, state: z.enum(["open", "fixed"]).optional() })
+  .strict();
 
 // GET /api/issues/nearby (M5-DUP)
 export const nearbyQuery = z

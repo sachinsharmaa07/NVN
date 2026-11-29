@@ -1,5 +1,6 @@
 import {
   infiniteQueryOptions,
+  keepPreviousData,
   queryOptions,
   useInfiniteQuery,
   useMutation,
@@ -14,19 +15,25 @@ export const MINE_KEY = ["issues", "mine"];
 export const detailKey = (ticketId) => ["issues", "detail", ticketId];
 
 /** My issues query options, shared by the hook and the nav prefetch (lib/prefetch.js). */
-export const myIssuesQuery = (api) =>
+// state: "open" | "fixed" | undefined (all). All keeps MINE_KEY itself, so the nav prefetch fills it and
+// invalidating MINE_KEY refreshes every filter.
+export const myIssuesQuery = (api, state) =>
   infiniteQueryOptions({
-    queryKey: MINE_KEY,
+    queryKey: state ? [...MINE_KEY, state] : MINE_KEY,
     initialPageParam: "",
     queryFn: ({ pageParam, signal }) =>
-      api(`/api/issues/mine?limit=20${pageParam ? `&cursor=${pageParam}` : ""}`, { signal }),
+      api(
+        `/api/issues/mine?limit=20${state ? `&state=${state}` : ""}${pageParam ? `&cursor=${pageParam}` : ""}`,
+        { signal },
+      ),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 
 /** My issues, newest first; "Load more" fetches the next cursor (ARCHITECTURE 18.5). */
-export function useMyIssues() {
+export function useMyIssues(state) {
   const api = useApi();
-  return useInfiniteQuery(myIssuesQuery(api));
+  // The previous filter's cards stay (dimmed) until the new ones arrive, never a skeleton flash.
+  return useInfiniteQuery({ ...myIssuesQuery(api, state), placeholderData: keepPreviousData });
 }
 
 /** One ticket's query options, shared by the hook and the card prefetch (lib/prefetch.js). */

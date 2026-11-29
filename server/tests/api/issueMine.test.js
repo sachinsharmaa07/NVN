@@ -45,8 +45,28 @@ describe("GET /api/issues/mine", () => {
     expect(next.body.nextCursor).toBeNull();
   });
 
-  it("refuses a limit above 50, an unknown key and a bad cursor", async () => {
-    for (const q of ["limit=51", "foo=1", "cursor=!!"]) {
+  it("state=open and state=fixed split my issues, with cursor pages inside each", async () => {
+    const t0 = Date.parse("2026-11-20T00:00:00Z");
+    const open = [];
+    for (let i = 0; i < 3; i += 1)
+      open.push(await makeIssue(w, { createdAt: new Date(t0 + i * HOUR), status: "in_progress" }));
+    const fixed = await makeIssue(w, { createdAt: new Date(t0 + 9 * HOUR), status: "resolved" });
+    const closed = await makeIssue(w, { createdAt: new Date(t0 + 8 * HOUR), status: "closed" });
+
+    const first = await as(app, w.reporter).get("/api/issues/mine?state=open&limit=2");
+    expect(first.status).toBe(200);
+    expect(first.body.items.map((i) => i.ticketId)).toEqual([open[2].ticketId, open[1].ticketId]);
+    const next = await as(app, w.reporter).get(
+      `/api/issues/mine?state=open&limit=2&cursor=${first.body.nextCursor}`,
+    );
+    expect(next.body.items.map((i) => i.ticketId)).toEqual([open[0].ticketId]);
+
+    const done = await as(app, w.reporter).get("/api/issues/mine?state=fixed");
+    expect(done.body.items.map((i) => i.ticketId)).toEqual([fixed.ticketId, closed.ticketId]);
+  });
+
+  it("refuses a limit above 50, an unknown key, a bad cursor and an unknown state", async () => {
+    for (const q of ["limit=51", "foo=1", "cursor=!!", "state=all"]) {
       const res = await as(app, w.reporter).get(`/api/issues/mine?${q}`);
       expect(res.status).toBe(400);
     }

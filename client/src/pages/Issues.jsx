@@ -8,29 +8,22 @@ import { ErrorState } from "@/components/system/ErrorState";
 import { PageHeader } from "@/components/system/PageHeader";
 import { SkeletonList } from "@/components/system/SkeletonList";
 import { Button } from "@/components/ui/button";
-import { focusRing } from "@/components/nav/navStyles";
+import { IssueFilter } from "@/components/issues/IssueFilter";
 import { cn } from "@/lib/utils";
-import { OPEN_STATUSES } from "@/components/issues/issueRules";
 import { useMyIssues } from "@/hooks/useIssues";
 import { t } from "@/i18n/t";
 import { plural } from "@/lib/plural";
 import { useClaimPagePrimary } from "@/hooks/usePagePrimary";
 
-// Open / Fixed / All (spec §9.4). shortcut: filters the pages already loaded, not the server; add a status
-// query to GET /api/issues/mine if people with more than 20 reports miss older ones.
-const FILTERS = {
-  open: (i) => OPEN_STATUSES.includes(i.status),
-  fixed: (i) => !OPEN_STATUSES.includes(i.status),
-  all: () => true,
-};
-
 function MyIssues() {
   const [filter, setFilter] = useState("all");
-  const query = useMyIssues();
+  const query = useMyIssues(filter === "all" ? undefined : filter);
   const [announcement, setAnnouncement] = useState("");
   const issues = query.data?.pages.flatMap((p) => p.items) ?? [];
   // The empty state's Report an issue: its own primary button, so the sidebar's Report turns outline (one primary per screen).
-  useClaimPagePrimary(query.isSuccess && issues.length === 0);
+  // No reports at all (not just none under a filter): the "Report an issue" invitation instead of a list.
+  const none = filter === "all" && query.isSuccess && issues.length === 0;
+  useClaimPagePrimary(none);
 
   async function loadMore() {
     const result = await query.fetchNextPage();
@@ -57,7 +50,7 @@ function MyIssues() {
         retrying={query.isFetching}
       />
     );
-  } else if (issues.length === 0) {
+  } else if (none) {
     body = (
       <EmptyState
         illustration={<EmptyIssues />}
@@ -71,45 +64,25 @@ function MyIssues() {
       />
     );
   } else {
-    const shown = issues.filter(FILTERS[filter]);
-    body = (
-      <div className="flex flex-col gap-4">
-        {/* A filter, not tabs (nothing to control): toggle buttons in the segmented style. */}
-        <div
-          role="group"
-          aria-label={t("issues.filter.label")}
-          className="inline-flex w-fit gap-1 rounded-full bg-secondary p-1"
+    body =
+      issues.length === 0 ? (
+        <p className="text-muted-foreground">{t("issues.filter.none")}</p>
+      ) : (
+        // fade-in: the cards take the skeleton's place in the same box; dimmed while another filter loads.
+        <ul
+          aria-busy={query.isPlaceholderData}
+          className={cn(
+            "fade-in grid gap-3 transition-opacity md:grid-cols-2",
+            query.isPlaceholderData && "opacity-60",
+          )}
         >
-          {Object.keys(FILTERS).map((key) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={filter === key}
-              onClick={() => setFilter(key)}
-              className={cn(
-                "min-h-10 pointer-coarse:min-h-12 rounded-full px-4 font-semibold text-muted-foreground transition-colors duration-fast",
-                "aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-lift",
-                focusRing,
-              )}
-            >
-              {t(`issues.filter.${key}`)}
-            </button>
+          {issues.map((issue) => (
+            <li key={issue.ticketId}>
+              <IssueCard issue={issue} />
+            </li>
           ))}
-        </div>
-        {shown.length === 0 ? (
-          <p className="text-muted-foreground">{t("issues.filter.none")}</p>
-        ) : (
-          // fade-in: the cards take the skeleton's place in the same box, so nothing moves.
-          <ul className="fade-in grid gap-3 md:grid-cols-2">
-            {shown.map((issue) => (
-              <li key={issue.ticketId}>
-                <IssueCard issue={issue} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    );
+        </ul>
+      );
   }
 
   return (
@@ -128,6 +101,7 @@ function MyIssues() {
           )
         }
       />
+      {!none && !query.isError && <IssueFilter value={filter} onChange={setFilter} />}
       {body}
       {query.hasNextPage && (
         <div className="flex justify-center">

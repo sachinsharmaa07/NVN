@@ -185,3 +185,16 @@ test("a broken unsubscribe link says so and sends nothing", async ({ page, api }
   await expect(page.getByRole("heading", { name: "This link doesn't work" })).toBeVisible();
   expect(api.count("POST", "/api/email/unsubscribe")).toBe(0);
 });
+
+test("Open and Fixed on My issues ask the server, not the loaded page", async ({ page, api }) => {
+  await page.goto("/issues");
+  await expect(page.getByRole("heading", { level: 1, name: "My issues" })).toBeVisible();
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await expect.poll(() => api.count("GET", "/api/issues/mine?limit=20&state=open")).toBe(1);
+  await page.getByRole("button", { name: "Fixed", exact: true }).click();
+  await expect.poll(() => api.count("GET", "/api/issues/mine?limit=20&state=fixed")).toBe(1);
+  await expect(page.getByRole("button", { name: "Fixed", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});

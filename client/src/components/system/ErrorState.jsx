@@ -1,7 +1,14 @@
-import { Offline } from "@/components/system/illustrations";
+import { lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n/t";
 import { cn } from "@/lib/utils";
+
+// Lazy: the shell's route error would otherwise put the drawing in the first download (FE-PERF-3). The
+// fallback keeps its box (w-40 / sm:w-48 at 200x160), so nothing moves when it arrives.
+const Offline = lazy(() =>
+  import("@/components/system/illustrations").then((m) => ({ default: m.Offline })),
+);
+const ArtBox = () => <span aria-hidden="true" className="block aspect-5/4 w-40 sm:w-48" />;
 
 /**
  * A load that failed, with one way out: try again (02-lld §2). The page variant replaces a whole page's
@@ -28,7 +35,11 @@ export function ErrorState({
         className,
       )}
     >
-      {page && <Offline />}
+      {page && (
+        <Suspense fallback={<ArtBox />}>
+          <Offline />
+        </Suspense>
+      )}
       <Title className="text-h3 text-foreground">{title}</Title>
       <p className="max-w-prose text-muted-foreground">{body}</p>
       {onRetry && (
