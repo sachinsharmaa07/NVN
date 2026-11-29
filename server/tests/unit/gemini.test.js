@@ -12,14 +12,23 @@ vi.mock("../../src/config/env.js", () => ({
     GEMINI_API_KEY: "test-key-123456",
     GEMINI_MODEL: "primary-model",
     GEMINI_FALLBACK_MODEL: "fallback-model",
+    GEMINI_DAILY_CAP: 3,
   },
 }));
+let now = new Date("2026-11-29T10:00:00+05:30");
+vi.mock("../../src/utils/clock.js", async (orig) => ({
+  ...(await orig()),
+  clock: { now: () => now },
+}));
 
-const { askGemini } = await import("../../src/services/geminiService.js");
+const { askGemini, geminiStats } = await import("../../src/services/geminiService.js");
 const apiError = (status) => Object.assign(new Error("boom"), { name: "ApiError", status });
 
 describe("askGemini", () => {
-  beforeEach(() => generateContent.mockReset());
+  beforeEach(() => {
+    generateContent.mockReset();
+    now = new Date(now.getTime() + 24 * 3600_000); // a fresh IST day per test, so the cap starts at zero
+  });
 
   it("retries once on the fallback model when the primary is gone (404)", async () => {
     generateContent
@@ -42,5 +51,21 @@ describe("askGemini", () => {
     generateContent.mockRejectedValueOnce(apiError(503)).mockRejectedValueOnce(apiError(503));
     await expect(askGemini("hi")).resolves.toBeNull();
     expect(generateContent).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops calling Gemini at the daily cap and starts again the next IST day", async () => {
+    generateContent.mockResolvedValue({ text: "ok" });
+    for (let i = 0; i < 3; i += 1) await expect(askGemini("hi")).resolves.toBe("ok");
+    await expect(askGemini("hi")).resolves.toBeNull();
+    expect(generateContent).toHaveBeenCalledTimes(3);
+    expect(geminiStats()).toMatchObject({ state: "capped", today: { calls: 3, capped: 1 } });
+    now = new Date(now.getTime() + 24 * 3600_000);
+    await expect(askGemini("hi")).resolves.toBe("ok");
+  });
+
+  it("reports ok when only the fallback answers", async () => {
+    generateContent.mockRejectedValueOnce(apiError(404)).mockResolvedValueOnce({ text: "fine" });
+    await askGemini("hi");
+    expect(geminiStats()).toMatchObject({ state: "ok", today: { fallbacks: 1 } });
   });
 });

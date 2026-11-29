@@ -6,6 +6,7 @@ import { logger } from "./config/logger.js";
 import { connectDb, disconnectDb } from "./config/db.js";
 import { createApp } from "./app.js";
 import { startSlaJob } from "./jobs/slaJob.js";
+import { checkGeminiModels } from "./services/geminiService.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
@@ -33,6 +34,8 @@ server.listen(config.PORT, () => {
     { event: "server.started", port: config.PORT },
     `API listening on http://localhost:${config.PORT}`,
   );
+  // m5 step 06: a retired Gemini model shows up in the log at start, not as a user's "AI doesn't work".
+  if (config.NODE_ENV !== "test") checkGeminiModels(logger).catch(() => {});
 });
 
 let shuttingDown = false;

@@ -78,6 +78,8 @@ const envSchema = z.object({
   // AI-1: gemini-2.5-flash answers 404 for new keys; the fallback is tried once on 404/429/5xx.
   GEMINI_MODEL: optional(z.string().min(3).max(80)).default("gemini-3.5-flash-lite"),
   GEMINI_FALLBACK_MODEL: optional(z.string().min(3).max(80)).default("gemini-3.1-flash-lite"),
+  // m5 step 05: calls per IST day for the whole app; at the cap every caller gets the fallback answer. 0 = off.
+  GEMINI_DAILY_CAP: optional(z.coerce.number().int().min(0).max(1_000_000)).default(2000),
   // Email of the first super admin; only scripts/bootstrapSuperAdmin.js reads it.
   SUPER_ADMIN_EMAIL: optional(
     z.preprocess((v) => (typeof v === "string" ? v.trim().toLowerCase() : v), z.email()),

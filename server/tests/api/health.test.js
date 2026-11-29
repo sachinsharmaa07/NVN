@@ -20,6 +20,7 @@ describe("GET /api/health", () => {
       db: "up",
       uptime: expect.any(Number),
       version: expect.any(String),
+      ai: { enabled: expect.any(Boolean), state: expect.any(String), today: expect.any(Object) },
     });
     expect(Number.isInteger(res.body.uptime)).toBe(true);
   });

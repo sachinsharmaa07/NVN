@@ -220,6 +220,7 @@ every value with Zod at start-up and exits with a list of what's wrong.
 | `GEMINI_API_KEY` | from Google AI Studio | **yes** | Help chat general answers (optional) |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | | Model name (AI-1) |
 | `GEMINI_FALLBACK_MODEL` | `gemini-3.1-flash-lite` | | Tried once on 404, 429 or 5xx |
+| `GEMINI_DAILY_CAP` | `2000` | | Gemini calls per IST day for the whole app (0 = off). If help answers "AI help isn't available", check `GET /api/health` -> `ai` |
 | `SMTP_HOST` · `SMTP_PORT` | `smtp.gmail.com` · `465` | | Mail server (defaults are Gmail) |
 | `SMTP_USER` · `SMTP_PASS` | your Gmail · an App password | **yes** (password) | Without both, emails are only logged, never sent |
 | `EMAIL_FROM` | `Nivaran <you@gmail.com>` | | Sender shown to recipients (default: `Nivaran <SMTP_USER>`) |

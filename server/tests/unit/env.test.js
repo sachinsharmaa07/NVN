@@ -25,6 +25,7 @@ describe("parseEnv", () => {
       SLA_JOB_INTERVAL_MS: 300_000,
       GEMINI_MODEL: "gemini-3.5-flash-lite",
       GEMINI_FALLBACK_MODEL: "gemini-3.1-flash-lite",
+      GEMINI_DAILY_CAP: 2000,
       SMTP_HOST: "smtp.gmail.com",
       SMTP_PORT: 465,
     });
