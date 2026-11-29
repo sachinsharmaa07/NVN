@@ -64,6 +64,6 @@
   "staff.tab.label": "Issue sections",
   "staff.tab.noPhotos": "No photos yet.",
   "staff.next.assigned": "Accept",
-  "staff.next.in_progress": "Start work",
+  "staff.next.inProgress": "Start work",
   "staff.next.resolved": "Mark fixed"
 }

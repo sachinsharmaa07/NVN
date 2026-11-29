@@ -80,7 +80,11 @@ function Actions({ issue, onPanel }) {
   return (
     <div className="flex flex-col gap-3 border-t pt-4">
       <div className="flex flex-wrap gap-3">
-        {next && <Button onClick={() => onPanel("status", next)}>{t(`staff.next.${next}`)}</Button>}
+        {next && (
+          <Button onClick={() => onPanel("status", next)}>
+            {t(`staff.next.${next === "in_progress" ? "inProgress" : next}`)}
+          </Button>
+        )}
         {options.length > 1 && (
           <Button variant="secondary" onClick={() => onPanel("status")}>
             {t("staff.action.status")}
