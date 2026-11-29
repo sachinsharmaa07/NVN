@@ -4,7 +4,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import { useTileLayer } from "@/components/map/useTileLayer";
-import { CATEGORIES } from "@/components/report/categories";
+import { CAT_VAR, pinIcon } from "@/components/map/pinIcon";
 import { t } from "@/i18n/t";
 import { clusterPoints, shareBy } from "@/lib/cluster";
 import { areaRings } from "@/lib/geo";
@@ -12,21 +12,7 @@ import { areaRings } from "@/lib/geo";
 const INDIA = { center: [22.6, 79.2], zoom: 4.5 };
 const toLatLng = ([lng, lat]) => [lat, lng];
 const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const CAT_VAR = Object.fromEntries(
-  CATEGORIES.map((c) => [c.value, `--cat-${c.value === "water_leak" ? "water" : c.value}`]),
-);
 const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-// A teardrop in the category's colour with a white rim and centre; the selected one is larger.
-function pinIcon(category, selected) {
-  const px = selected ? 46 : 34;
-  return L.divIcon({
-    className: "",
-    html: `<svg viewBox="0 0 30 38" width="${px}" height="${Math.round(px * 1.27)}" aria-hidden="true" style="color:var(${CAT_VAR[category] ?? "--cat-other"});filter:drop-shadow(0 2px 3px rgb(0 0 0 / .35))"><path fill="currentColor" stroke="white" stroke-width="2.4" d="M15 37s13-11.4 13-22A13 13 0 0 0 2 15c0 10.6 13 22 13 22z"/><circle cx="15" cy="15" r="7.5" fill="white"/></svg>`,
-    iconSize: [px, Math.round(px * 1.27)],
-    iconAnchor: [px / 2, Math.round(px * 1.27) - 2],
-  });
-}
 
 // A count bubble whose ring shows the mix of categories inside it.
 function clusterIcon(members) {

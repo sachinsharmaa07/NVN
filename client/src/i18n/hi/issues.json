@@ -36,5 +36,10 @@
   "issues.filter.open": "खुली",
   "issues.filter.fixed": "ठीक हुईं",
   "issues.filter.all": "सभी",
-  "issues.filter.none": "यहाँ कुछ नहीं है। कोई और फ़िल्टर चुनें।"
+  "issues.filter.none": "यहाँ कुछ नहीं है। कोई और फ़िल्टर चुनें।",
+  "issues.map.title": "यह कहाँ है",
+  "issues.map.open": "नक्शा खोलें",
+  "issues.map.label": "“{title}” कहाँ है, इसका नक्शा",
+  "issues.fixed.title": "ठीक हो गया। शिकायत करने के लिए धन्यवाद।",
+  "issues.fixed.body": "टिकट बंद हो गया है। आपकी शिकायत से आपकी गली बेहतर हुई।"
 }

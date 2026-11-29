@@ -75,6 +75,8 @@ export async function detail(issue) {
   return {
     ...summary(issue),
     precision: issue.precision,
+    // The reporter's own pin (and staff in scope): exact, unlike the public row's rounded one.
+    location: { lat: issue.location.coordinates[1], lng: issue.location.coordinates[0] },
     photosPublic: issue.photosPublic ?? false,
     showReporterName: issue.showReporterName ?? false,
     department: dept ? { id: String(dept._id), name: dept.name } : null,

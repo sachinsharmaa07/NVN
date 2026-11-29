@@ -102,6 +102,7 @@ describe("POST /api/issues", () => {
       status: "submitted",
       queue: "department",
       precision: "approx",
+      location: { lat: INSIDE.lat, lng: INSIDE.lng },
       department: { id: String(world.roads._id), name: "Roads" },
       expectedBy: new Date(NOW.getTime() + 168 * HOUR).toISOString(),
     });

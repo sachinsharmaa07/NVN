@@ -1,6 +1,7 @@
 import { ClockIcon } from "@/components/system/icons/ClockIcon";
 import { PauseIcon } from "@/components/system/icons/PauseIcon";
 import { SearchXIcon } from "@/components/system/icons/SearchXIcon";
+import { lazy, Suspense } from "react";
 import { Link, useParams } from "react-router";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { IssueSla } from "@/components/issues/IssueCard";
@@ -15,6 +16,7 @@ import { ErrorState } from "@/components/system/ErrorState";
 import { useDelayedFlag } from "@/hooks/useDelayedFlag";
 import { PageHeader } from "@/components/system/PageHeader";
 import { StatusBadge } from "@/components/system/StatusBadge";
+import { SlaCountdown } from "@/components/system/SlaCountdown";
 import { StatusTimeline } from "@/components/system/StatusTimeline";
 import { TicketId } from "@/components/system/TicketId";
 import { Button } from "@/components/ui/button";
@@ -28,6 +30,9 @@ import { roleName } from "@/lib/roles";
 // the ticket itself stays a readable max-w-2xl column, aligned left.
 const frame =
   "mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 *:max-w-2xl md:px-6 md:py-12 lg:px-8";
+
+// Leaflet only loads when a ticket with a pin opens (spec §8.4); the box keeps its 200 px meanwhile.
+const IssueMap = lazy(() => import("@/components/issues/IssueMap"));
 
 // Oldest first; the last entry is where the ticket is now. Who did it is a role, never a person.
 const stepsOf = (timeline) =>
@@ -100,8 +105,8 @@ function Ticket() {
 
       {/* Header card (spec §9.5): the category tile, the stamped ID, where it went, and how far along it is. */}
       <div className="flex flex-col gap-5 panel p-5">
-        <div className="flex items-center gap-4">
-          <IconTile icon={category.Icon} tone={category.tone} size="lg" />
+        <div className="flex items-center gap-3">
+          <IconTile icon={category.Icon} tone={category.tone} />
           <TicketId id={issue.ticketId} size="md" transitionName={`ticket-${issue.ticketId}`} />
         </div>
         <Tracker status={issue.status} />
@@ -124,10 +129,13 @@ function Ticket() {
           {t("issues.detail.history")}
         </h2>
         {open && !issue.onHold && (
-          <p className="flex items-center gap-2 font-medium tabular-nums">
-            <ClockIcon aria-hidden="true" className="size-4 shrink-0 text-primary" />
-            {t("issues.expectedBy", { date: formatDateTime(issue.expectedBy) })}
-          </p>
+          <div className="flex flex-col gap-1">
+            <SlaCountdown bar startAt={issue.createdAt} dueAt={issue.expectedBy} />
+            <p className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
+              <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
+              {t("issues.expectedBy", { date: formatDateTime(issue.expectedBy) })}
+            </p>
+          </div>
         )}
         {issue.onHold && (
           <p className="flex items-center gap-2 font-medium">
@@ -141,6 +149,12 @@ function Ticket() {
       </section>
 
       <BeforeAfter before={issue.photos} after={issue.afterPhotos} open={open} />
+
+      {issue.location && (
+        <Suspense fallback={<div className="h-50 rounded-card bg-muted" />}>
+          <IssueMap location={issue.location} category={issue.category} title={issue.title} />
+        </Suspense>
+      )}
     </div>
   );
 }

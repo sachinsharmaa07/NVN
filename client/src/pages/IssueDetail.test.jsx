@@ -75,6 +75,8 @@ describe("Ticket page", () => {
     );
     expect(bodyOf(spy, "/confirm")).toEqual({ version: 3 });
     expectPromptFoldsAway();
+    // The fixed moment stays once the prompt has gone.
+    expect(screen.getByText("Fixed. Thanks for reporting it.")).toBeInTheDocument();
   });
 
   it("Reopen needs 10+ characters before anything is sent", async () => {
@@ -92,6 +94,7 @@ describe("Ticket page", () => {
     await waitFor(() => expect(screen.getAllByText("Reopened").length).toBeGreaterThan(0));
     expect(bodyOf(spy, "/reopen")).toEqual({ note: "The hole is back after rain", version: 3 });
     expectPromptFoldsAway();
+    expect(screen.queryByText("Fixed. Thanks for reporting it.")).toBeNull();
   });
 
   it("a 409 refetches the ticket", async () => {

@@ -14,9 +14,18 @@ const ONE_MINUTE = 60 * 1000;
  * - `pausedAt` freezes the clock at that moment (the issue is on hold).
  * - Only the badge is an aria-live region, so screen readers hear the state change ("At risk")
  *   once, not every minute's new number (WCAG 2.2.2, UI.md §9).
+ * - `bar` adds the deadline bar of the ticket page (spec §9.5): how much of the time allowed is used, filled
+ *   in the deadline's colour; decorative, the text says the same.
  * Pure maths lives in slaState.js: import getSlaState from there.
  */
-export function SlaCountdown({ startAt, dueAt, now, pausedAt, className }) {
+const FILL = {
+  on_track: "bg-sla-on-track-foreground",
+  at_risk: "bg-sla-at-risk-foreground",
+  breached: "bg-sla-breached-foreground",
+  paused: "bg-muted-foreground",
+};
+
+export function SlaCountdown({ startAt, dueAt, now, pausedAt, bar = false, className }) {
   const live = now === undefined && !pausedAt;
   const [tick, setTick] = useState(() => Date.now());
 
@@ -28,7 +37,7 @@ export function SlaCountdown({ startAt, dueAt, now, pausedAt, className }) {
 
   // A paused clock is measured at the moment it was paused.
   const at = pausedAt ? new Date(pausedAt) : (now ?? new Date(tick));
-  const { state, msLeft } = getSlaState({ startAt, dueAt, now: at });
+  const { state, msLeft, usedPct } = getSlaState({ startAt, dueAt, now: at });
   const time = formatDuration(msLeft);
 
   const overdue = state === "breached";
@@ -37,7 +46,7 @@ export function SlaCountdown({ startAt, dueAt, now, pausedAt, className }) {
   if (overdue) text = t("system.sla.overdueBy", { time });
   else if (pausedAt) text = t("system.sla.pausedWith", { time });
 
-  return (
+  const countdown = (
     <div
       data-slot="sla-countdown"
       data-state={badgeState}
@@ -54,6 +63,18 @@ export function SlaCountdown({ startAt, dueAt, now, pausedAt, className }) {
       >
         {text}
       </span>
+    </div>
+  );
+  if (!bar) return countdown;
+  return (
+    <div className="flex flex-col gap-2">
+      <span aria-hidden="true" className="block h-2.5 overflow-hidden rounded-full bg-secondary">
+        <span
+          className={cn("block h-full rounded-full", FILL[badgeState])}
+          style={{ width: `${Math.min(100, Math.max(3, usedPct))}%` }}
+        />
+      </span>
+      {countdown}
     </div>
   );
 }

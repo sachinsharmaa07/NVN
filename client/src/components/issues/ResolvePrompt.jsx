@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useResolveAnswer } from "@/hooks/useIssues";
 import { t } from "@/i18n/t";
+import { FixedMoment } from "./FixedMoment";
 import { REOPEN_MIN } from "./issueRules";
 import { useClaimPagePrimary } from "@/hooks/usePagePrimary";
 
@@ -19,20 +20,26 @@ export function ResolveCard({ issue }) {
   // A ticket that becomes resolved again (a refetch) brings the card back; set during render, not in
   // an effect, so it shows in the same paint.
   if (resolved && !shown) setShown(true);
-  if (!shown && !resolved) return null;
+  // Answered "Yes" here, just now (the card was showing when the ticket closed): the fixed moment stays.
+  const [celebrate, setCelebrate] = useState(false);
+  if (shown && issue.status === "closed" && !celebrate) setCelebrate(true);
+  if (!shown && !resolved) return celebrate ? <FixedMoment /> : null;
   return (
-    <div
-      inert={!resolved}
-      // Opacity, not height: browsers without interpolate-size jump the height and fire no event for it.
-      onTransitionEnd={(e) => !resolved && e.propertyName === "opacity" && setShown(false)}
-      className={
-        resolved
-          ? "h-auto overflow-hidden opacity-100 transition-[height,opacity] duration-base ease-standard"
-          : "h-0 overflow-hidden opacity-0 transition-[height,opacity] duration-base ease-standard"
-      }
-    >
-      <ResolvePrompt issue={issue} />
-    </div>
+    <>
+      {celebrate && <FixedMoment />}
+      <div
+        inert={!resolved}
+        // Opacity, not height: browsers without interpolate-size jump the height and fire no event for it.
+        onTransitionEnd={(e) => !resolved && e.propertyName === "opacity" && setShown(false)}
+        className={
+          resolved
+            ? "h-auto overflow-hidden opacity-100 transition-[height,opacity] duration-base ease-standard"
+            : "h-0 overflow-hidden opacity-0 transition-[height,opacity] duration-base ease-standard"
+        }
+      >
+        <ResolvePrompt issue={issue} />
+      </div>
+    </>
   );
 }
 
@@ -63,10 +70,10 @@ export function ResolvePrompt({ issue }) {
   return (
     <section
       aria-labelledby="resolve-title"
-      className="flex flex-col gap-4 rounded-lg border border-l-4 border-l-primary bg-card p-4"
+      className="flex flex-col gap-4 rounded-card border border-l-4 border-l-primary bg-card p-5"
     >
       <div className="flex flex-col gap-1">
-        <h2 id="resolve-title" className="font-display text-lg font-semibold">
+        <h2 id="resolve-title" className="text-h3">
           {t("issues.resolve.title")}
         </h2>
         <p className="text-sm text-muted-foreground">{t("issues.resolve.hint")}</p>

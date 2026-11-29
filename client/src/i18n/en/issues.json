@@ -36,5 +36,10 @@
   "issues.filter.open": "Open",
   "issues.filter.fixed": "Fixed",
   "issues.filter.all": "All",
-  "issues.filter.none": "Nothing here. Try another filter."
+  "issues.filter.none": "Nothing here. Try another filter.",
+  "issues.map.title": "Where it is",
+  "issues.map.open": "Open the map",
+  "issues.map.label": "Map of where “{title}” is",
+  "issues.fixed.title": "Fixed. Thanks for reporting it.",
+  "issues.fixed.body": "The ticket is closed. Your report made your street better."
 }

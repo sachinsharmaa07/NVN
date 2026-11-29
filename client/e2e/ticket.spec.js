@@ -69,3 +69,16 @@ test("at 375 the before and after photos sit side by side (review m10)", async (
   expect(Math.abs(a.y - b.y)).toBeLessThan(1);
   expect(b.x).toBeGreaterThan(a.x + a.width);
 });
+
+test("the small map opens a full-screen map you can move, and Esc closes it", async ({ page }) => {
+  await page.goto(`/issues/${ID}`);
+  await page.getByRole("button", { name: "Open the map" }).click();
+  const dialog = page.getByRole("dialog", { name: RESOLVED.title });
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByRole("region", { name: `Map of where “${RESOLVED.title}” is` }),
+  ).toBeVisible();
+  await expect(dialog.locator(".leaflet-control-zoom")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});

@@ -84,6 +84,7 @@ const photo = { publicId: "nivaran/e2e/before", width: 1, height: 1, url: PHOTO_
 export const RESOLVED = {
   ...SUMMARY,
   precision: "approx",
+  location: { lat: CENTROID[1], lng: CENTROID[0] },
   department: CREATED.department,
   photos: [photo],
   afterPhotos: [{ ...photo, publicId: "nivaran/e2e/after" }],
