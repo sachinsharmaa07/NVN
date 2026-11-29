@@ -1,3 +1,4 @@
+import { getPublicIssue } from "../services/publicIssueService.js";
 import { listOpenByPincode } from "../services/issueQueryService.js";
 import { checkPoint as check, locateByPoint, lookupPincode } from "../services/pincodeService.js";
 
@@ -29,4 +30,11 @@ export async function openIssuesNational(req, res) {
 export async function locate(req, res) {
   res.set("Cache-Control", "no-store"); // coordinates in, never cached anywhere
   res.json(await locateByPoint(req.valid.body));
+}
+
+// m5 step 13: one public issue, for the track view after tapping a pin.
+export async function openIssue(req, res) {
+  const issue = await getPublicIssue(req.valid.params.ticketId);
+  res.set("Cache-Control", "public, max-age=60");
+  res.json(issue);
 }

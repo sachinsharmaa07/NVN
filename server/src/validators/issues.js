@@ -14,6 +14,7 @@ export const createIssueBody = checkPointBody
     description: z.string().trim().min(20).max(1000),
     photos: z.array(z.string().max(200)).max(MAX_PHOTOS).default([]),
     photosPublic: z.boolean().default(false), // M5-PHOTO
+    showReporterName: z.boolean().default(false), // M5-NAME
   })
   .strict();
 

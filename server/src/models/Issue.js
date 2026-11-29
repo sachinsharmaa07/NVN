@@ -78,7 +78,9 @@ const issueSchema = new mongoose.Schema(
     photosPublic: { type: Boolean, default: false },
     // M5-HIDE: staff took it off the public lists (abuse, a private dispute, security).
     publicHidden: { type: Boolean, default: false },
-    supportCount: { type: Number, default: 0, min: 0 }, // M5-DUP: people who said "I see this too"
+    supportCount: { type: Number, default: 0, min: 0 },
+    // M5-NAME: show "Reported by Asha R." publicly; off by default.
+    showReporterName: { type: Boolean, default: false }, // M5-DUP: people who said "I see this too"
     status: { type: String, enum: ISSUE_STATUSES, required: true, default: "submitted" },
     statusHistory: { type: [historySchema], default: [] },
     afterPhotos: {

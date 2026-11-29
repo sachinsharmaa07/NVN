@@ -7,10 +7,11 @@ import {
   checkPoint,
   locate,
   lookup,
+  openIssue,
   openIssues,
   openIssuesNational,
 } from "../controllers/pincodeController.js";
-import { openIssuesQuery, publicIssuesQuery } from "../validators/issues.js";
+import { openIssuesQuery, publicIssuesQuery, ticketParams } from "../validators/issues.js";
 import { checkPointBody, lookupParams, pinParams } from "../validators/pincodes.js";
 
 export const pincodeRoutes = Router();
@@ -43,3 +44,9 @@ pincodeRoutes.post(
 );
 
 openIssueRoutes.get("/", checkLimit, validate({ query: openIssuesQuery }), openIssuesNational);
+openIssueRoutes.get(
+  "/:ticketId",
+  checkLimit,
+  validate({ params: ticketParams, query: none }),
+  openIssue,
+);

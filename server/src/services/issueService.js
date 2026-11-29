@@ -84,6 +84,7 @@ export async function createIssue(actor, input, key, ctx = {}) {
             description: input.description,
             photos,
             photosPublic: input.photosPublic,
+            showReporterName: input.showReporterName,
             status: "submitted",
             statusHistory: [{ status: "submitted", at: now, by: actor.id, role: actor.role }],
             expectedBy: due,
