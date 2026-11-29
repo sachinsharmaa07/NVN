@@ -64,7 +64,12 @@ export function PincodeInput({ className, onServedChange, initialValue = "" }) {
       </form>
       {complete && <PincodeResult pin={value} lookup={lookup} />}
       {!notCovered && (
-        <Button type="submit" form={formId} size="lg" className="w-full sm:w-fit">
+        <Button
+          type="submit"
+          form={formId}
+          variant={served ? "report" : "secondary"}
+          className="w-full sm:w-fit"
+        >
           {served ? t("landing.pincode.reportIn", { pincode: value }) : t("landing.pincode.submit")}
         </Button>
       )}

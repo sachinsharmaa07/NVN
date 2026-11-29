@@ -541,6 +541,22 @@ export const test = base.extend({
         reply(route, answers.publicIssues),
       );
       await page.route(/\/api\/open-issues(\?.*)?$/, (route) => reply(route, answers.publicIssues));
+      await page.route(/\/api\/open-issues\/NIV-\d{4}-\d{6}$/, (route) =>
+        json(route, [
+          200,
+          {
+            ...PUBLIC_ISSUE,
+            department: "Sanitation",
+            reporterLabel: null,
+            afterPhoto: null,
+            timeline: [
+              { status: "submitted", at: "2026-11-20T06:30:00.000Z" },
+              { status: "assigned", at: "2026-11-21T06:30:00.000Z" },
+              { status: "in_progress", at: "2026-11-22T06:30:00.000Z" },
+            ],
+          },
+        ]),
+      );
       await page.route("**/api/help", (route) => reply(route, answers.chat));
       await page.route(/\/api\/blog(\?.*)?$/, (route) => reply(route, answers.blogList));
       await page.route(/\/api\/admin\/blog(\?.*)?$/, (route) => reply(route, answers.adminBlog));

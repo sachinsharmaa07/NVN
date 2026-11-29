@@ -30,6 +30,7 @@ test("a served pincode shows its area, then Report in opens the wizard with it",
   page,
 }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Type a pincode instead" }).click();
   await page.getByRole("textbox", { name: "Your pincode", exact: true }).fill(PIN);
   await expect(page.getByText(/Kapurthala, Punjab/)).toBeVisible();
   await page.getByRole("button", { name: `Report in ${PIN}` }).click();
@@ -41,21 +42,29 @@ test("with reduced motion, every section is visible at once, below the fold too"
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const trust = page.getByRole("region", { name: "What you can count on" });
-  await expect(trust).toHaveCSS("opacity", "1");
   await expect(page.getByRole("region", { name: "How it works" })).toHaveCSS("opacity", "1");
 });
 
-test("a section below the fold fades in once it scrolls into view", async ({ page }) => {
-  await page.goto("/");
-  const trust = page.getByRole("region", { name: "What you can count on" });
-  await trust.scrollIntoViewIfNeeded();
-  await expect(trust).toHaveCSS("opacity", "1");
-});
-
-test("at 360x740 the headline and the pincode label are on the first screen", async ({ page }) => {
+test("at 360x740 the headline and Report a problem here are on the first screen", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
-  await expect(page.getByText("Your pincode", { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Report a problem here" })).toBeInViewport();
+});
+
+test("tapping an open issue shows its progress, then All issues goes back", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: /Overflowing bin near the market/ })
+    .first()
+    .click();
+  const view = page.getByRole("article", { name: "Overflowing bin near the market" });
+  await expect(view.getByRole("list", { name: "Progress" })).toBeVisible();
+  await expect(view.getByText("Reported by a resident")).toBeVisible();
+  await view.getByRole("button", { name: "All issues" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Latest open issues across India" }).first(),
+  ).toBeVisible();
 });

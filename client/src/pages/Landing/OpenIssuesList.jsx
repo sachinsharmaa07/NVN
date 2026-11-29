@@ -1,10 +1,7 @@
-import { ChevronDownIcon } from "@/components/system/icons/ChevronDownIcon";
-import { useEffect, useRef } from "react";
 import { CATEGORIES } from "@/components/report/categories";
 import { ErrorState } from "@/components/system/ErrorState";
 import { IconTile } from "@/components/system/IconTile";
 import { SkeletonList } from "@/components/system/SkeletonList";
-import { SlaBadge } from "@/components/system/SlaBadge";
 import { StatusBadge } from "@/components/system/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n/t";
@@ -13,72 +10,53 @@ import { cn } from "@/lib/utils";
 
 const categoryOf = (value) => CATEGORIES.find((c) => c.value === value) ?? CATEGORIES.at(-1);
 
-/** One open issue: a row that expands in place (photo, due date). Selecting it also moves the map. */
-function Row({ issue, open, onToggle, pin }) {
+/** One open issue as a card (spec §7.4); choosing it opens the track view and moves the map. */
+function Row({ issue, pin, onSelect }) {
   const { Icon, label, tone } = categoryOf(issue.category);
-  const ref = useRef(null);
-  // Picked on the map: bring the row into view.
-  useEffect(() => {
-    if (open) ref.current?.scrollIntoView({ block: "nearest" });
-  }, [open]);
   return (
-    <li ref={ref}>
+    <li>
       <button
         type="button"
-        aria-expanded={open}
-        onClick={onToggle}
+        onClick={() => onSelect(issue.ticketId)}
         className={cn(
-          "flex w-full items-start gap-3 px-4 py-3 text-left outline-none transition-colors duration-fast",
-          "hover:bg-secondary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-          open && "bg-accent/50",
+          "flex w-full items-start gap-3 rounded-card border bg-card p-4 text-left transition-shadow duration-fast",
+          "hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
         )}
       >
         <IconTile icon={Icon} tone={tone} />
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate font-medium">{issue.title}</span>
-          {!pin && (
-            <span className="text-sm text-muted-foreground tabular-nums">{issue.pincode}</span>
-          )}
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-            {t(label)}
+        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className="line-clamp-2 font-semibold">{issue.title}</span>
+          <span className="text-sm text-muted-foreground">
+            {[t(label), pin ? null : issue.pincode, formatDate(issue.createdAt)]
+              .filter(Boolean)
+              .join(", ")}
+          </span>
+          <span className="flex flex-wrap items-center gap-2">
             <StatusBadge status={issue.status} />
+            {issue.supportCount > 0 && (
+              <span className="text-xs font-semibold text-muted-foreground">
+                {t("landing.open.reports", { count: issue.supportCount + 1 })}
+              </span>
+            )}
           </span>
         </span>
-        <ChevronDownIcon
-          aria-hidden="true"
-          className={cn(
-            "mt-2 size-4 shrink-0 text-muted-foreground transition-transform duration-fast",
-            open && "rotate-180",
-          )}
-        />
+        {issue.photo && (
+          <img
+            src={issue.photo}
+            alt=""
+            loading="lazy"
+            className="size-18 shrink-0 rounded-input bg-muted object-cover"
+          />
+        )}
       </button>
-      {open && (
-        <div className="flex flex-col gap-3 px-4 pb-4 pl-17 text-sm fade-in-fast">
-          {issue.photo && (
-            <img
-              src={issue.photo}
-              alt={t("landing.open.photoAlt")}
-              loading="lazy"
-              className="aspect-[4/3] w-full max-w-72 rounded-md bg-muted object-cover"
-            />
-          )}
-          <p className="text-muted-foreground">
-            {t("landing.open.reported", { date: formatDate(issue.createdAt) })}
-            <br />
-            {t("landing.open.expected", { date: formatDate(issue.expectedBy) })}
-          </p>
-          <SlaBadge state={issue.onHold ? "paused" : issue.slaState} className="self-start" />
-        </div>
-      )}
     </li>
   );
 }
 
-/** The left pane under the pincode once a served pincode is known. */
-export function OpenIssuesList({ pin, query, selected, onSelect }) {
-  const issues = query.data?.pages.flatMap((p) => p.items) ?? [];
+/** The list beside (desktop) or under (phones) the map: what is open where the map is looking. */
+export function OpenIssuesList({ pin, query, issues, onSelect }) {
   let body;
-  if (query.isPending) body = <SkeletonList count={3} itemClassName="h-14 rounded-md" />;
+  if (query.isPending) body = <SkeletonList count={3} itemClassName="h-24 rounded-card" />;
   else if (query.isError)
     body = (
       <ErrorState
@@ -90,27 +68,21 @@ export function OpenIssuesList({ pin, query, selected, onSelect }) {
     );
   else if (issues.length === 0)
     body = (
-      <p className="px-1 text-muted-foreground">
+      <p className="rounded-card bg-tile-green p-4 text-tile-green-foreground">
         {pin ? t("landing.open.empty", { pincode: pin }) : t("landing.open.emptyAll")}
       </p>
     );
   else
     body = (
-      <ul className="grouped overflow-hidden">
+      <ul className="flex flex-col gap-3">
         {issues.map((issue) => (
-          <Row
-            key={issue.ticketId}
-            issue={issue}
-            pin={pin}
-            open={issue.ticketId === selected}
-            onToggle={() => onSelect(issue.ticketId === selected ? null : issue.ticketId)}
-          />
+          <Row key={issue.ticketId} issue={issue} pin={pin} onSelect={onSelect} />
         ))}
       </ul>
     );
   return (
     <section aria-labelledby="open-issues-title" className="flex flex-col gap-3">
-      <h2 id="open-issues-title" className="text-lg">
+      <h2 id="open-issues-title" className="text-h3">
         {pin ? t("landing.open.title", { pincode: pin }) : t("landing.open.titleAll")}
       </h2>
       {body}

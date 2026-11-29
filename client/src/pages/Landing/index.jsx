@@ -1,14 +1,15 @@
 import { lazy, Suspense, useState } from "react";
+import { HomeHero } from "./HomeHero";
+import { CategoryChips } from "./CategoryChips";
 import { HowItWorks } from "./HowItWorks";
 import { LandingFooter } from "./LandingFooter";
 import { OpenIssuesList } from "./OpenIssuesList";
-import { PincodeInput } from "./PincodeInput";
 import { StatsNote, StatsRow } from "./StatsRow";
-import { TimelinePreview } from "./TimelinePreview";
-import { TrustSection } from "./TrustSection";
+import { TrackView } from "./TrackView";
 import { useAuth } from "@/hooks/useAuth";
-import { useClaimPagePrimary } from "@/hooks/usePagePrimary";
+import { useLocate } from "@/hooks/useLocate";
 import { useLookupPincode } from "@/hooks/useLookupPincode";
+import { useClaimPagePrimary } from "@/hooks/usePagePrimary";
 import { usePublicIssues } from "@/hooks/usePublicIssues";
 import { t } from "@/i18n/t";
 
@@ -32,85 +33,105 @@ const saveLastPin = (pin) => {
 };
 
 /**
- * Home (UI.md §0): a split view like Maps. Left, the promise and the pincode; once a served pincode is
- * in, its open issues (M4-PUB). Right, the map of those issues (India before a pincode). Below, how it
- * works, the numbers and why to trust it. One <h1>.
+ * Home (spec §9.2): location first on the left, the map of open issues on the right (on phones, the map then
+ * the list). Tapping a pin or a card swaps the list for that issue's track view. One <h1>.
  */
 export function Landing() {
-  // Check my pincode: its own primary button, so the sidebar's Report turns outline (one primary per screen).
   useClaimPagePrimary();
   const { user, status } = useAuth();
-  // Preselected area: the profile's home pincode, else the last one looked at here.
   const [initialPin] = useState(() => user?.defaultPincode || readLastPin());
   const [pin, setPin] = useState(null);
+  const [bbox, setBbox] = useState(null);
+  const [category, setCategory] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [locate, runLocate] = useLocate();
   const lookup = useLookupPincode(pin ?? "");
-  const issuesQuery = usePublicIssues(pin);
-  const issues = issuesQuery.data?.pages.flatMap((p) => p.items) ?? [];
+  const query = usePublicIssues(pin, bbox);
+  const all = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const issues = category ? all.filter((i) => i.category === category) : all;
+  const counts = all.reduce((acc, i) => ({ ...acc, [i.category]: (acc[i.category] ?? 0) + 1 }), {});
+  // The map follows a tapped issue, else a located spot.
+  const chosen = selected && all.find((i) => i.ticketId === selected);
+  const flyTo = chosen
+    ? { lat: chosen.location.lat, lng: chosen.location.lng, zoom: 15 }
+    : locate.status === "found"
+      ? { ...locate.spot, zoom: 15 }
+      : null;
+
+  const choosePin = (next) => {
+    setPin(next);
+    setSelected(null);
+    saveLastPin(next);
+  };
 
   return (
     <div className="flex flex-col">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-6 md:px-6 lg:gap-16 lg:px-8 lg:py-8">
-        <section
-          aria-labelledby="landing-hero-title"
-          className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)]"
-        >
-          <div className="flex min-w-0 flex-col gap-5">
-            <div className="flex flex-col gap-2">
-              <h1 id="landing-hero-title" className="text-[2rem] leading-[1.15] lg:text-[2.75rem]">
-                {t("landing.hero.title")}
-              </h1>
-              <p className="text-muted-foreground">{t("landing.hero.body")}</p>
-            </div>
-            <div className="panel p-5">
-              <PincodeInput
-                // Remount once auth settles, so a signed-in home pincode replaces the guest default.
-                key={
-                  status === "loading" ? "loading" : initialPin || user?.defaultPincode || "none"
-                }
-                initialValue={user?.defaultPincode || initialPin}
-                onServedChange={(next) => {
-                  setPin(next);
-                  setSelected(null);
-                  saveLastPin(next);
-                }}
-              />
-            </div>
-            <OpenIssuesList
-              pin={pin}
-              query={issuesQuery}
-              selected={selected}
-              onSelect={setSelected}
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-6 md:px-6 lg:px-8 lg:py-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(22rem,26rem)_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-col gap-6">
+            <HomeHero
+              locate={locate}
+              located={() => {
+                runLocate();
+                setSelected(null);
+              }}
+              initialPin={user?.defaultPincode || initialPin}
+              // Remount once auth settles, so a signed-in home pincode replaces the guest default.
+              pinKey={
+                status === "loading" ? "loading" : user?.defaultPincode || initialPin || "none"
+              }
+              onServedChange={choosePin}
             />
+            <div className="hidden lg:block">
+              {selected ? (
+                <TrackView ticketId={selected} onBack={() => setSelected(null)} />
+              ) : (
+                <OpenIssuesList pin={pin} query={query} issues={issues} onSelect={setSelected} />
+              )}
+            </div>
           </div>
 
-          {/* The one entrance on the page (UI.md §0): the map panel fades in once Leaflet arrives. */}
-          <div className="relative h-80 overflow-hidden rounded-[28px] bg-card sm:h-96 lg:sticky lg:top-20 lg:h-[min(40rem,calc(100dvh-7rem))]">
-            <Suspense fallback={<div className="skeleton size-full" />}>
-              <div className="size-full fade-in">
-                <OpenIssuesMap
-                  area={pin && lookup.data?.served ? lookup.data : null}
-                  issues={issues}
-                  selected={selected}
-                  onSelect={setSelected}
-                  label={pin ? t("landing.map.label", { pincode: pin }) : t("landing.map.labelAll")}
-                />
-              </div>
-            </Suspense>
-            {!pin && (
-              <p className="pointer-events-none absolute inset-x-3 bottom-3 z-10 w-fit rounded-full bg-popover px-4 py-2 text-sm font-medium shadow-lg">
-                {t("landing.map.idle")}
-              </p>
+          {/* The one entrance on the page (UI.md §7): the map fades in once Leaflet arrives. */}
+          <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-24 lg:h-[min(44rem,calc(100dvh-8rem))]">
+            <CategoryChips value={category} onChange={setCategory} counts={counts} />
+            <div className="relative h-[60dvh] min-h-80 overflow-hidden rounded-map bg-muted shadow-float lg:h-auto lg:flex-1">
+              <Suspense fallback={<div className="skeleton size-full" />}>
+                <div className="size-full fade-in">
+                  <OpenIssuesMap
+                    area={pin && lookup.data?.served ? lookup.data : null}
+                    issues={issues}
+                    selected={selected}
+                    onSelect={setSelected}
+                    onBounds={pin ? undefined : setBbox}
+                    flyTo={flyTo}
+                    label={
+                      pin ? t("landing.map.label", { pincode: pin }) : t("landing.map.labelAll")
+                    }
+                  />
+                </div>
+              </Suspense>
+              {!pin && !selected && (
+                <p className="pointer-events-none absolute bottom-3 left-3 z-10 w-fit max-w-[calc(100%-1.5rem)] rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-lift">
+                  {t("landing.map.idle")}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Phones and tablets: the list or the chosen issue under the map, in a sheet-like card. */}
+          <div className="-mt-10 rounded-t-sheet bg-background px-1 pt-5 lg:hidden">
+            {selected ? (
+              <TrackView ticketId={selected} onBack={() => setSelected(null)} />
+            ) : (
+              <OpenIssuesList pin={pin} query={query} issues={issues} onSelect={setSelected} />
             )}
           </div>
-        </section>
+        </div>
 
         <HowItWorks>
           <StatsNote />
         </HowItWorks>
         <StatsRow />
-        <TimelinePreview />
-        <TrustSection />
       </div>
       <LandingFooter />
     </div>

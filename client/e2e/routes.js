@@ -24,6 +24,7 @@ export const ROUTES = [
     name: "landing-pin",
     path: "/",
     act: async (page) => {
+      await page.getByRole("button", { name: "Type a pincode instead" }).click();
       await page.getByRole("textbox").first().fill(PIN);
       await expect(page.getByRole("heading", { name: `Open in ${PIN}` })).toBeVisible();
     },
