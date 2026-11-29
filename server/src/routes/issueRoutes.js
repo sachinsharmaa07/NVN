@@ -16,9 +16,11 @@ import {
   getOne,
   hold,
   mine,
+  nearby,
   reopen,
   resume,
   status,
+  support,
   visibility,
 } from "../controllers/issueController.js";
 import { none } from "../validators/me.js";
@@ -27,6 +29,7 @@ import {
   createIssueBody,
   holdBody,
   mineQuery,
+  nearbyQuery,
   reopenBody,
   statusBody,
   ticketParams,
@@ -66,6 +69,35 @@ issueRoutes.get(
   requirePermission("issue:read_own"),
   validate({ query: mineQuery }),
   mine,
+);
+
+// M5-DUP. Before "/:ticketId" like "/mine". Signed in (issue:create): the report flow asks before submitting.
+const nearbyLimit = userRateLimit({ windowMs: 60_000, limit: 30 });
+issueRoutes.get(
+  "/nearby",
+  noStore,
+  authenticate,
+  loadUser,
+  requireActive,
+  requireVerifiedEmail,
+  requirePermission("issue:create"),
+  nearbyLimit,
+  validate({ query: nearbyQuery }),
+  nearby,
+);
+
+const supportLimit = userRateLimit({ windowMs: 60 * 60_000, limit: 30 });
+issueRoutes.post(
+  "/:ticketId/support",
+  noStore,
+  authenticate,
+  loadUser,
+  requireActive,
+  requireVerifiedEmail,
+  requirePermission("issue:create"),
+  supportLimit,
+  validate({ params: ticketParams, body: none, query: none }),
+  support,
 );
 
 issueRoutes.get(

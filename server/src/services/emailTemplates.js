@@ -31,6 +31,7 @@ const STATUS = {
 const COPY = {
   en: {
     status_changed: ["{ticket} is now {status}", "There's an update on your report."],
+    issue_supported: ["More people reported {ticket}", "Others nearby see the same problem."],
     on_hold: [
       "{ticket} is on hold",
       "The department paused work on your report. The deadline pauses too.",
@@ -65,6 +66,7 @@ const COPY = {
   },
   hi: {
     status_changed: ["{ticket} अब {status} है", "आपकी शिकायत पर नया अपडेट है।"],
+    issue_supported: ["{ticket} को और लोगों ने भी दर्ज किया", "आस-पास के और लोग भी यही समस्या देख रहे हैं।"],
     on_hold: ["{ticket} रोका गया है", "विभाग ने आपकी शिकायत पर काम रोका है। समय-सीमा भी रुकी है।"],
     resumed: ["{ticket} पर काम फिर शुरू हो गया है", "विभाग आपकी शिकायत पर फिर से काम कर रहा है।"],
     sla_breached: [

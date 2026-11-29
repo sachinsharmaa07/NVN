@@ -1,3 +1,4 @@
+import { addSupport, nearbyIssues } from "../services/supportService.js";
 import { setVisibility } from "../services/issueVisibilityService.js";
 import { createIssue, getOwnIssue } from "../services/issueService.js";
 import { listMine } from "../services/issueQueryService.js";
@@ -55,4 +56,12 @@ export async function hold(req, res) {
 }
 export async function resume(req, res) {
   res.json(await setHold(req.user, ticket(req), false, req.valid.body, ctx(req)));
+}
+
+export async function nearby(req, res) {
+  res.json(await nearbyIssues(req.valid.query));
+}
+
+export async function support(req, res) {
+  res.json(await addSupport(req.user, ticket(req)));
 }

@@ -5,7 +5,7 @@ import { clock } from "../utils/clock.js";
 import { trusted } from "./adminUserSupport.js";
 
 /** One row per user id. `issue` needs _id, ticketId, status. Pass `session` to commit with the change. */
-export async function notify(userIds, type, issue, { session } = {}) {
+export async function notify(userIds, type, issue, { session, inAppOnly = false } = {}) {
   if (!userIds.length) return;
   const rows = userIds.map((userId) => ({
     userId,
@@ -13,6 +13,8 @@ export async function notify(userIds, type, issue, { session } = {}) {
     ticketId: issue.ticketId,
     type,
     status: issue.status,
+    // inAppOnly: marked as already mailed, so the email outbox never picks it up.
+    ...(inAppOnly && { emailedAt: clock.now() }),
   }));
   // ordered + session: the array form Mongoose requires when passing options.
   await Notification.create(rows, { session, ordered: true });

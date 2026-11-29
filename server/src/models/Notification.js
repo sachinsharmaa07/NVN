@@ -13,6 +13,7 @@ export const NOTIFICATION_TYPES = Object.freeze([
   "sla_escalated", // city_admin, 24 h after the breach
   "sla_escalated_state", // state_officer of the city's state, 48 h after the city_admin
   "sla_respond_overdue", // dept_head (or city_admin for triage): not assigned within respondHours
+  "issue_supported", // reporter, in-app only, at support milestones (M5-DUP)
 ]);
 export const NOTIFICATION_TTL_SECONDS = 90 * 24 * 3600;
 

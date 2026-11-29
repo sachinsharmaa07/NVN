@@ -36,6 +36,7 @@ export const staffItem = (issue) => ({
   afterPhotos: photos(issue.afterPhotos),
   holdReason: issue.holdReason ?? null,
   publicHidden: issue.publicHidden ?? false,
+  supportCount: issue.supportCount ?? 0,
 });
 
 // ~110 m: enough to show the street on a map, not the doorstep (M4-PUB).
@@ -57,6 +58,7 @@ export const publicItem = (issue) => ({
     lng: coarse(issue.location.coordinates[0]),
   },
   // M5-PHOTO: only when the reporter opted in.
+  supportCount: issue.supportCount ?? 0,
   photo:
     issue.photosPublic && issue.photos?.length ? photos(issue.photos.slice(0, 1))[0].url : null,
 });

@@ -30,6 +30,15 @@ const page = {
 // GET /api/issues/mine
 export const mineQuery = z.object(page).strict();
 
+// GET /api/issues/nearby (M5-DUP)
+export const nearbyQuery = z
+  .object({
+    lat: z.coerce.number().min(-90).max(90),
+    lng: z.coerce.number().min(-180).max(180),
+    category: z.enum(CATEGORIES),
+  })
+  .strict();
+
 // GET /api/pincodes/:pin/issues (M4-PUB): public list of open issues in one pincode.
 export const publicIssuesQuery = z
   .object({ ...page, category: z.enum(CATEGORIES).optional() })

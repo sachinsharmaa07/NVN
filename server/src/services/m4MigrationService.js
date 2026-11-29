@@ -2,9 +2,10 @@
 // Dry run by default. createIndexes, never syncIndexes, so nothing we did not name is dropped.
 import { BlogPost } from "../models/BlogPost.js";
 import { Issue } from "../models/Issue.js";
+import { Support } from "../models/Support.js";
 import { indexName } from "./migrationService.js";
 
-const MODELS = [Issue, BlogPost];
+const MODELS = [Issue, BlogPost, Support]; // Support: M5-DUP
 
 export async function migrateM4Indexes({ apply = false } = {}) {
   const report = { applied: false, missingIndexes: {} };
