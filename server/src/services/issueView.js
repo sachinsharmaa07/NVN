@@ -1,6 +1,7 @@
 // What the API shows of an issue. Fields picked one by one: never reporterId, actor ids or emails.
 import { config } from "../config/env.js";
 import { Department } from "../models/Department.js";
+import { redactPii } from "../utils/redact.js";
 
 // `url` is Cloudinary's public delivery URL (the client has no cloud name); null when uploads aren't set up.
 const photoUrl = (publicId) =>
@@ -44,7 +45,7 @@ export const publicItem = (issue) => ({
   ticketId: issue.ticketId,
   status: issue.status,
   category: issue.category,
-  title: issue.title,
+  title: redactPii(issue.title), // m5 step 02: no phone numbers, emails, Aadhaar or plates in public
   pincode: issue.pincode,
   slaState: issue.slaState ?? "on_track",
   onHold: issue.slaPausedAt != null,

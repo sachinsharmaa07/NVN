@@ -79,4 +79,10 @@ describe("GET /api/pincodes/:pin/issues", () => {
     expect(res.body.items.map((i) => i.ticketId)).toEqual([b.ticketId, a.ticketId]);
     expect(res.body.items[0]).not.toHaveProperty("reporterId");
   });
+
+  it("hides phone numbers and plates in public titles (m5 step 02)", async () => {
+    await makeIssue(w, { title: "Car PB 08 AB 1234 on drain, call 9876543210" });
+    const res = await request(app).get("/api/pincodes/144601/issues");
+    expect(res.body.items[0].title).toBe("Car [hidden] on drain, call [hidden]");
+  });
 });
