@@ -236,6 +236,7 @@ every value with Zod at start-up and exits with a list of what's wrong.
 | Variable | Example | Purpose |
 | --- | --- | --- |
 | `VITE_API_URL` | `http://localhost:5001` | API base URL |
+| `VITE_MAP_TILE_KEY` | from MapTiler Cloud | Map tiles (light and dark); empty uses OpenStreetMap, development only |
 | `VITE_AUTH0_DOMAIN` | `nivaran-dev.us.auth0.com` | Same tenant as the server |
 | `VITE_AUTH0_CLIENT_ID` | from the SPA app | Auth0 application |
 | `VITE_AUTH0_AUDIENCE` | `https://api.nivaran.in` | Must equal the server's |

@@ -3,6 +3,7 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef } from "react";
+import { useTileLayer } from "@/components/map/useTileLayer";
 import { CATEGORIES } from "@/components/report/categories";
 import { areaRings } from "@/lib/geo";
 
@@ -30,17 +31,13 @@ export default function OpenIssuesMap({ area, issues, selected, onSelect, label 
   useEffect(() => {
     latestSelect.current = onSelect;
   });
+  useTileLayer(() => mapRef.current);
 
   useEffect(() => {
     const map = L.map(el.current, { zoomSnap: 0.5, scrollWheelZoom: false }).setView(
       INDIA.center,
       INDIA.zoom,
     );
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(map);
     mapRef.current = map;
     layer.current = L.layerGroup().addTo(map);
     // The panel fades in and resizes with the window; Leaflet must re-measure or tiles leave seams.

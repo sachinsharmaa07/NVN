@@ -530,8 +530,8 @@
     border-top: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
   }
 }
-/* Dark map tiles (UI.md §0): OSM has no dark style, so dark mode inverts the tiles, not the markers. */
-.dark .leaflet-tile-pane {
+/* OSM fallback in dark mode (M5-TILES): OSM has no dark style, so its tiles are inverted, not the markers. */
+.map-dim .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85) saturate(0.6);
 }
 

@@ -463,6 +463,9 @@ export const test = base.extend({
         offsite.push(url.href);
         return route.abort();
       });
+      await page.route("https://api.maptiler.com/**", (route) =>
+        route.fulfill({ contentType: "image/png", body: TILE }),
+      );
       await page.route("https://tile.openstreetmap.org/**", (route) =>
         route.fulfill({ contentType: "image/png", body: TILE }),
       );

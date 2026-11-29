@@ -6,6 +6,7 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useRef } from "react";
 import { t } from "@/i18n/t";
 import { areaRings, insideArea } from "@/lib/geo";
+import { useTileLayer } from "@/components/map/useTileLayer";
 
 const WORLD = [
   [-90, -180],
@@ -41,11 +42,6 @@ export default function PinMap({ area, pin, onPin, onOutside, label }) {
 
   useEffect(() => {
     const map = L.map(el.current, { zoomSnap: 0.5 });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(map);
     const rings = areaRings(area).map((ring) => ring.map(toLatLng));
     // Everything but the pincode is dimmed: a world-sized shape with the pincode cut out as holes.
     L.polygon([WORLD, ...rings], {
@@ -84,6 +80,8 @@ export default function PinMap({ area, pin, onPin, onOutside, label }) {
       marker.current = null;
     };
   }, [area]);
+
+  useTileLayer(() => mapRef.current?.map, [area]);
 
   useEffect(() => {
     const { map, place } = mapRef.current;
