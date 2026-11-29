@@ -6,38 +6,37 @@ import { NewspaperIcon } from "@/components/system/icons/NewspaperIcon";
 import { UsersIcon } from "@/components/system/icons/UsersIcon";
 
 /*
- * The four places a citizen can go (docs/UI.md §5: max 4 items in the bottom bar).
- * One list feeds both the mobile bottom bar and the desktop sidebar, so they never disagree.
- * - labelKey: short label for the bottom bar; longLabelKey (optional): fuller label in the sidebar.
- * - primary: the one main action (Report). The bottom bar raises it; the sidebar shows it as a button.
- * - end: only active on an exact match ("/" would otherwise match every page).
- * Staff roles (issue:read_scope) get "Queue" in place of Report: navItemsFor(true).
+ * Where people can go (UI.md §6, spec §7.6). Phones show four tabs; the rail and sidebar show the same list
+ * (plus My issues for staff). Report is not a tab: it is the Marigold button (FAB on phones, the big button in
+ * the sidebar). `end`: only active on an exact match ("/" would otherwise match every page). `tone`: tile hue.
  */
-export const navItems = [
-  { to: "/", labelKey: "shell.nav.home", icon: HouseIcon, end: true, tone: "teal" },
-  { to: "/issues", labelKey: "shell.nav.issues", icon: ClipboardListIcon, tone: "blue" },
-  {
-    to: "/report",
-    labelKey: "shell.nav.report",
-    longLabelKey: "shell.nav.reportLong",
-    icon: MapPinIcon,
-    primary: true,
-  },
-  { to: "/community", labelKey: "shell.nav.community", icon: UsersIcon, tone: "violet" },
-];
+const home = { to: "/", labelKey: "shell.nav.home", icon: HouseIcon, end: true, tone: "teal" };
+const issues = {
+  to: "/issues",
+  labelKey: "shell.nav.issues",
+  icon: ClipboardListIcon,
+  tone: "blue",
+};
+const community = {
+  to: "/community",
+  labelKey: "shell.nav.community",
+  icon: UsersIcon,
+  tone: "violet",
+};
+const blog = { to: "/blog", labelKey: "shell.nav.blog", icon: NewspaperIcon, tone: "rose" };
+const queue = { to: "/staff", labelKey: "shell.nav.queue", icon: ListChecksIcon, tone: "amber" };
 
-const queueItem = {
-  to: "/staff",
-  labelKey: "shell.nav.queue",
-  longLabelKey: "shell.nav.queue",
-  icon: ListChecksIcon,
-  primary: true,
+export const reportItem = {
+  to: "/report",
+  labelKey: "shell.nav.report",
+  longLabelKey: "shell.nav.reportLong",
+  icon: MapPinIcon,
 };
 
-export const navItemsFor = (staff) =>
-  staff ? navItems.map((item) => (item.primary ? queueItem : item)) : navItems;
+export const navItems = [home, issues, community, blog];
 
-// Sidebar only (the bottom bar holds four): public reading for everyone (M4-BLOG).
-export const sidebarExtras = [
-  { to: "/blog", labelKey: "shell.nav.blog", icon: NewspaperIcon, tone: "rose" },
-];
+/** The four phone tabs. Staff (issue:read_scope) get their Queue where My issues would be. */
+export const navItemsFor = (staff) => (staff ? [home, queue, community, blog] : navItems);
+
+/** Rail and sidebar: room for both Queue and My issues. */
+export const sideItemsFor = (staff) => (staff ? [home, queue, issues, community, blog] : navItems);

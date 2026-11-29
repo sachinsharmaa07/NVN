@@ -38,11 +38,12 @@ function renderShell(path = "/") {
 }
 
 // jsdom has neither matchMedia (theme, reduced motion, desktop check) nor scrollTo
-// (ScrollRestoration). Here no media query matches: a phone-sized screen with motion allowed.
+// (ScrollRestoration). Only the laptop width matches (so the sidebar is a full sidebar, not the rail); CSS
+// hides nothing in jsdom, so the phone tabs are in the tree too. Motion allowed.
 beforeAll(() => {
   vi.stubGlobal("matchMedia", (query) => ({
     media: query,
-    matches: false,
+    matches: query === "(min-width: 1024px)",
     addEventListener: () => {},
     removeEventListener: () => {},
   }));
@@ -70,16 +71,17 @@ function getSidebar() {
 }
 
 describe("AppLayout", () => {
-  it("shows four bottom bar items and marks the current page", () => {
+  it("shows four tabs (Report is its own button) and marks the current page", () => {
     renderShell("/issues");
     const links = within(getBottomBar()).getAllByRole("link");
 
     expect(links.map((link) => link.textContent)).toEqual([
       t("shell.nav.home"),
       t("shell.nav.issues"),
-      t("shell.nav.report"),
       t("shell.nav.community"),
+      t("shell.nav.blog"),
     ]);
+    expect(screen.getAllByRole("link", { name: t("shell.nav.report") }).length).toBeGreaterThan(0);
     const current = links.filter((link) => link.getAttribute("aria-current") === "page");
     expect(current).toHaveLength(1);
     expect(current[0]).toHaveTextContent(t("shell.nav.issues"));
@@ -134,7 +136,8 @@ describe("AppLayout", () => {
   it("shows the help chat button, except on the report map step (it would cover the map)", () => {
     for (const path of ["/", "/report", "/report?step=3"]) {
       const { unmount } = renderShell(path);
-      expect(screen.getByRole("button", { name: t("shell.chat.open") }), path).toBeInTheDocument();
+      // Two launchers: the top-bar icon (phones) and the floating button (wider screens); CSS shows one.
+      expect(screen.getAllByRole("button", { name: t("shell.chat.open") }), path).toHaveLength(2);
       unmount();
     }
     renderShell("/report?step=2");

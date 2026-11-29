@@ -24,8 +24,8 @@ export function WizardFooter({
     <div
       data-slot="wizard-footer"
       className={cn(
-        "fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-bottombar border-t bg-background p-4 shadow-md",
-        "lg:static lg:border-t-0 lg:bg-transparent lg:p-0 lg:shadow-none",
+        "fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-bottombar border-t bg-background p-4 shadow-md",
+        "md:static md:border-t-0 md:bg-transparent md:p-0 md:shadow-none",
       )}
     >
       <div className="mx-auto flex w-full max-w-160 flex-col gap-2">

@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { MANAGE_ICONS } from "@/components/nav/manageIcons";
 import { manageItemsFor } from "@/components/nav/manageItems";
 import { THEME_OPTIONS } from "@/components/theme/themeOptions";
 import {
@@ -30,14 +31,17 @@ export function ManageMenuItems() {
         <DropdownMenuLabel className="text-sm font-medium text-muted-foreground">
           {t("shell.manage.label")}
         </DropdownMenuLabel>
-        {items.map((item) => (
-          <DropdownMenuItem key={item.to} asChild>
-            <Link to={item.to}>
-              <item.icon aria-hidden="true" />
-              {t(item.labelKey)}
-            </Link>
-          </DropdownMenuItem>
-        ))}
+        {items.map((item) => {
+          const Icon = MANAGE_ICONS[item.to];
+          return (
+            <DropdownMenuItem key={item.to} asChild>
+              <Link to={item.to}>
+                <Icon aria-hidden="true" />
+                {t(item.labelKey)}
+              </Link>
+            </DropdownMenuItem>
+          );
+        })}
       </DropdownMenuGroup>
     </>
   );

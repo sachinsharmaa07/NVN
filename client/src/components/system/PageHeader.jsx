@@ -1,6 +1,7 @@
 import { ChevronLeft } from "@/components/system/icons/ChevronLeft";
 import { Link } from "react-router";
 import { useNavIntent } from "@/hooks/useNavIntent";
+import { useSetPageTitle } from "@/hooks/usePageTitle";
 import { cn } from "@/lib/utils";
 
 /**
@@ -24,6 +25,7 @@ export function PageHeader({
   titleRef,
   className,
 }) {
+  useSetPageTitle(title);
   const heading = (
     <Title
       ref={titleRef}

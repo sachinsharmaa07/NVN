@@ -497,7 +497,7 @@
   box-shadow: var(--shadow-edge), var(--shadow-md);
 }
 /* The report wizard's Back/Next footer is only a raised bar below 1024px (a plain row above that). */
-@media (width < 64rem) {
+@media (width < 48rem) {
   [data-slot="wizard-footer"]:is(.dark *):not(.light *) {
     box-shadow: var(--shadow-edge), var(--shadow-md);
   }
@@ -518,8 +518,8 @@
 
 /* Keeps the chat bubble's zone free below main (UI.md §5): bottom bar + 88px, 96px from 1024px. */
 @utility content-reserve {
-  padding-bottom: calc(64px + env(safe-area-inset-bottom) + 88px);
-  @media (width >= 64rem) {
+  padding-bottom: calc(72px + env(safe-area-inset-bottom) + 88px);
+  @media (width >= 48rem) {
     padding-bottom: 96px;
   }
 }

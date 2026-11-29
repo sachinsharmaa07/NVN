@@ -1,33 +1,42 @@
 import { Link } from "react-router";
 import { AccountMenu } from "@/components/auth/AccountMenu";
+import { ChatBubble } from "@/components/chat/ChatBubble";
 import { BrandMark } from "@/components/system/BrandMark";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { t } from "@/i18n/t";
 import { cn } from "@/lib/utils";
 import { NotificationBell } from "./NotificationBell";
 import { focusRing } from "./navStyles";
 
 /*
- * The app bar at the top of every page, on every screen size (docs/UI.md §5).
- * Left: the brand mark, which links home. Right: the notification bell (signed in only), the theme
- * menu (signed out only; signed in it lives in the account menu) and the account button.
+ * The top bar (UI.md §6): 56px on phones with the brand, 64px from 768px with the page's title (the brand lives
+ * in the rail or sidebar there). Right: help chat (phones only), notifications, theme, account.
  */
 export function TopBar() {
+  const title = usePageTitle();
   return (
-    // M3 top app bar (UI.md §0): page surface, no rule. From 1024px the brand lives in the drawer.
-    <header className="sticky top-0 z-sticky vibrancy-bar">
-      <div className="flex h-16 items-center justify-between gap-4 px-4 md:px-6 lg:justify-end lg:px-6">
+    <header className="sticky top-0 z-sticky border-b bg-card">
+      <div className="flex h-14 items-center justify-between gap-3 px-4 md:h-16 md:px-6">
         <Link
           to="/"
           aria-label={t("shell.topBar.homeLink")}
           className={cn(
-            "-mx-2 inline-flex min-h-11 items-center rounded-md px-2 text-foreground lg:hidden",
+            "-mx-2 inline-flex min-h-11 items-center rounded-input px-2 md:hidden",
             focusRing,
           )}
         >
           <BrandMark />
         </Link>
+        {/* Visual only: the page's own h1 is the heading; this repeats it for orientation when scrolled. */}
+        <p
+          aria-hidden="true"
+          className="hidden min-w-0 truncate font-display text-lg font-semibold md:block"
+        >
+          {title}
+        </p>
         <div className="flex items-center gap-1">
+          <ChatBubble inBar />
           <NotificationBell />
           <ThemeToggle />
           <AccountMenu />
