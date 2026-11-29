@@ -5,7 +5,14 @@ import { ME_KEY, useMeQuery } from "@/hooks/useMe";
 import { t } from "@/i18n/t";
 import { SUPPORT_CONTACT, authConfig } from "@/lib/authConfig";
 import { claimMfaAttempt, clearMfaAttempt, mfaAttempted } from "@/lib/mfaGuard";
-import { claimRestore, hadSession, isSilentFailure, restoreAttempted } from "@/lib/silentRestore";
+import {
+  claimRestore,
+  forgetSignedIn,
+  hadSession,
+  isSilentFailure,
+  markSignedIn,
+  restoreAttempted,
+} from "@/lib/silentRestore";
 import { levelOf } from "@/lib/roles";
 import { safePath } from "@/lib/safePath";
 import { router } from "./router";
@@ -118,9 +125,12 @@ function AuthBridge({ onChange }) {
     }
   }, [restoring, loginWithRedirect]);
 
-  // Auth0 said "can't sign you in silently": you are signed out; drop its ?error=…&state=… from the address.
+  // Auth0 said "can't sign you in silently": you are signed out; drop its ?error=…&state=… from the address,
+  // and forget the flag so the next reload doesn't try again.
   useEffect(() => {
-    if (silentFailed) window.history.replaceState(null, "", window.location.pathname);
+    if (!silentFailed) return;
+    forgetSignedIn();
+    window.history.replaceState(null, "", window.location.pathname);
   }, [silentFailed]);
 
   const mfaRequired = me.error?.code === "MFA_REQUIRED";
@@ -180,7 +190,10 @@ function AuthBridge({ onChange }) {
             : (me.error?.message ?? error?.message),
       },
       login,
-      logout: () => logout({ logoutParams: { returnTo: window.location.origin } }),
+      logout: () => {
+        forgetSignedIn(); // signing out on purpose: no restore next time
+        return logout({ logoutParams: { returnTo: window.location.origin } });
+      },
       refresh,
       retry,
       getAuthHeaders,
@@ -209,6 +222,11 @@ function AuthBridge({ onChange }) {
     getAuthHeaders,
     queryClient,
   ]);
+
+  // Remember that this browser is signed in, for the restore after a reload (lib/silentRestore.js).
+  useEffect(() => {
+    if (status === "signedIn") markSignedIn();
+  }, [status]);
 
   // AuthProvider owns the context (so the app never remounts); this only reports the value up.
   useEffect(() => onChange(value), [onChange, value]);

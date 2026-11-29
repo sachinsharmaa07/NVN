@@ -1,7 +1,17 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { claimRestore, hadSession, isSilentFailure, RESTORE_WINDOW_MS } from "./silentRestore";
+import {
+  claimRestore,
+  forgetSignedIn,
+  hadSession,
+  isSilentFailure,
+  markSignedIn,
+  RESTORE_WINDOW_MS,
+} from "./silentRestore";
 
-afterEach(() => window.sessionStorage.clear());
+afterEach(() => {
+  window.sessionStorage.clear();
+  window.localStorage.clear();
+});
 
 describe("silentRestore", () => {
   it("reads the SDK's session cookie for this client only", () => {
@@ -21,5 +31,12 @@ describe("silentRestore", () => {
     expect(isSilentFailure({ error: "consent_required" })).toBe(true);
     expect(isSilentFailure({ error: "access_denied" })).toBe(false);
     expect(isSilentFailure(undefined)).toBe(false);
+  });
+
+  it("our own flag counts even when the SDK has deleted its cookie, until it is forgotten", () => {
+    markSignedIn();
+    expect(hadSession("abc", "")).toBe(true);
+    forgetSignedIn();
+    expect(hadSession("abc", "")).toBe(false);
   });
 });

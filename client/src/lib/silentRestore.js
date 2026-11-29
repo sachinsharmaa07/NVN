@@ -1,9 +1,9 @@
 /*
  * Keeps you signed in across a reload when the browser blocks Auth0's cookie inside an iframe (Chrome on
  * localhost, Safari everywhere): tokens live in memory only, so a reload loses them and the SDK's hidden
- * iframe check fails. If the SDK's own "this browser has a session" cookie is there, we send the tab to
+ * iframe check fails. If this browser was signed in (markSignedIn), we send the tab to
  * Auth0 once with prompt=none (a full-page visit, so Auth0's cookie is sent) and come straight back signed in.
- * Like mfaGuard, the only thing stored is a timestamp in sessionStorage (this tab), never a token.
+ * Stored: a timestamp in sessionStorage (this tab) and a "1" in localStorage; never a token.
  */
 const KEY = "nivaran.restoreAt";
 export const RESTORE_WINDOW_MS = 2 * 60_000;
@@ -12,9 +12,37 @@ export const RESTORE_WINDOW_MS = 2 * 60_000;
 const SILENT_FAILURES = ["login_required", "consent_required", "interaction_required"];
 export const isSilentFailure = (error) => SILENT_FAILURES.includes(error?.error);
 
-/** The SDK sets this cookie at sign-in and removes it at sign-out (auth0-spa-js 2.x). */
-export const hadSession = (clientId, cookie = document.cookie) =>
-  cookie.split("; ").includes(`auth0.${clientId}.is.authenticated=true`);
+// Our own "this browser was signed in" flag (just "1", never a token). The SDK's is.authenticated cookie can't be
+// the signal: when its hidden-iframe check fails with login_required it signs out locally and deletes that cookie
+// before the app looks. localStorage so a new tab can restore too.
+const SIGNED_IN = "nivaran.signedIn";
+
+export function markSignedIn() {
+  try {
+    window.localStorage.setItem(SIGNED_IN, "1");
+  } catch {
+    /* storage blocked: no restore, you just sign in again */
+  }
+}
+
+/** On sign-out and when Auth0 says the session is over, so nothing tries to restore it. */
+export function forgetSignedIn() {
+  try {
+    window.localStorage.removeItem(SIGNED_IN);
+  } catch {
+    /* nothing to clean up */
+  }
+}
+
+/** Our flag, or the SDK's cookie (present when its own check hasn't run or failed yet). */
+export function hadSession(clientId, cookie = document.cookie) {
+  try {
+    if (window.localStorage.getItem(SIGNED_IN) === "1") return true;
+  } catch {
+    /* fall through to the cookie */
+  }
+  return cookie.split("; ").includes(`auth0.${clientId}.is.authenticated=true`);
+}
 
 function read() {
   try {
