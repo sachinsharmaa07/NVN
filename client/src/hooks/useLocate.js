@@ -1,13 +1,17 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiPost } from "@/lib/api";
 
 /*
  * "Use my location" (spec §8.5, M5-LOC). Asks the browser only when called (after a tap), then asks the API
  * which pincode the spot is in. The coordinates live only in this hook's state; nothing is stored.
- * status: idle | locating | found | denied | unavailable | outside
+ * status: idle | locating | found | denied | unavailable | outside. `onFound(spot, place)` runs on success.
  */
-export function useLocate() {
+export function useLocate(onFound) {
   const [state, setState] = useState({ status: "idle" });
+  const latest = useRef(onFound);
+  useEffect(() => {
+    latest.current = onFound;
+  });
   const locate = useCallback(() => {
     if (!navigator.geolocation) {
       setState({ status: "unavailable" });
@@ -22,6 +26,7 @@ export function useLocate() {
             body: { lat: spot.lat, lng: spot.lng },
           });
           setState({ status: "found", spot, place });
+          latest.current?.(spot, place);
         } catch {
           setState({ status: "outside", spot });
         }

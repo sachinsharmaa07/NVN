@@ -35,13 +35,13 @@ afterEach(() => {
 describe("Report step 1: pincode", () => {
   it("a landing link prefills, looks up, announces the place, and waits for Next", async () => {
     setup("/report?pincode=144601", { "/api/pincodes/144601": [200, kapurthala] });
-    expect(screen.getByText("Step 1 of 3: Pincode")).toBeInTheDocument();
+    expect(screen.getByText("Step 1 of 3: Where")).toBeInTheDocument();
     expect(await screen.findByText("Kapurthala, Punjab")).toBeInTheDocument();
     expect(
       screen.getByText("Covers Kapurthala, Sultanpur Road, Bhulath, Dhilwan and 2 more"),
     ).toBeInTheDocument();
     expect(screen.getByText("Kapurthala, Punjab").closest("[aria-live]")).toBeTruthy();
-    expect(screen.getByText("Step 1 of 3: Pincode")).toBeInTheDocument(); // no auto-advance
+    expect(screen.getByText("Step 1 of 3: Where")).toBeInTheDocument(); // no auto-advance
     fireEvent.click(next());
     expect(await screen.findByText("Step 2 of 3: Place the pin")).toBeInTheDocument();
   });
@@ -116,7 +116,12 @@ function atStep3(table) {
     "nivaran.report.draft",
     JSON.stringify({ pincode: "144601", lat: 31.381, lng: 75.385, precision: "approx" }),
   );
-  const fetchSpy = setup("/report?step=3", { "/api/pincodes/144601": [200, kapurthala], ...table });
+  // The nearby-duplicates lookup (M5-DUP) answers "none" first, so "/api/issues" keys only see the submit.
+  const fetchSpy = setup("/report?step=3", {
+    "/api/pincodes/144601": [200, kapurthala],
+    "/api/issues/nearby": [200, { items: [] }],
+    ...table,
+  });
   fireEvent.click(screen.getByRole("radio", { name: "Pothole or broken road" }));
   fireEvent.change(screen.getByLabelText("Short title"), { target: { value: "Deep pothole" } });
   fireEvent.change(screen.getByLabelText("What's wrong, and where exactly?"), {
@@ -124,7 +129,10 @@ function atStep3(table) {
   });
   return fetchSpy;
 }
-const issueCalls = (spy) => spy.mock.calls.filter(([u]) => String(u).includes("/api/issues"));
+const issueCalls = (spy) =>
+  spy.mock.calls.filter(
+    ([u]) => String(u).includes("/api/issues") && !String(u).includes("/nearby"),
+  );
 const submitReport = () => fireEvent.click(screen.getByRole("button", { name: "Submit report" }));
 
 describe("Report step 3: submit", () => {
@@ -134,7 +142,7 @@ describe("Report step 3: submit", () => {
     const gate = new Promise((resolve) => (release = resolve));
     // Hold the submit's answer so the sending state can be seen (and double-tapped).
     const spy = vi.fn(async (url, init) => {
-      if (String(url).includes("/api/issues")) await gate;
+      if (String(url).includes("/api/issues") && !String(url).includes("/nearby")) await gate;
       return inner(url, init);
     });
     vi.stubGlobal("fetch", spy);
@@ -161,6 +169,7 @@ describe("Report step 3: submit", () => {
       title: "Deep pothole",
       description: "A deep pothole outside the bus stand.",
       photosPublic: false,
+      showReporterName: false,
       photos: [],
     });
     expect(sessionStorage.getItem("nivaran.report.draft")).toBeNull();

@@ -1,7 +1,7 @@
 {
   "report.wizard.stepOf": "{total} में से चरण {step}: {title}",
   "report.wizard.stepCount": "{total} में से चरण {step}",
-  "report.wizard.step1": "पिनकोड",
+  "report.wizard.step1": "कहाँ",
   "report.wizard.step2": "पिन लगाएँ",
   "report.wizard.step3": "फ़ोटो और जानकारी",
   "report.wizard.next": "आगे",
@@ -87,5 +87,23 @@
   "report.startOver.confirm": "फिर से शुरू करें",
   "report.startOver.keep": "मेरी रिपोर्ट रखें",
   "report.details.photosPublicLabel": "मेरी फ़ोटो सार्वजनिक नक्शे पर दिखाएँ",
-  "report.details.photosPublicHint": "इसे कोई भी देख सकता है। फ़ोटो में चेहरे और नंबर प्लेट दिखते रहेंगे।"
+  "report.details.photosPublicHint": "इसे कोई भी देख सकता है। फ़ोटो में चेहरे और नंबर प्लेट दिखते रहेंगे।",
+  "report.where.title": "समस्या कहाँ है?",
+  "report.where.useLocation": "मेरी जगह इस्तेमाल करें",
+  "report.where.orPincode": "या उस जगह का पिनकोड लिखें",
+  "report.share.title": "दूसरे क्या देखेंगे",
+  "report.share.nameLabel": "इस शिकायत पर मेरा नाम दिखाएँ",
+  "report.share.nameHint": "शुरू में बंद। हम आपका पहला नाम और उपनाम का पहला अक्षर दिखाते हैं, ईमेल कभी नहीं।",
+  "report.share.preview": "दूसरे देखेंगे:",
+  "report.share.previewName": "आपके छोटे नाम के साथ",
+  "report.share.previewResident": "एक निवासी ने दर्ज किया",
+  "report.nearby.title": "पास में पहले से दर्ज",
+  "report.nearby.hint": "अगर इनमें से कोई आपकी समस्या है, तो नई शिकायत के बजाय समर्थन जोड़ें। यह उसी टीम तक जाती है और आपको वही अपडेट मिलते हैं।",
+  "report.nearby.away": "{distance} मीटर दूर",
+  "report.nearby.support": "मेरा समर्थन जोड़ें",
+  "report.nearby.different": "मेरी समस्या अलग है: नीचे जारी रखें।",
+  "report.supported.title": "समर्थन जुड़ गया",
+  "report.supported.body": "धन्यवाद। {ticket} के अपडेट आपको भी मिलेंगे।",
+  "report.supported.home": "होम पर जाएँ",
+  "report.supported.again": "कुछ और दर्ज करें"
 }

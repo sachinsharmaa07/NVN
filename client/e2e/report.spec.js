@@ -245,3 +245,25 @@ test("'Step 3 of 3' shows above the step on phones and hides where the full stri
   await page.setViewportSize({ width: 1024, height: 900 });
   await expect(page.getByText("Step 3 of 3", { exact: true })).toBeHidden();
 });
+
+test("an open issue of the same kind nearby can be supported instead of filing a duplicate", async ({
+  page,
+  api,
+}) => {
+  const near = {
+    ticketId: "NIV-2026-000042",
+    title: "Pothole by the bus stand",
+    status: "assigned",
+    distanceM: 40,
+  };
+  api.answers.nearby = [200, { items: [near] }];
+  api.answers.writes.support = [200, { ticketId: near.ticketId, supportCount: 4, supported: true }];
+  await toDetailsStep(page);
+  await page.getByText("Pothole or broken road").click();
+  await expect(page.getByRole("heading", { name: "Already reported nearby" })).toBeVisible();
+  await page.getByRole("button", { name: "Add my support" }).click();
+  await expect(page.getByRole("heading", { name: "Support added" })).toBeVisible();
+  expect(api.count("POST", `/api/issues/${near.ticketId}/support`)).toBe(1);
+  // count() matches substrings, so the one POST seen under /api/issues is the support itself.
+  expect(api.count("POST", "/api/issues")).toBe(1);
+});

@@ -1,7 +1,7 @@
 {
   "report.wizard.stepOf": "Step {step} of {total}: {title}",
   "report.wizard.stepCount": "Step {step} of {total}",
-  "report.wizard.step1": "Pincode",
+  "report.wizard.step1": "Where",
   "report.wizard.step2": "Place the pin",
   "report.wizard.step3": "Photo and details",
   "report.wizard.next": "Next",
@@ -87,5 +87,23 @@
   "report.startOver.confirm": "Start over",
   "report.startOver.keep": "Keep my report",
   "report.details.photosPublicLabel": "Show my photo on the public map",
-  "report.details.photosPublicHint": "Anyone can see it. Faces and number plates in the photo stay visible."
+  "report.details.photosPublicHint": "Anyone can see it. Faces and number plates in the photo stay visible.",
+  "report.where.title": "Where is the problem?",
+  "report.where.useLocation": "Use my location",
+  "report.where.orPincode": "Or type the pincode of the place",
+  "report.share.title": "What others see",
+  "report.share.nameLabel": "Show my name on this report",
+  "report.share.nameHint": "Off by default. We show your first name and the first letter of your surname, never your email.",
+  "report.share.preview": "Others see:",
+  "report.share.previewName": "Reported by you, with your short name",
+  "report.share.previewResident": "Reported by a resident",
+  "report.nearby.title": "Already reported nearby",
+  "report.nearby.hint": "If one of these is your problem, add your support instead. It reaches the same team and you get the same updates.",
+  "report.nearby.away": "{distance} m away",
+  "report.nearby.support": "Add my support",
+  "report.nearby.different": "Mine is different: carry on below.",
+  "report.supported.title": "Support added",
+  "report.supported.body": "Thanks. You'll get updates on {ticket} like the person who reported it.",
+  "report.supported.home": "Back to Home",
+  "report.supported.again": "Report something else"
 }

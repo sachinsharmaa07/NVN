@@ -400,6 +400,7 @@ export const test = base.extend({
         blogList: [200, { items: [BLOG_POST], nextCursor: null }],
         blogPost: [200, BLOG_POST],
         adminBlog: [200, { items: [BLOG_POST], nextCursor: null }],
+        nearby: [200, { items: [] }],
         issues: [201, CREATED],
         issuesDelayMs: 0,
         me: ME,
@@ -473,6 +474,7 @@ export const test = base.extend({
       await page.route("https://res.cloudinary.com/**", (route) =>
         route.fulfill({ contentType: "image/png", body: TILE }),
       );
+      await page.route(/\/api\/issues\/nearby\?.*$/, (route) => reply(route, answers.nearby));
       await page.route(/\/api\/issues\/mine(\?.*)?$/, (route) => reply(route, answers.mine));
       await page.route(/\/api\/issues\/NIV-\d{4}-\d{6}$/, (route) => reply(route, answers.detail));
       await page.route(/\/api\/issues\/NIV-\d{4}-\d{6}\/\w+$/, (route) => {

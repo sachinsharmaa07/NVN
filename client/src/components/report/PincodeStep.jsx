@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { LocateFixedIcon } from "@/components/system/icons/LocateFixedIcon";
+import { Button } from "@/components/ui/button";
+import { useLocate } from "@/hooks/useLocate";
 import { PincodeField } from "@/components/report/PincodeField";
 import { pincodeError } from "@/pages/Landing/pincode";
 import { PincodeResult } from "@/components/report/PincodeResult";
@@ -12,8 +15,35 @@ import { t } from "@/i18n/t";
  * Report step 1. The lookup runs on the 6th digit and is announced (aria-live); the resident moves
  * on with Next, never automatically (WCAG 3.2.2). Next only enables for a served pincode.
  */
-export function PincodeStep({ initialPin, onNext }) {
+const LOCATE_MESSAGES = {
+  denied: "landing.locate.denied",
+  unavailable: "landing.locate.unavailable",
+  outside: "landing.locate.outside",
+};
+
+/**
+ * Step 1, "Where" (spec §8.5): location first. A served spot goes straight to the map with the pin dropped
+ * where you stand; a pincode is the fallback. `autoLocate` (from Home's "Report a problem here", a tap) starts it.
+ */
+export function PincodeStep({ initialPin, onNext, autoLocate = false }) {
   const [pin, setPin] = useState(initialPin);
+  const [loc, runLocate] = useLocate((spot, place) => {
+    if (place.served) {
+      saveDraft({ pincode: place.pin, lat: spot.lat, lng: spot.lng });
+      onNext(place.pin);
+    } else {
+      setPin(place.pin); // not served yet: the result below offers the waitlist
+    }
+  });
+  const started = useRef(false);
+  useEffect(() => {
+    if (autoLocate && !started.current) {
+      started.current = true;
+      runLocate();
+    }
+  }, [autoLocate, runLocate]);
+  const message = LOCATE_MESSAGES[loc.status];
+
   const [error, setError] = useState("");
   const lookup = useLookupPincode(pin);
   const complete = pin.length === 6 && !pincodeError(pin);
@@ -29,6 +59,33 @@ export function PincodeStep({ initialPin, onNext }) {
   return (
     <div className="flex flex-col gap-6">
       <StepBody className="flex flex-col gap-6">
+        <section
+          aria-labelledby="where-locate"
+          className="flex flex-col gap-3 rounded-card border bg-card p-5"
+        >
+          <h2 id="where-locate" className="text-h3">
+            {t("report.where.title")}
+          </h2>
+          <Button
+            variant="report"
+            size="lg"
+            loading={loc.status === "locating"}
+            onClick={runLocate}
+          >
+            <LocateFixedIcon aria-hidden="true" />
+            {t("report.where.useLocation")}
+          </Button>
+          <p className="text-sm text-muted-foreground">{t("landing.locate.reason")}</p>
+          {message && (
+            <p
+              role="status"
+              className="rounded-input bg-tile-amber px-3 py-2 text-sm text-tile-amber-foreground"
+            >
+              {t(message)}
+            </p>
+          )}
+        </section>
+        <p className="text-sm font-semibold text-muted-foreground">{t("report.where.orPincode")}</p>
         <PincodeField
           value={pin}
           onChange={change}

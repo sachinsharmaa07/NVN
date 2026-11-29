@@ -151,6 +151,8 @@ export function Report() {
                 <PincodeStep
                   key={resets}
                   initialPin={initialPin}
+                  // Home's "Report a problem here" was the tap: start locating straight away.
+                  autoLocate={searchParams.get("locate") === "1"}
                   onNext={(pin) => {
                     saveDraft({ pincode: pin });
                     goTo(2);

@@ -1,6 +1,9 @@
 import { useId, useRef, useState } from "react";
 import { CategoryCards } from "@/components/report/CategoryCards";
 import { CATEGORIES } from "@/components/report/categories";
+import { ShareSwitches } from "@/components/report/ShareSwitches";
+import { NearbyPanel } from "@/components/report/NearbyPanel";
+import { SupportedCard } from "@/components/report/SupportedCard";
 import { PhotoPicker } from "@/components/report/PhotoPicker";
 import { saveDraft } from "@/components/report/reportDraft";
 import { StepBody } from "@/components/report/StepSlide";
@@ -32,8 +35,10 @@ export function DetailsStep({ draft, uploads, submit, onBack, onSubmit }) {
     title: draft.title ?? "",
     description: draft.description ?? "",
     photosPublic: draft.photosPublic ?? false, // M5-PHOTO, off by default
+    showReporterName: draft.showReporterName ?? false, // M5-NAME, off by default
   });
   const [tried, setTried] = useState(false);
+  const [supported, setSupported] = useState(null); // M5-DUP: supported an existing issue instead
   const titleRef = useRef(null);
   const descRef = useRef(null);
   const problems = tried ? problemsOf(fields) : {};
@@ -57,6 +62,7 @@ export function DetailsStep({ draft, uploads, submit, onBack, onSubmit }) {
     onSubmit({ ...fields, title: fields.title.trim(), description: fields.description.trim() });
   }
 
+  if (supported) return <SupportedCard ticketId={supported} />;
   return (
     <form noValidate onSubmit={send} className="flex flex-col gap-8">
       <StepBody className="flex flex-col gap-8">
@@ -69,6 +75,12 @@ export function DetailsStep({ draft, uploads, submit, onBack, onSubmit }) {
           />
           <FieldError id={`${id}-category`}>{problems.category}</FieldError>
         </div>
+        <NearbyPanel
+          lat={draft.lat}
+          lng={draft.lng}
+          category={fields.category}
+          onSupported={setSupported}
+        />
 
         <div className="flex flex-col gap-2">
           <Label htmlFor={`${id}-title`}>{t("report.details.titleLabel")}</Label>
@@ -109,26 +121,12 @@ export function DetailsStep({ draft, uploads, submit, onBack, onSubmit }) {
         </div>
 
         <PhotoPicker uploads={uploads} />
-        {uploads.publicIds.length > 0 && (
-          <div className="flex items-start gap-3">
-            <input
-              type="checkbox"
-              id={`${id}-photos-public`}
-              checked={fields.photosPublic}
-              onChange={(e) => set("photosPublic")(e.target.checked)}
-              aria-describedby={`${id}-photos-public-hint`}
-              className="mt-1 size-5 shrink-0 accent-primary"
-            />
-            <div className="flex flex-col gap-1">
-              <label htmlFor={`${id}-photos-public`} className="font-medium">
-                {t("report.details.photosPublicLabel")}
-              </label>
-              <p id={`${id}-photos-public-hint`} className="text-sm text-muted-foreground">
-                {t("report.details.photosPublicHint")}
-              </p>
-            </div>
-          </div>
-        )}
+        <ShareSwitches
+          hasPhotos={uploads.publicIds.length > 0}
+          photosPublic={fields.photosPublic}
+          showName={fields.showReporterName}
+          onChange={(key, value) => set(key)(value)}
+        />
 
         <section aria-labelledby={`${id}-review`} className="panel flex flex-col gap-3 p-4 md:p-6">
           <h2 id={`${id}-review`} className="font-display text-xl font-semibold">
