@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { MapPinIcon } from "@/components/system/icons/MapPinIcon";
 import { LocateFixedIcon } from "@/components/system/icons/LocateFixedIcon";
 import { Button } from "@/components/ui/button";
 import { useLocate } from "@/hooks/useLocate";
@@ -15,6 +16,9 @@ import { t } from "@/i18n/t";
  * Report step 1. The lookup runs on the 6th digit and is announced (aria-live); the resident moves
  * on with Next, never automatically (WCAG 3.2.2). Next only enables for a served pincode.
  */
+// Leaflet only when someone asks to pick on the map.
+const SpotPicker = lazy(() => import("@/components/report/SpotPicker"));
+
 const LOCATE_MESSAGES = {
   denied: "landing.locate.denied",
   unavailable: "landing.locate.unavailable",
@@ -27,14 +31,18 @@ const LOCATE_MESSAGES = {
  */
 export function PincodeStep({ initialPin, onNext, autoLocate = false }) {
   const [pin, setPin] = useState(initialPin);
-  const [loc, runLocate] = useLocate((spot, place) => {
+  const [picking, setPicking] = useState(false);
+  // A spot from either way in (my location, or picked on the map).
+  const found = (spot, place) => {
+    setPicking(false);
     if (place.served) {
       saveDraft({ pincode: place.pin, lat: spot.lat, lng: spot.lng });
       onNext(place.pin);
     } else {
       setPin(place.pin); // not served yet: the result below offers the waitlist
     }
-  });
+  };
+  const [loc, runLocate] = useLocate(found);
   const started = useRef(false);
   useEffect(() => {
     if (autoLocate && !started.current) {
@@ -75,6 +83,10 @@ export function PincodeStep({ initialPin, onNext, autoLocate = false }) {
             <LocateFixedIcon aria-hidden="true" />
             {t("report.where.useLocation")}
           </Button>
+          <Button variant="secondary" size="lg" onClick={() => setPicking(true)}>
+            <MapPinIcon aria-hidden="true" />
+            {t("report.where.pickOnMap")}
+          </Button>
           <p className="text-sm text-muted-foreground">{t("landing.locate.reason")}</p>
           {message && (
             <p
@@ -96,6 +108,11 @@ export function PincodeStep({ initialPin, onNext, autoLocate = false }) {
           {complete && <PincodeResult pin={pin} lookup={lookup} />}
         </section>
       </StepBody>
+      {picking && (
+        <Suspense fallback={null}>
+          <SpotPicker open={picking} onOpenChange={setPicking} onPicked={found} />
+        </Suspense>
+      )}
       <WizardFooter
         onNext={() => onNext(pin)}
         nextDisabled={!canGoOn}

@@ -105,5 +105,11 @@
   "report.supported.title": "समर्थन जुड़ गया",
   "report.supported.body": "धन्यवाद। {ticket} के अपडेट आपको भी मिलेंगे।",
   "report.supported.home": "होम पर जाएँ",
-  "report.supported.again": "कुछ और दर्ज करें"
+  "report.supported.again": "कुछ और दर्ज करें",
+  "report.where.pickOnMap": "नक्शे पर चुनें",
+  "report.picker.title": "नक्शे को समस्या वाली जगह तक ले जाएँ",
+  "report.picker.hint": "नक्शे को खींचें या तीर वाली कुंजियाँ दबाएँ, जब तक पिन सही जगह पर न आ जाए।",
+  "report.picker.label": "जगह चुनने का नक्शा",
+  "report.picker.zoomIn": "सही जगह चुनने के लिए गली तक ज़ूम करें।",
+  "report.picker.use": "यह जगह चुनें"
 }

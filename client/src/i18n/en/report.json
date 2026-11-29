@@ -105,5 +105,11 @@
   "report.supported.title": "Support added",
   "report.supported.body": "Thanks. You'll get updates on {ticket} like the person who reported it.",
   "report.supported.home": "Back to Home",
-  "report.supported.again": "Report something else"
+  "report.supported.again": "Report something else",
+  "report.where.pickOnMap": "Pick on the map",
+  "report.picker.title": "Move the map to the problem",
+  "report.picker.hint": "Drag the map, or use the arrow keys, until the pin sits on the spot.",
+  "report.picker.label": "Map for picking the spot",
+  "report.picker.zoomIn": "Zoom in to street level to pick the exact spot.",
+  "report.picker.use": "Use this spot"
 }

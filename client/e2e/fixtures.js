@@ -400,6 +400,10 @@ export const test = base.extend({
       const answers = {
         pincodes: { [PIN]: [200, KAPURTHALA], 999999: [404, notFound] },
         checkPoint: [200, { inside: true, precision: "approx" }],
+        locate: [
+          200,
+          { pin: PIN, served: true, district: "Kapurthala", state: "Punjab", precision: "exact" },
+        ],
         publicIssues: [200, { items: [PUBLIC_ISSUE], nextCursor: null }],
         blogList: [200, { items: [BLOG_POST], nextCursor: null }],
         blogPost: [200, BLOG_POST],
@@ -572,6 +576,7 @@ export const test = base.extend({
           : json(route, [200, { ...BLOG_POST, scope: "india" }]),
       );
       await page.route(/\/api\/blog\/[a-z0-9-]+$/, (route) => reply(route, answers.blogPost));
+      await page.route("**/api/pincodes/locate", (route) => json(route, answers.locate));
       await page.route(/\/api\/pincodes\/\d{6}\/check-point$/, (route) =>
         json(route, answers.checkPoint),
       );

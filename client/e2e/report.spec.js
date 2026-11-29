@@ -267,3 +267,28 @@ test("an open issue of the same kind nearby can be supported instead of filing a
   // count() matches substrings, so the one POST seen under /api/issues is the support itself.
   expect(api.count("POST", "/api/issues")).toBe(1);
 });
+
+test("Pick on the map: the pin stays in the middle, street zoom unlocks it, and the spot moves on to step 2", async ({
+  page,
+  api,
+}) => {
+  await page.goto("/report");
+  await page.getByRole("button", { name: "Pick on the map" }).click();
+  const dialog = page.getByRole("dialog", { name: "Move the map to the problem" });
+  const use = dialog.getByRole("button", { name: "Use this spot" });
+  await expect(use).toBeDisabled();
+  await expect(dialog.getByText("Zoom in to street level to pick the exact spot.")).toBeVisible();
+  const zoomIn = dialog.getByRole("button", { name: "Zoom in" });
+  // One zoom at a time: Leaflet ignores a click that lands mid-animation.
+  for (let i = 0; i < 20 && (await use.isDisabled()); i += 1) {
+    await zoomIn.click();
+    await expect(dialog.locator(".leaflet-zoom-anim")).toHaveCount(0);
+  }
+  await expect(use).toBeEnabled();
+  await use.click();
+  // As with "Use my location": on to step 2 in that pincode. (The pin is kept there only when the spot is
+  // inside the pincode's area; the fake locate answer is Kapurthala whatever the spot, so not here.)
+  await expect(page.getByText("Step 2 of 3: Place the pin")).toBeVisible();
+  const sent = JSON.parse(api.requests.findLast((r) => r.url.includes("/pincodes/locate")).body);
+  expect(Object.keys(sent).sort()).toEqual(["lat", "lng"]);
+});
