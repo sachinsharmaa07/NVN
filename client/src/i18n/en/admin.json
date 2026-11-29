@@ -210,5 +210,8 @@
   "admin.audit.action.blogCreate": "Blog post created",
   "admin.audit.action.blogUpdate": "Blog post updated",
   "admin.audit.target.blog": "Blog post",
-  "admin.audit.action.blogDelete": "Blog post deleted"
+  "admin.audit.action.blogDelete": "Blog post deleted",
+  "admin.role.ladder": "Roles, highest first",
+  "admin.role.ladderNow": "Now",
+  "admin.role.ladderNew": "New"
 }

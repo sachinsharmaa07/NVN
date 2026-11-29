@@ -1,6 +1,6 @@
 import { InboxIcon } from "@/components/system/icons/InboxIcon";
 import { SearchXIcon } from "@/components/system/icons/SearchXIcon";
-import { startTransition, useCallback, useState } from "react";
+import { startTransition, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { IssueDrawer } from "@/components/staff/IssueDrawer";
@@ -58,6 +58,27 @@ function Queue() {
       setSelected(row.ticketId);
     });
   }
+
+  // J / K move between rows (spec §9.13); Enter opens the focused row and Esc closes the sheet already.
+  useEffect(() => {
+    if (selected) return undefined;
+    const onKey = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || (e.key !== "j" && e.key !== "k")) return;
+      if (e.target.closest?.("input, textarea, select, [contenteditable], [role=listbox]")) return;
+      // Only the visible shape: the table from 1024px, the cards below it.
+      const rows = [...document.querySelectorAll("[data-queue-row]")].filter(
+        (el) => el.offsetParent,
+      );
+      if (rows.length === 0) return;
+      e.preventDefault();
+      const at = rows.indexOf(document.activeElement);
+      const next =
+        at < 0 ? 0 : Math.min(rows.length - 1, Math.max(0, at + (e.key === "j" ? 1 : -1)));
+      rows[next].focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected]);
 
   const filtered = QUEUE_FILTER_KEYS.some((k) => filters[k]);
   // Cursors give no total: count what is loaded; "Load more" follows when there is more.

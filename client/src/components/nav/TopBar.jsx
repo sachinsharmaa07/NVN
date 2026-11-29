@@ -22,11 +22,11 @@ export function TopBar() {
           to="/"
           aria-label={t("shell.topBar.homeLink")}
           className={cn(
-            "-mx-2 inline-flex min-h-11 items-center rounded-input px-2 md:hidden",
+            "-mx-2 inline-flex min-h-12 items-center rounded-input px-2 md:hidden",
             focusRing,
           )}
         >
-          <BrandMark />
+          <BrandMark iconOnly="narrow" />
         </Link>
         {/* Visual only: the page's own h1 is the heading; this repeats it for orientation when scrolled. */}
         <p

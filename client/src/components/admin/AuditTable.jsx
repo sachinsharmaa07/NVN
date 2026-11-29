@@ -1,3 +1,11 @@
+import { Building2Icon } from "@/components/system/icons/Building2Icon";
+import { ClipboardListIcon } from "@/components/system/icons/ClipboardListIcon";
+import { MessageSquareIcon } from "@/components/system/icons/MessageSquareIcon";
+import { NewspaperIcon } from "@/components/system/icons/NewspaperIcon";
+import { ScrollTextIcon } from "@/components/system/icons/ScrollTextIcon";
+import { UserRoundIcon } from "@/components/system/icons/UserRoundIcon";
+import { UsersRoundIcon } from "@/components/system/icons/UsersRoundIcon";
+import { IconTile } from "@/components/system/IconTile";
 import { CopyIcon } from "@/components/system/icons/CopyIcon";
 import { toast } from "sonner";
 import { actionLabel, shortId, targetLabel } from "@/components/admin/auditText";
@@ -7,10 +15,35 @@ import { t } from "@/i18n/t";
 import { formatDateTime } from "@/lib/format";
 import { roleName } from "@/lib/roles";
 
+// Spec §9.15: a tile per row. The icon is what changed (the target), the tone how much (the verb).
+const TARGET_ICON = {
+  user: UserRoundIcon,
+  issue: ClipboardListIcon,
+  post: MessageSquareIcon,
+  comment: MessageSquareIcon,
+  city: Building2Icon,
+  department: UsersRoundIcon,
+  blog: NewspaperIcon,
+};
+const toneOf = (verb) =>
+  /delete|suspend|failed/.test(verb)
+    ? "rose"
+    : /hide|hold|visibility/.test(verb)
+      ? "amber"
+      : /create|restore|reactivate|resume/.test(verb)
+        ? "green"
+        : "slate";
+
 // A known action reads as words; one this client doesn't know yet shows its raw code, muted.
 function Action({ action }) {
   const label = actionLabel(action);
-  return label ? <span>{label}</span> : <span className="text-muted-foreground">{action}</span>;
+  const [target, verb = ""] = action.split(".");
+  return (
+    <span className="flex items-center gap-3">
+      <IconTile icon={TARGET_ICON[target] ?? ScrollTextIcon} tone={toneOf(verb)} size="sm" />
+      {label ? <span>{label}</span> : <span className="text-muted-foreground">{action}</span>}
+    </span>
+  );
 }
 
 // Target type and a short id, with Copy for the full id (to paste into a search or a support note).

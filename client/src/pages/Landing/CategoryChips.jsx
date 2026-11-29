@@ -12,7 +12,7 @@ export function CategoryChips({ value, onChange, counts }) {
       aria-pressed={active}
       onClick={() => onChange(key === "all" ? null : key)}
       className={cn(
-        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[0.9375rem] font-semibold shadow-lift transition-colors duration-fast",
+        "inline-flex h-9 pointer-coarse:h-12 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[0.9375rem] font-semibold shadow-lift transition-colors duration-fast",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
         active ? "bg-accent text-accent-foreground" : "bg-card text-foreground hover:bg-secondary",
       )}

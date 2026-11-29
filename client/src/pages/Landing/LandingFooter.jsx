@@ -11,10 +11,10 @@ const LINKS = [
 ];
 
 const linkClass =
-  "inline-flex min-h-11 min-w-11 justify-center items-center rounded-md underline-offset-4 hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
+  "inline-flex min-h-12 min-w-12 justify-center items-center rounded-md underline-offset-4 hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none";
 
 const buttonClass =
-  "inline-flex h-11 items-center rounded-md border px-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none aria-pressed:border-input aria-pressed:bg-background aria-pressed:font-medium aria-pressed:text-foreground";
+  "inline-flex h-12 items-center rounded-input border px-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none aria-pressed:border-input aria-pressed:bg-background aria-pressed:font-medium aria-pressed:text-foreground";
 
 const LANGUAGES = [
   { value: "en", key: "landing.footer.english", lang: "en" },

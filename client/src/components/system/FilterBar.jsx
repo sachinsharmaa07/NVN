@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { t } from "@/i18n/t";
+import { cn } from "@/lib/utils";
 
 const ALL = "all"; // Radix Select cannot hold an empty value
 
@@ -26,7 +27,7 @@ const ALL = "all"; // Radix Select cannot hold an empty value
  * Filters for a list (02-lld §2). The URL is the source of truth: the page passes the current values in
  * and gets `onChange(key, value)` back ("" means no filter).
  * - filters: [{ key, label, allLabel, options: [[value, label]], value }]
- * From 1024px, a row of labelled selects and "Clear filters" (only when one is set). Below, a "Filters"
+ * From 1024px, a row of filter chips ("Status: All open", tinted when set) and "Clear filters" (only when one is set). Below, a "Filters"
  * button with the number set, opening a Drawer with the same selects and "Apply filters".
  */
 export function FilterBar({ filters, onChange, onClear }) {
@@ -35,10 +36,11 @@ export function FilterBar({ filters, onChange, onClear }) {
 
   if (desktop) {
     return (
-      <div className="flex flex-wrap items-end gap-4">
+      <div className="flex flex-wrap items-center gap-2">
         {filters.map((f) => (
           <FilterSelect
             key={f.key}
+            chip
             filter={f}
             value={f.value}
             onChange={(v) => onChange(f.key, v)}
@@ -112,13 +114,28 @@ function FilterDrawer({ filters, active, onChange, onClear }) {
   );
 }
 
-function FilterSelect({ filter, value, onChange }) {
+// chip: a 40px pill (spec §9.13) whose name stays the label, read by screen readers; else a labelled field.
+function FilterSelect({ filter, value, onChange, chip = false }) {
   const id = `filter-${filter.key}`;
   return (
-    <div className="grid gap-2 lg:w-52">
-      <Label htmlFor={id}>{filter.label}</Label>
+    <div className={chip ? "flex" : "grid gap-2"}>
+      <Label htmlFor={id} className={chip ? "sr-only" : undefined}>
+        {filter.label}
+      </Label>
       <Select value={value || ALL} onValueChange={(v) => onChange(v === ALL ? "" : v)}>
-        <SelectTrigger id={id}>
+        <SelectTrigger
+          id={id}
+          data-active={Boolean(value) || undefined}
+          className={cn(
+            chip &&
+              "h-10 w-auto gap-1.5 rounded-full border border-input bg-card px-4 text-sm font-semibold shadow-none data-active:border-primary data-active:bg-accent dark:bg-card",
+          )}
+        >
+          {chip && (
+            <span aria-hidden="true" className="text-muted-foreground">
+              {filter.label}:
+            </span>
+          )}
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

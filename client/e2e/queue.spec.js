@@ -79,3 +79,20 @@ test("Clear filters only shows when a filter is set, and resets the URL", async 
   await expect(page).toHaveURL(/\/staff$/);
   await expect(page.getByRole("button", { name: "Clear filters" })).toHaveCount(0);
 });
+
+test("J and K move between rows and Enter opens the focused one", async ({ page, api }) => {
+  const second = { ...STAFF_ROW, ticketId: "NIV-2026-000043", title: "Broken streetlight" };
+  api.answers.staffIssues = [200, { items: [STAFF_ROW, second], nextCursor: null }];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/staff");
+  const rows = page.locator("[data-queue-row]");
+  await expect(rows).toHaveCount(2);
+  await page.keyboard.press("j");
+  await expect(rows.nth(0)).toBeFocused();
+  await page.keyboard.press("j");
+  await expect(rows.nth(1)).toBeFocused();
+  await page.keyboard.press("k");
+  await expect(rows.nth(0)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: STAFF_ROW.title })).toBeVisible();
+});

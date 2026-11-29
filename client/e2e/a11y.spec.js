@@ -40,6 +40,36 @@ for (const route of [...ROUTES, ...STATES]) {
   });
 }
 
+// Touch targets (UI.md §10): on a touch phone every button, switch and block link is at least 48 px on both
+// sides. Inline links inside a sentence are exempt (WCAG 2.5.8), as are Leaflet's own map controls.
+function smallTargets() {
+  const MIN = 47.5; // sub-pixel layout rounds 48 down now and then
+  const sel = "button, [role=button], [role=switch], [role=tab], a[href]";
+  return [...document.querySelectorAll(sel)]
+    .filter((el) => {
+      if (el.closest(".leaflet-container, [aria-hidden=true], [inert], .sr-only")) return false;
+      // A labelled switch: tapping its label toggles it too, so the row is the target.
+      if (el.getAttribute("role") === "switch" && el.labels?.length) return false;
+      const box = el.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0) return false;
+      if (el.tagName === "A" && getComputedStyle(el).display === "inline") return false;
+      return box.width < MIN || box.height < MIN;
+    })
+    .map((el) => {
+      const b = el.getBoundingClientRect();
+      const name = (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 30);
+      return `${el.tagName.toLowerCase()} "${name}" ${Math.round(b.width)}x${Math.round(b.height)}`;
+    });
+}
+
+for (const route of [...ROUTES, ...STATES]) {
+  test(`touch targets ${route.name}`, async ({ page, api }) => {
+    test.skip(test.info().project.name !== "mobile", "touch targets are a phone rule");
+    await open(page, api, route, "light");
+    expect([...new Set(await page.evaluate(smallTargets))]).toEqual([]);
+  });
+}
+
 // Keyboard (UI.md §9): the skip link is first and lands in <main>; overlays trap focus, close on Escape and give
 // focus back to their trigger; a drawer that can be dragged away also has a button that closes it.
 test("skip link is the first stop and moves focus into main", async ({ page }) => {

@@ -34,7 +34,7 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-12 px-5",
-        sm: "h-10 gap-1.5 rounded-input px-4 text-[0.9375rem]",
+        sm: "h-10 pointer-coarse:h-12 gap-1.5 rounded-input px-4 text-[0.9375rem]",
         lg: "h-14 px-6 text-[1.0625rem] [&_svg:not([class*='size-'])]:size-[22px]",
         icon: "size-12",
         "icon-lg": "size-14",

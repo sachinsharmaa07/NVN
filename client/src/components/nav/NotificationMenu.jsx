@@ -42,7 +42,7 @@ export default function NotificationMenu({ trigger, defaultOpen }) {
           <DropdownMenuItem
             key={n.id}
             onSelect={() => navigate(linkOf(n))}
-            className="flex min-h-11 flex-col items-start gap-1"
+            className="flex min-h-12 flex-col items-start gap-1"
           >
             <span className={n.read ? "text-muted-foreground" : "font-medium"}>
               {!n.read && <span className="sr-only">{t("notifications.new")}</span>}
@@ -56,7 +56,7 @@ export default function NotificationMenu({ trigger, defaultOpen }) {
         {unread > 0 && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="min-h-11" onSelect={() => markAll.mutate()}>
+            <DropdownMenuItem className="min-h-12" onSelect={() => markAll.mutate()}>
               {t("notifications.markAll")}
             </DropdownMenuItem>
           </>

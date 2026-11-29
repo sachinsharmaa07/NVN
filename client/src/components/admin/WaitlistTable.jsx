@@ -15,6 +15,22 @@ const Served = ({ row }) => (
     {served(row)}
   </StateBadge>
 );
+const fmt = (n) => new Intl.NumberFormat("en-IN").format(n);
+
+// The count with a Peacock bar scaled to the busiest pincode (spec §9.15), so demand reads at a glance.
+function CountBar({ count, max }) {
+  return (
+    <span className="flex items-center justify-end gap-3">
+      <span aria-hidden="true" className="h-2 w-28 overflow-hidden rounded-full bg-secondary">
+        <span
+          className="block h-full rounded-full bg-primary"
+          style={{ width: `${Math.max(4, (count / max) * 100)}%` }}
+        />
+      </span>
+      <span className="w-12 text-right">{fmt(count)}</span>
+    </span>
+  );
+}
 const served = (row) => t(row.isServed ? "admin.waitlist.served" : "admin.waitlist.notServed");
 
 /**
@@ -22,11 +38,12 @@ const served = (row) => t(row.isServed ? "admin.waitlist.served" : "admin.waitli
  * in the server's order (most sign-ups first). A top-N report, so no "Load more". Cards below 1024px.
  */
 export function WaitlistTable({ rows, ...ledger }) {
+  const max = Math.max(1, ...(rows ?? []).map((r) => r.count));
   const columns = [
     {
       key: "pin",
       header: t("admin.waitlist.colPincode"),
-      cell: (row) => <span className="font-medium tabular-nums">{row.pin}</span>,
+      cell: (row) => <span className="font-stamp text-xl tracking-wide">{row.pin}</span>,
     },
     { key: "area", header: t("admin.waitlist.colArea"), cell: area },
     {
@@ -34,7 +51,7 @@ export function WaitlistTable({ rows, ...ledger }) {
       header: t("admin.waitlist.colCount"),
       align: "right",
       className: "tabular-nums",
-      cell: (row) => new Intl.NumberFormat("en-IN").format(row.count),
+      cell: (row) => <CountBar count={row.count} max={max} />,
     },
     {
       key: "latest",
@@ -59,13 +76,19 @@ export function WaitlistTable({ rows, ...ledger }) {
       renderCard={(row) => (
         <div className="flex flex-col gap-2 panel p-4">
           <div className="flex items-center justify-between gap-3">
-            <span className="font-stamp text-h3 font-semibold tabular-nums">{row.pin}</span>
+            <span className="font-stamp text-xl tracking-wide">{row.pin}</span>
             <Served row={row} />
           </div>
           <span className="text-muted-foreground">{area(row)}</span>
+          <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-secondary">
+            <span
+              className="block h-full rounded-full bg-primary"
+              style={{ width: `${Math.max(4, (row.count / max) * 100)}%` }}
+            />
+          </span>
           <span className="text-sm tabular-nums">
             {plural(row.count, "admin.waitlist.cardCount", {
-              count: new Intl.NumberFormat("en-IN").format(row.count),
+              count: fmt(row.count),
             })}
             {", "}
             {t("admin.waitlist.cardLatest", { date: formatDate(row.latestAt) })}

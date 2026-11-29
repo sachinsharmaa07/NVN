@@ -43,6 +43,7 @@ export function queueColumns(onOpen) {
       cell: (issue) => (
         <button
           type="button"
+          data-queue-row
           onClick={(e) => onOpen(issue, e.currentTarget)}
           className={cn("flex min-h-11 items-center gap-3 rounded-chip text-left", focusRing)}
         >

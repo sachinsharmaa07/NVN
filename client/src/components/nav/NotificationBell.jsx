@@ -24,7 +24,7 @@ export function NotificationBell() {
       <LazyMenu
         load={loadMenu}
         trigger={
-          <Button variant="ghost" size="icon" aria-label={label} className="relative size-11">
+          <Button variant="ghost" size="icon" aria-label={label} className="relative size-12">
             <BellIcon aria-hidden="true" className="size-5" />
             {unread > 0 && (
               <span

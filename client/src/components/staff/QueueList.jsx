@@ -17,6 +17,7 @@ export function QueueCard({ issue, selected, onOpen }) {
   return (
     <button
       type="button"
+      data-queue-row
       onClick={(e) => onOpen(issue, e.currentTarget)}
       className={cn(
         "@container panel flex w-full flex-col items-start gap-2 p-4 text-left transition-colors duration-fast ease-standard",

@@ -45,7 +45,7 @@ function MyPosts() {
             <div className="min-w-0 flex-1">
               <Link
                 to={`/admin/blog/${post.id}`}
-                className="block truncate font-medium hover:underline focus-visible:underline focus-visible:outline-none"
+                className="block truncate py-3 font-medium hover:underline focus-visible:underline focus-visible:outline-none"
               >
                 {post.title}
               </Link>

@@ -87,7 +87,7 @@ function MyIssues() {
               aria-pressed={filter === key}
               onClick={() => setFilter(key)}
               className={cn(
-                "min-h-10 rounded-full px-4 font-semibold text-muted-foreground transition-colors duration-fast",
+                "min-h-10 pointer-coarse:min-h-12 rounded-full px-4 font-semibold text-muted-foreground transition-colors duration-fast",
                 "aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-lift",
                 focusRing,
               )}

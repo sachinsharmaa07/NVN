@@ -13,7 +13,8 @@ const SIZES = {
 
 /*
  * FE-5 (spec §5.3): a Peacock squircle, the PIN box in white, the pin as a Marigold dot.
- * iconOnly keeps the wordmark for screen readers only.
+ * iconOnly keeps the wordmark for screen readers only; "narrow" does so below 360px, where the top bar's
+ * four 48px buttons leave no room for it.
  */
 export function BrandMark({ size = "md", iconOnly = false, className }) {
   const { mark, text } = SIZES[size] ?? SIZES.md;
@@ -38,7 +39,14 @@ export function BrandMark({ size = "md", iconOnly = false, className }) {
         />
         <circle cx="14.6" cy="14.6" r="2.5" className="fill-report" />
       </svg>
-      <span className={cn("font-display font-bold tracking-wordmark", text, iconOnly && "sr-only")}>
+      <span
+        className={cn(
+          "font-display font-bold tracking-wordmark",
+          text,
+          iconOnly === true && "sr-only",
+          iconOnly === "narrow" && "max-[359px]:sr-only",
+        )}
+      >
         {t("app.name")}
       </span>
     </span>

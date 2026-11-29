@@ -70,7 +70,7 @@ function BackLink({ to, label }) {
     <Link
       to={to}
       {...intent}
-      className="inline-flex min-h-11 w-fit items-center gap-1 text-sm font-medium text-primary hover:underline"
+      className="inline-flex min-h-12 w-fit items-center gap-1 text-sm font-medium text-primary hover:underline"
     >
       <ChevronLeft aria-hidden="true" className="size-4" />
       {label}

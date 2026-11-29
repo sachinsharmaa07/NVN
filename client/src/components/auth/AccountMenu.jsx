@@ -14,7 +14,7 @@ import { t } from "@/i18n/t";
 const loadDropdown = () => import("./AccountMenuDropdown");
 
 // The slot is always 44px wide, so the header does not jump when the answer arrives.
-const SLOT = "flex size-11 items-center justify-center";
+const SLOT = "flex size-12 items-center justify-center";
 
 /*
  * The account slot in the top bar. One state at a time, chosen from auth.status (docs 10.1):

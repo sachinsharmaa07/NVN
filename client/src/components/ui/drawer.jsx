@@ -103,7 +103,7 @@ function DrawerContent({ className, children, onOpenAutoFocus, onCloseAutoFocus,
           {/* Dragging is never the only way out (WCAG 2.5.7): a close button, like the Dialog's. */}
           <DrawerPrimitive.Close
             data-slot="drawer-close"
-            className="absolute top-2 right-2 inline-flex size-11 items-center justify-center rounded-md opacity-70 transition-opacity duration-fast hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden [&_svg]:size-4"
+            className="absolute top-2 right-2 inline-flex size-12 items-center justify-center rounded-md opacity-70 transition-opacity duration-fast hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden [&_svg]:size-4"
           >
             <XIcon aria-hidden="true" />
             <span className="sr-only">{t("common.close")}</span>

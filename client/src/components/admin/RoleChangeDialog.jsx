@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { adminErrorMessage } from "@/components/admin/adminErrors";
 import { REASON_MAX, REASON_MIN } from "@/components/admin/reasonLimits";
 import { RoleFormFields } from "@/components/admin/RoleFormFields";
+import { RoleLadder } from "@/components/admin/RoleLadder";
 import { FieldError } from "@/components/system/FieldError";
 import { ResponsiveDialog } from "@/components/system/ResponsiveDialog";
 import { Button } from "@/components/ui/button";
@@ -107,7 +108,7 @@ export function RoleChangeDialog({ user, actor, open, onOpenChange, onGone, retu
       footer={
         <>
           <Button
-            variant="outline"
+            variant="secondary"
             onClick={() => requestClose(false)}
             disabled={mutation.isPending}
           >
@@ -125,6 +126,7 @@ export function RoleChangeDialog({ user, actor, open, onOpenChange, onGone, retu
         <p>{t("admin.role.none")}</p>
       ) : (
         <>
+          <RoleLadder current={user.role} next={form.role} />
           <RoleFormFields
             name={name}
             options={options}
