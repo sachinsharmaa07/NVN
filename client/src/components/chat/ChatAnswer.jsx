@@ -12,7 +12,7 @@ function TicketCard({ ticket, linkable }) {
     <li className="flex flex-col gap-1.5 rounded-md border bg-card p-3">
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={ticket.status} />
-        <span className="font-display text-sm tracking-wide tabular-nums">{ticket.ticketId}</span>
+        <span className="font-stamp text-sm tracking-wide tabular-nums">{ticket.ticketId}</span>
       </div>
       <p className="font-medium">{ticket.title}</p>
       <p className="text-sm text-muted-foreground">
@@ -38,12 +38,16 @@ export function ChatAnswer({ answer }) {
   if (answer.kind === "general") {
     return (
       <div className="flex flex-col gap-2">
-        <p className="whitespace-pre-line">{answer.reply}</p>
+        {/* The prompt asks for plain text; this drops stray **bold** / *italic* marks if the model adds them. */}
+        <p className="whitespace-pre-line">
+          {answer.reply.replace(/\*{1,2}([^*\n]+)\*{1,2}/g, "$1")}
+        </p>
         <p className="text-sm text-muted-foreground">{t("chat.generalNote")}</p>
       </div>
     );
   }
   if (answer.kind === "fallback") return <p>{t("chat.fallback")}</p>;
+  if (answer.kind === "signin") return <p>{t("chat.signInForTickets")}</p>;
 
   const mine = answer.kind === "list";
   return (

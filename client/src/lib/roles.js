@@ -37,6 +37,7 @@ export const PERMISSIONS = {
   "user:suspend": ["city_admin", "super_admin"],
   "city:onboard": ["super_admin"],
   "audit:read": ["city_admin", "super_admin"],
+  "blog:write": ["city_admin", "state_officer", "super_admin"], // M4-BLOG
 };
 
 export const canRole = (role, permission) => PERMISSIONS[permission]?.includes(role) ?? false;

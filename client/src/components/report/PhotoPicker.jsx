@@ -42,7 +42,7 @@ export function PhotoPicker({ uploads, label = t("report.photos.label") }) {
                 layout
                 transition={{ layout: slide }}
                 exit={{ opacity: 0, transition: { duration: durations.fast, ease: easings.exit } }}
-                className="flex flex-col gap-2 rounded-lg border bg-card p-2"
+                className="flex flex-col gap-2 panel p-2"
               >
                 <PhotoCard photo={p} n={i + 1} retry={retry} remove={remove} />
               </m.li>

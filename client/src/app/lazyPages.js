@@ -24,6 +24,11 @@ export const AdminCities = lazy(load.AdminCities);
 export const AdminWaitlist = lazy(load.AdminWaitlist);
 export const AdminAudit = lazy(load.AdminAudit);
 export const NotFound = lazy(load.NotFound);
+export const Blog = lazy(load.Blog);
+export const BlogPost = lazy(load.BlogPost);
+export const AdminBlog = lazy(load.AdminBlog);
+export const BlogEditor = lazy(load.BlogEditor);
+export const Authority = lazy(load.Authority);
 
 // Style guide for developers only. import.meta.env.DEV is false in a production build, so the
 // file is left out of the bundle entirely.

@@ -23,7 +23,7 @@ export function StatsRow({ className }) {
   if (!data || data.totalReports === 0) return null;
   return (
     <section aria-labelledby="landing-stats-title" className={className}>
-      <h2 id="landing-stats-title" className="mb-6 font-display text-2xl font-semibold lg:text-h2">
+      <h2 id="landing-stats-title" className="mb-6 text-xl lg:text-2xl">
         {t("landing.stats.title")}
       </h2>
       <StatCards data={data} />

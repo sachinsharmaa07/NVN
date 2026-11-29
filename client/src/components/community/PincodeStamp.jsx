@@ -15,7 +15,7 @@ export function PincodeStamp({ pincode }) {
         <span
           key={i}
           aria-hidden="true"
-          className="flex h-11 w-8 items-center justify-center rounded-sm border-2 border-input bg-card font-display text-2xl font-semibold tabular-nums sm:h-12 sm:w-9"
+          className="flex h-11 w-8 items-center justify-center rounded-sm border-2 border-input bg-card font-stamp text-2xl font-semibold tabular-nums sm:h-12 sm:w-9"
         >
           {digit}
         </span>

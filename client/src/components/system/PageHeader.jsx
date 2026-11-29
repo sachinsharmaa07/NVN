@@ -28,7 +28,7 @@ export function PageHeader({
     <Title
       ref={titleRef}
       tabIndex={titleRef ? -1 : undefined}
-      className="font-display text-h2 font-semibold text-foreground outline-none lg:text-h1"
+      className="font-display text-[1.75rem] leading-tight text-foreground outline-none lg:text-[2.25rem]"
     >
       {title}
     </Title>

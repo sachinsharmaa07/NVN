@@ -56,9 +56,9 @@ export function WaitlistTable({ rows, ...ledger }) {
       getRowKey={(row) => row.pin}
       caption={t("admin.waitlist.caption")}
       renderCard={(row) => (
-        <div className="flex flex-col gap-2 rounded-lg border bg-card p-4">
+        <div className="flex flex-col gap-2 panel p-4">
           <div className="flex items-center justify-between gap-3">
-            <span className="font-display text-h3 font-semibold tabular-nums">{row.pin}</span>
+            <span className="font-stamp text-h3 font-semibold tabular-nums">{row.pin}</span>
             <Served row={row} />
           </div>
           <span className="text-muted-foreground">{area(row)}</span>

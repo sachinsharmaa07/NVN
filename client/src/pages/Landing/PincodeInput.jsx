@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { PincodeField } from "@/components/report/PincodeField";
 import { PincodeResult } from "@/components/report/PincodeResult";
@@ -13,17 +13,23 @@ import { cn } from "@/lib/utils";
  * a served pincode shows its place and turns the button into "Report in {pincode}"; one we don't
  * cover shows the waitlist instead, and the button goes away.
  */
-export function PincodeInput({ className }) {
+export function PincodeInput({ className, onServedChange, initialValue = "" }) {
   const navigate = useNavigate();
   const formId = useId();
   const inputRef = useRef(null);
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(initialValue);
   const [error, setError] = useState("");
   const lookup = useLookupPincode(value);
   const complete = isValidPincode(value);
   const served = complete && lookup.data?.served === true;
   const notCovered =
     complete && (lookup.error?.code === "PINCODE_NOT_FOUND" || lookup.data?.served === false);
+
+  // Home shows the open issues and map for a served pincode (M4-PUB); null when there is none.
+  const servedPin = served ? value : null;
+  useEffect(() => {
+    onServedChange?.(servedPin);
+  }, [servedPin, onServedChange]);
 
   function handleChange(next) {
     setValue(next);

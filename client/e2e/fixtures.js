@@ -187,6 +187,7 @@ export const ADMIN_ME = {
     "user:promote",
     "user:suspend",
     "audit:read",
+    "blog:write",
   ],
 };
 // The super admin (level 7): onboards cities and reads the waitlist (city:onboard). Shapes from API.md.
@@ -358,6 +359,32 @@ const TILE = Buffer.from(
 const json = (route, [status, body]) =>
   route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 
+// M4: one public open issue in PIN, and one published blog post.
+export const PUBLIC_ISSUE = {
+  ticketId: "NIV-2026-000077",
+  status: "in_progress",
+  category: "garbage",
+  title: "Overflowing bin near the market",
+  slaState: "at_risk",
+  onHold: false,
+  createdAt: "2026-11-20T06:30:00.000Z",
+  expectedBy: "2026-11-30T06:30:00.000Z",
+  pincode: PIN,
+  location: { lat: 31.381, lng: 75.381 },
+  photo: null,
+};
+export const BLOG_POST = {
+  id: "64b0000000000000000000b1",
+  slug: "fixing-potholes-faster-3fa9c1",
+  title: "Fixing potholes faster",
+  excerpt: "Every pothole report now goes straight to the Roads team.",
+  status: "published",
+  publishedAt: "2026-11-25T06:30:00.000Z",
+  updatedAt: "2026-11-25T06:30:00.000Z",
+  author: { name: "Asha Rao", role: "city_admin" },
+  body: "## What changed\n\nReports reach Roads within the hour.\n\n- Patched **12** potholes\n- More at https://example.org/roads",
+};
+
 export const test = base.extend({
   /**
    * The fake backend. Tests change `api.answers` before acting (e.g. a 422 for /api/issues) and read
@@ -369,6 +396,10 @@ export const test = base.extend({
       const answers = {
         pincodes: { [PIN]: [200, KAPURTHALA], 999999: [404, notFound] },
         checkPoint: [200, { inside: true, precision: "approx" }],
+        publicIssues: [200, { items: [PUBLIC_ISSUE], nextCursor: null }],
+        blogList: [200, { items: [BLOG_POST], nextCursor: null }],
+        blogPost: [200, BLOG_POST],
+        adminBlog: [200, { items: [BLOG_POST], nextCursor: null }],
         issues: [201, CREATED],
         issuesDelayMs: 0,
         me: ME,
@@ -503,6 +534,14 @@ export const test = base.extend({
         const pin = route.request().url().split("/").pop();
         return json(route, answers.pincodes[pin] ?? [404, notFound]);
       });
+      await page.route(/\/api\/pincodes\/\d{6}\/issues(\?.*)?$/, (route) =>
+        reply(route, answers.publicIssues),
+      );
+      await page.route(/\/api\/open-issues(\?.*)?$/, (route) => reply(route, answers.publicIssues));
+      await page.route("**/api/help", (route) => reply(route, answers.chat));
+      await page.route(/\/api\/blog(\?.*)?$/, (route) => reply(route, answers.blogList));
+      await page.route(/\/api\/admin\/blog(\?.*)?$/, (route) => reply(route, answers.adminBlog));
+      await page.route(/\/api\/blog\/[a-z0-9-]+$/, (route) => reply(route, answers.blogPost));
       await page.route(/\/api\/pincodes\/\d{6}\/check-point$/, (route) =>
         json(route, answers.checkPoint),
       );

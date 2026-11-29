@@ -1,6 +1,8 @@
 // The routes the visual and accessibility harnesses visit, with the fixture changes and actions each needs.
 import {
   ADMIN_ME,
+  BLOG_POST,
+  PIN,
   HEAD_ME,
   MOD_ME,
   POST,
@@ -17,6 +19,20 @@ export const THEME_KEY = "nivaran-theme";
 // Later steps extend this. `setup(api)` changes fixture answers, `act(page)` reaches a state before the shot.
 export const ROUTES = [
   { name: "landing", path: "/" },
+  // M4: Home with a served pincode (open issues + map), the blog, a post and the authority entry.
+  {
+    name: "landing-pin",
+    path: "/",
+    act: async (page) => {
+      await page.getByRole("textbox").first().fill(PIN);
+      await expect(page.getByRole("heading", { name: `Open in ${PIN}` })).toBeVisible();
+    },
+  },
+  { name: "blog", path: "/blog" },
+  { name: "blog-post", path: `/blog/${BLOG_POST.slug}` },
+  { name: "authority", path: "/authority" },
+  { name: "admin-blog", path: "/admin/blog", setup: (api) => (api.answers.me = ADMIN_ME) },
+  { name: "blog-editor", path: "/admin/blog/new", setup: (api) => (api.answers.me = ADMIN_ME) },
   { name: "report", path: "/report" },
   // The wizard's later steps and its receipt, reached the way a person gets there.
   { name: "report-pin", path: "/report", act: toMapStep },

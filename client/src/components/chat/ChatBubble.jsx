@@ -1,4 +1,4 @@
-import { MessageCircleIcon } from "lucide-react";
+import { SparklesIcon } from "lucide-react";
 import { useLocation } from "react-router";
 import { LazyMenu } from "@/components/system/LazyMenu";
 import { Button } from "@/components/ui/button";
@@ -26,16 +26,19 @@ export function ChatBubble() {
       load={loadSheet}
       popup="dialog"
       trigger={
+        // M3 extended FAB (FE-3): "Ask Nivaran" with a sparkle on desktop, the icon alone on phones.
         <Button
-          size="icon"
           aria-label={t("shell.chat.open")}
           className={cn(
-            "fixed right-4 bottom-[calc(64px+env(safe-area-inset-bottom)+16px)] z-chat size-14 rounded-full shadow-md",
-            "lg:right-6 lg:bottom-6",
+            "fixed right-4 bottom-[calc(64px+env(safe-area-inset-bottom)+16px)] z-chat size-14 rounded-2xl bg-accent px-0 text-accent-foreground shadow-lg hover:bg-accent/90",
+            "lg:right-6 lg:bottom-6 lg:h-14 lg:w-auto lg:gap-3 lg:px-5 lg:text-base",
             pathname === "/report" && "max-lg:hidden",
           )}
         >
-          <MessageCircleIcon aria-hidden="true" className="size-6" />
+          <SparklesIcon aria-hidden="true" className="size-6" />
+          <span aria-hidden="true" className="hidden lg:inline">
+            {t("chat.askAi")}
+          </span>
         </Button>
       }
     />

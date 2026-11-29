@@ -28,7 +28,7 @@ export function PincodeResult({ pin, lookup }) {
 
   if (unknown || !lookup.data.served) {
     return (
-      <div className="flex flex-col gap-4 rounded-lg border bg-card p-4">
+      <div className="flex flex-col gap-4 panel p-4">
         <p className="text-base">
           {t(unknown ? "report.pincode.unknown" : "report.pincode.notServed", { pincode: pin })}
         </p>
@@ -40,7 +40,7 @@ export function PincodeResult({ pin, lookup }) {
   const { cityName, district, state, localities } = lookup.data;
   const more = localities.length - PREVIEW;
   return (
-    <div className="flex items-start gap-3 rounded-lg border bg-card p-4">
+    <div className="flex items-start gap-3 panel p-4">
       <MapPinIcon aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
       <div className="flex flex-col gap-1">
         <p className="text-lg font-semibold">

@@ -71,12 +71,16 @@ function AuthBridge({ onChange }) {
   const sessionEnded = expired || (isAuthenticated && isSessionEnd(me.error));
 
   // The redirect to Auth0 for a page to come back to; `connection` picks Google or email,
-  // `prompt: "login"` forces a fresh sign-in.
+  // `prompt: "login"` forces a fresh sign-in; `screenHint: "signup"` opens Auth0's sign-up screen.
   const startLogin = useCallback(
-    (returnTo = "/", { connection, prompt } = {}) =>
+    (returnTo = "/", { connection, prompt, screenHint } = {}) =>
       loginWithRedirect({
         appState: { returnTo: safePath(returnTo) },
-        authorizationParams: { ...(connection && { connection }), ...(prompt && { prompt }) },
+        authorizationParams: {
+          ...(connection && { connection }),
+          ...(prompt && { prompt }),
+          ...(screenHint && { screen_hint: screenHint }),
+        },
       }),
     [loginWithRedirect],
   );

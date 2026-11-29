@@ -32,7 +32,7 @@ export function IssueCard({ issue }) {
       {...intent}
       className={cn(
         // before: a dashed rule inside the left edge, the counterfoil's stub line (as on the receipt and ticket).
-        "@container relative block rounded-lg border bg-card p-4 pl-5 transition-colors duration-fast ease-standard hover:bg-accent/40",
+        "@container relative block panel p-4 pl-5 transition-colors duration-fast ease-standard hover:bg-accent/40",
         "before:absolute before:inset-y-3 before:left-2 before:border-l-2 before:border-dashed before:border-border",
         focusRing,
       )}

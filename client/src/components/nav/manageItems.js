@@ -1,6 +1,7 @@
 import {
   Building2Icon,
   ListOrderedIcon,
+  NewspaperIcon,
   ScrollTextIcon,
   Settings2Icon,
   ShieldCheckIcon,
@@ -16,6 +17,7 @@ import {
 export const manageItems = [
   {
     to: "/moderation",
+    tone: "green",
     labelKey: "shell.manage.moderation",
     icon: ShieldCheckIcon,
     permission: "post:moderate",
@@ -23,6 +25,7 @@ export const manageItems = [
   },
   {
     to: "/admin/users",
+    tone: "blue",
     labelKey: "shell.manage.users",
     icon: UsersRoundIcon,
     permission: "user:read_scope",
@@ -31,6 +34,7 @@ export const manageItems = [
   },
   {
     to: "/admin/city-settings",
+    tone: "slate",
     labelKey: "shell.manage.citySettings",
     icon: Settings2Icon,
     permission: "user:promote",
@@ -39,6 +43,7 @@ export const manageItems = [
   },
   {
     to: "/admin/cities",
+    tone: "amber",
     labelKey: "shell.manage.cities",
     icon: Building2Icon,
     permission: "city:onboard",
@@ -46,6 +51,7 @@ export const manageItems = [
   },
   {
     to: "/admin/waitlist",
+    tone: "yellow",
     labelKey: "shell.manage.waitlist",
     icon: ListOrderedIcon,
     permission: "city:onboard",
@@ -53,9 +59,18 @@ export const manageItems = [
   },
   {
     to: "/admin/audit",
+    tone: "slate",
     labelKey: "shell.manage.audit",
     icon: ScrollTextIcon,
     permission: "audit:read",
+    ready: true,
+  },
+  {
+    to: "/admin/blog",
+    tone: "rose",
+    labelKey: "shell.manage.blog",
+    icon: NewspaperIcon,
+    permission: "blog:write",
     ready: true,
   },
 ];

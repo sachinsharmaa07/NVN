@@ -18,7 +18,7 @@ export function PostCard({ post }) {
       to={to}
       {...intent}
       className={cn(
-        "@container flex h-full flex-col gap-2 rounded-lg border bg-card p-4 transition-colors duration-fast ease-standard hover:border-input",
+        "@container flex h-full flex-col gap-2 panel p-4 transition-colors duration-fast ease-standard hover:bg-secondary/50",
         focusRing,
       )}
     >

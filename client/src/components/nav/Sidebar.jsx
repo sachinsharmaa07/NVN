@@ -1,7 +1,9 @@
 import { lazy, Suspense } from "react";
 import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 import * as m from "motion/react-m";
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
+import { BrandMark } from "@/components/system/BrandMark";
+import { IconTile } from "@/components/system/IconTile";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useCan } from "@/hooks/useCan";
@@ -12,7 +14,7 @@ import { t } from "@/i18n/t";
 import { springs, useMotionSafe } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { manageItemsFor } from "./manageItems";
-import { navItemsFor } from "./navItems";
+import { navItemsFor, sidebarExtras } from "./navItems";
 import { focusRing } from "./navStyles";
 import { loadSidebarTooltip, useSidebarTooltip } from "./useSidebarTooltip";
 
@@ -31,7 +33,7 @@ export function Sidebar() {
   const { level } = useAuth();
   const navItems = navItemsFor(can("issue:read_scope"));
   const primary = navItems.find((item) => item.primary);
-  const links = navItems.filter((item) => !item.primary);
+  const links = [...navItems.filter((item) => !item.primary), ...sidebarExtras];
   const manage = manageItemsFor(can, level);
   const ToggleIcon = collapsed ? PanelLeftOpenIcon : PanelLeftCloseIcon;
 
@@ -39,20 +41,27 @@ export function Sidebar() {
     <aside
       data-collapsed={collapsed}
       className={cn(
-        "hidden shrink-0 border-r bg-sidebar text-sidebar-foreground lg:block",
-        collapsed ? "w-12" : "w-64",
+        // M3 navigation drawer (UI.md §0): full height, its own surface tone, brand at the top.
+        "sticky top-0 z-sticky hidden h-dvh shrink-0 vibrancy text-sidebar-foreground lg:block",
+        collapsed ? "w-20" : "w-68",
       )}
     >
       {/* Sticks under the 64px top bar and fills the rest of the screen, so the toggle sits at the foot. */}
-      <div
-        className={cn(
-          "sticky top-16 flex h-below-topbar flex-col gap-2 py-4",
-          collapsed ? "items-center" : "px-3",
-        )}
-      >
+      <div className={cn("flex h-full flex-col gap-1 pb-3", collapsed ? "items-center" : "px-3")}>
+        <Link
+          to="/"
+          aria-label={t("shell.topBar.homeLink")}
+          className={cn(
+            "flex h-16 shrink-0 items-center rounded-full text-foreground",
+            collapsed ? "justify-center" : "px-3",
+            focusRing,
+          )}
+        >
+          <BrandMark iconOnly={collapsed} />
+        </Link>
         <nav aria-label={t("shell.nav.label")} className="flex flex-col gap-2">
           <PrimaryLink item={primary} collapsed={collapsed} />
-          <ul className="mt-2 flex flex-col gap-1">
+          <ul className="mt-4 flex flex-col gap-1">
             {links.map((item) => (
               <SideLink key={item.to} item={item} collapsed={collapsed} />
             ))}
@@ -60,12 +69,12 @@ export function Sidebar() {
         </nav>
 
         {manage.length > 0 && (
-          <nav aria-labelledby="sidebar-manage" className="mt-4 flex flex-col gap-1">
+          <nav aria-labelledby="sidebar-manage" className="mt-5 flex flex-col gap-0.5">
             {/* A label, not a heading: the page's h1 should be the first heading on the page. */}
             <p
               id="sidebar-manage"
               className={cn(
-                "px-3 text-sm font-medium text-muted-foreground",
+                "px-4 pt-2 pb-2 text-sm font-medium text-muted-foreground",
                 collapsed && "sr-only",
               )}
             >
@@ -103,11 +112,15 @@ function PrimaryLink({ item, collapsed }) {
       <Button
         asChild
         variant={pageHasPrimary ? "outline" : "default"}
-        size={collapsed ? "icon" : "default"}
-        className="justify-start"
+        size={collapsed ? "icon-lg" : "lg"}
+        // M3 extended FAB: 16px corners, elevated, the one big action in the drawer.
+        className={cn(
+          "h-14 justify-start rounded-2xl shadow-md hover:shadow-lg",
+          collapsed ? "size-14" : "self-start px-5",
+        )}
       >
         <NavLink to={item.to} aria-label={collapsed ? t(item.longLabelKey) : undefined} {...intent}>
-          <item.icon aria-hidden="true" />
+          <item.icon aria-hidden="true" className="size-6" />
           {!collapsed && t(item.longLabelKey)}
         </NavLink>
       </Button>
@@ -129,12 +142,12 @@ function SideLink({ item, collapsed }) {
           {...intent}
           className={({ isActive }) =>
             cn(
-              // isolate: the sliding background sits behind the label but above the sidebar.
-              "relative isolate flex h-11 items-center gap-3 rounded-md text-sm transition-colors duration-fast ease-standard",
-              collapsed ? "w-11 justify-center" : "px-3",
+              // isolate: the sliding pill sits behind the label. M3 drawer item: 48px, full pill.
+              "relative isolate flex h-12 items-center gap-3 rounded-full text-sm font-medium transition-colors duration-fast ease-standard",
+              collapsed ? "w-14 justify-center" : "pr-4 pl-2",
               isActive
-                ? "font-semibold text-sidebar-accent-foreground"
-                : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                ? "text-sidebar-accent-foreground"
+                : "text-foreground/80 hover:bg-foreground/[0.06] hover:text-foreground",
               focusRing,
             )
           }
@@ -146,10 +159,10 @@ function SideLink({ item, collapsed }) {
                   aria-hidden="true"
                   layoutId="sidebar-active"
                   transition={transition}
-                  className="absolute inset-0 -z-10 rounded-md bg-sidebar-accent"
+                  className="absolute inset-0 -z-10 rounded-full bg-sidebar-accent"
                 />
               )}
-              <item.icon aria-hidden="true" className="size-5 shrink-0" />
+              <IconTile icon={item.icon} tone={item.tone} size="sm" />
               {!collapsed && t(item.labelKey)}
             </>
           )}

@@ -46,7 +46,7 @@ export function TicketId({ id, size = "md", copyable = true, transitionName, cla
     <span
       className={cn(
         // nowrap: an ID never breaks at its hyphens; on a narrow screen the button wraps instead.
-        "font-display font-bold tracking-wide whitespace-nowrap text-foreground tabular-nums",
+        "font-stamp font-bold tracking-wide whitespace-nowrap text-foreground tabular-nums",
         SIZES[size] ?? SIZES.md,
       )}
     >

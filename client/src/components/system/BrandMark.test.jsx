@@ -14,7 +14,7 @@ describe("BrandMark", () => {
 
   it("has a small size for the Landing footer", () => {
     const { container } = render(<BrandMark size="sm" />);
-    expect(container.querySelector("svg")).toHaveClass("size-4");
+    expect(container.querySelector("svg")).toHaveClass("size-5");
     expect(screen.getByText("Nivaran")).toHaveClass("text-base");
   });
 

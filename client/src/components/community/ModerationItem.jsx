@@ -40,7 +40,7 @@ export function ModerationItem({ type, item, onAct, busy }) {
   const threadId = type === "post" ? item.id : item.postId;
 
   return (
-    <article className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+    <article className="flex flex-col gap-3 panel p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
         <span>{bylineOf(item)}</span>
         <span className="flex items-center gap-3">

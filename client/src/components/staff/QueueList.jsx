@@ -19,8 +19,8 @@ export function QueueCard({ issue, selected, onOpen }) {
       type="button"
       onClick={(e) => onOpen(issue, e.currentTarget)}
       className={cn(
-        "@container flex w-full flex-col items-start gap-2 rounded-lg border p-4 text-left transition-colors duration-fast ease-standard",
-        selected ? "bg-accent" : "bg-card",
+        "@container panel flex w-full flex-col items-start gap-2 p-4 text-left transition-colors duration-fast ease-standard",
+        selected ? "bg-accent!" : "hover:bg-secondary/50",
         focusRing,
       )}
     >

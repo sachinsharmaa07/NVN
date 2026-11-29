@@ -3,37 +3,42 @@ import { cn } from "@/lib/utils";
 
 /*
  * Nivaran's mark and wordmark (docs/UI.md §1.2): a pin inside a PIN box. The SVG is decorative; the
- * wordmark text is the accessible name. Used in the TopBar, SuspendedLayout and Landing footer only.
+ * wordmark text is the accessible name. Used in the sidebar, the TopBar below 1024px, SuspendedLayout and the Landing footer.
  * size: "md" (20px mark and text, the top bar) or "sm" (16px, the Landing footer), per 02-lld §2.
  */
 const SIZES = {
-  md: { mark: "size-5", text: "text-xl" },
-  sm: { mark: "size-4", text: "text-base" },
+  md: { mark: "size-6", text: "text-[17px]" },
+  sm: { mark: "size-5", text: "text-base" },
 };
 
-export function BrandMark({ size = "md", className }) {
+/*
+ * v3 (UI.md §0): the mark is drawn like a Mac app icon, a filled rounded square in the accent with the
+ * PIN box and pin knocked out in white. iconOnly keeps the wordmark for screen readers only.
+ */
+export function BrandMark({ size = "md", iconOnly = false, className }) {
   const { mark, text } = SIZES[size] ?? SIZES.md;
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
       <svg
-        viewBox="0 0 20 20"
+        viewBox="0 0 24 24"
         aria-hidden="true"
         focusable="false"
-        className={cn("shrink-0 text-primary", mark)}
+        className={cn("shrink-0", mark)}
       >
+        <rect width="24" height="24" rx="6" className="fill-primary" />
         <rect
-          x="1"
-          y="1"
-          width="18"
-          height="18"
-          rx="3"
+          x="5.5"
+          y="5.5"
+          width="13"
+          height="13"
+          rx="2.5"
           fill="none"
-          stroke="currentColor"
+          className="stroke-primary-foreground"
           strokeWidth="1.75"
         />
-        <circle cx="13" cy="13" r="3" fill="currentColor" />
+        <circle cx="14.5" cy="14.5" r="2.25" className="fill-primary-foreground" />
       </svg>
-      <span className={cn("font-display font-semibold tracking-wordmark", text)}>
+      <span className={cn("font-semibold tracking-wordmark", text, iconOnly && "sr-only")}>
         {t("app.name")}
       </span>
     </span>

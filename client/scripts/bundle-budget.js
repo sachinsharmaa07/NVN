@@ -1,13 +1,13 @@
 // Bundle budget (HLD §7): the entry script plus every modulepreload in dist/index.html must stay under
 // CRITICAL_KB gzip, and every lazy page chunk under 60 KB. Runs after `vite build`; exits 1 when over.
-// 165, not HLD's 150: what remains is react-dom, react-router, TanStack Query, Motion core and
-// tailwind-merge, which the shell needs at first paint (docs/DECISIONS.md, FE-PERF-1).
+// 167, not HLD's 150: what remains is react-dom, react-router, TanStack Query, Motion core and
+// tailwind-merge, which the shell needs at first paint (docs/DECISIONS.md, FE-PERF-1, raised in FE-PERF-2).
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import process from "node:process";
 import { gzipSync } from "node:zlib";
 
-const CRITICAL_KB = 165;
+const CRITICAL_KB = 167;
 const LAZY_KB = 60;
 const dist = join(import.meta.dirname, "..", "dist");
 

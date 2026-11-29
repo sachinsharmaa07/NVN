@@ -20,7 +20,7 @@ export function HowItWorks({ className, children }) {
       <h2
         id={HOW_IT_WORKS_ID}
         tabIndex={-1}
-        className="mb-6 scroll-mt-16 font-display text-2xl font-semibold lg:text-h2 outline-none"
+        className="mb-4 scroll-mt-16 text-xl lg:text-2xl outline-none"
       >
         {t("landing.how.title")}
       </h2>

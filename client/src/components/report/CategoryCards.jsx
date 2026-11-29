@@ -1,5 +1,6 @@
 import { CheckIcon } from "lucide-react";
 import { CATEGORIES } from "@/components/report/categories";
+import { IconTile } from "@/components/system/IconTile";
 import { t } from "@/i18n/t";
 
 /**
@@ -15,10 +16,10 @@ export function CategoryCards({ value, onChange, errorId, invalid }) {
     >
       <legend className="mb-1 text-base font-medium">{t("report.details.categoryLabel")}</legend>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {CATEGORIES.map(({ value: category, Icon, label }) => (
+        {CATEGORIES.map(({ value: category, Icon, label, tone }) => (
           <label
             key={category}
-            className="group flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border bg-card p-3 has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+            className="group flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-transparent bg-card p-3 transition-colors duration-fast hover:bg-secondary has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
           >
             <input
               type="radio"
@@ -28,7 +29,7 @@ export function CategoryCards({ value, onChange, errorId, invalid }) {
               onChange={() => onChange(category)}
               className="sr-only"
             />
-            <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
+            <IconTile icon={Icon} tone={tone} />
             <span className="text-sm font-medium">{t(label)}</span>
             <CheckIcon
               aria-hidden="true"

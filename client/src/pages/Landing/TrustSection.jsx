@@ -22,7 +22,7 @@ const DEPARTMENTS = [
 export function TrustSection({ className }) {
   return (
     <section aria-labelledby="landing-trust-title" className={className}>
-      <h2 id="landing-trust-title" className="mb-6 font-display text-2xl font-semibold lg:text-h2">
+      <h2 id="landing-trust-title" className="mb-6 text-xl lg:text-2xl">
         {t("landing.trust.title")}
       </h2>
 
@@ -43,7 +43,7 @@ function Deadline() {
       <h3 className="font-display text-xl font-semibold">{t("landing.trust.deadlineTitle")}</h3>
       <p className="max-w-prose text-muted-foreground">{t("landing.trust.deadlineBody")}</p>
       {/* MOCK: example policy; real hours come from each city's SLA settings. */}
-      <div className="flex items-start gap-3 rounded-lg border bg-card p-4">
+      <div className="flex items-start gap-3 panel p-4">
         <ClockIcon aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
         <div className="flex flex-col gap-1">
           <p className="font-medium">{t("landing.trust.deadlineExample")}</p>

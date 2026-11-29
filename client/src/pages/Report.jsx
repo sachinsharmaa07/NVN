@@ -99,7 +99,7 @@ export function Report() {
     // The same centred max-w-6xl frame as every page, so the title starts at the same x (review m12); the
     // wizard itself stays a 640px column, aligned left. pb-16 below 1024px: with content-reserve, keeps the last field clear of the fixed Back/Next bar,
     // even when it shows its hint line (measured at 360 on all three steps).
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-8 pb-16 *:max-w-160 md:px-6 md:pt-12 lg:px-8 lg:pb-12">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-8 pb-16 *:max-w-160 md:px-6 md:pt-10 lg:px-8 lg:pb-12 lg:*:max-w-none">
       <PageHeader
         title={issue ? t("report.done.title") : t("shell.report.title")}
         titleRef={title}
@@ -112,71 +112,81 @@ export function Report() {
           ) : null
         }
       />
-      {!issue && (
-        <nav aria-label={t("report.wizard.stepsLabel")}>
-          <FormStrip
-            steps={steps}
-            current={step - 1}
-            collapsed
-            stepLabel={t("report.wizard.stepCount", { step, total: 3 })}
+      {/* Mac Setup Assistant from 1024px (UI.md §0): the steps as a list on the left, the step on the right. */}
+      <div
+        className={
+          issue
+            ? "contents"
+            : "flex flex-col gap-8 lg:grid lg:grid-cols-[15rem_minmax(0,40rem)] lg:items-start"
+        }
+      >
+        {!issue && (
+          <nav aria-label={t("report.wizard.stepsLabel")} className="lg:sticky lg:top-20">
+            <FormStrip
+              steps={steps}
+              current={step - 1}
+              collapsed
+              vertical
+              stepLabel={t("report.wizard.stepCount", { step, total: 3 })}
+            />
+          </nav>
+        )}
+        {issue ? (
+          <Counterfoil
+            issue={issue}
+            onReportAnother={() => {
+              setIssue(null);
+              send.reset();
+              goTo(1);
+            }}
           />
-        </nav>
-      )}
-      {issue ? (
-        <Counterfoil
-          issue={issue}
-          onReportAnother={() => {
-            setIssue(null);
-            send.reset();
-            goTo(1);
-          }}
-        />
-      ) : (
-        <>
-          {/* The strip shows the step; screen readers hear the change here. */}
-          <h2 aria-live="polite" className="sr-only">
-            {t("report.wizard.stepOf", { step, total: 3, title: t(STEP_TITLES[step - 1]) })}
-          </h2>
-          <StepSlide step={step}>
-            {step === 1 && (
-              <PincodeStep
-                key={resets}
-                initialPin={initialPin}
-                onNext={(pin) => {
-                  saveDraft({ pincode: pin });
-                  goTo(2);
-                }}
-              />
-            )}
-            {step === 2 && (
-              <MapStep
-                pincode={draft.pincode}
-                saved={draft.lng != null ? [draft.lng, draft.lat] : null}
-                notice={mapNotice}
-                onBack={() => goTo(1)}
-                onNext={({ lat, lng, precision }) => {
-                  saveDraft({ lat, lng, precision });
-                  setMapNotice("");
-                  goTo(3);
-                }}
-              />
-            )}
-            {step === 3 && (
-              <DetailsStep
-                draft={draft}
-                uploads={uploads}
-                submit={{ pending: send.isPending, error: sendError }}
-                onBack={() => goTo(2)}
-                onSubmit={(fields) => {
-                  if (inFlight.current) return;
-                  inFlight.current = true;
-                  send.mutate(fields, { onSettled: () => (inFlight.current = false) });
-                }}
-              />
-            )}
-          </StepSlide>
-        </>
-      )}
+        ) : (
+          <>
+            {/* The strip shows the step; screen readers hear the change here. */}
+            <h2 aria-live="polite" className="sr-only">
+              {t("report.wizard.stepOf", { step, total: 3, title: t(STEP_TITLES[step - 1]) })}
+            </h2>
+            <StepSlide step={step}>
+              {step === 1 && (
+                <PincodeStep
+                  key={resets}
+                  initialPin={initialPin}
+                  onNext={(pin) => {
+                    saveDraft({ pincode: pin });
+                    goTo(2);
+                  }}
+                />
+              )}
+              {step === 2 && (
+                <MapStep
+                  pincode={draft.pincode}
+                  saved={draft.lng != null ? [draft.lng, draft.lat] : null}
+                  notice={mapNotice}
+                  onBack={() => goTo(1)}
+                  onNext={({ lat, lng, precision }) => {
+                    saveDraft({ lat, lng, precision });
+                    setMapNotice("");
+                    goTo(3);
+                  }}
+                />
+              )}
+              {step === 3 && (
+                <DetailsStep
+                  draft={draft}
+                  uploads={uploads}
+                  submit={{ pending: send.isPending, error: sendError }}
+                  onBack={() => goTo(2)}
+                  onSubmit={(fields) => {
+                    if (inFlight.current) return;
+                    inFlight.current = true;
+                    send.mutate(fields, { onSettled: () => (inFlight.current = false) });
+                  }}
+                />
+              )}
+            </StepSlide>
+          </>
+        )}
+      </div>
     </div>
   );
 }

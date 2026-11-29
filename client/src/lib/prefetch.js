@@ -27,6 +27,11 @@ export const pageLoaders = {
   AdminWaitlist: withStrings(() => import("@/pages/admin/AdminWaitlist")),
   AdminAudit: withStrings(() => import("@/pages/admin/AdminAudit")),
   NotFound: withStrings(() => import("@/pages/NotFound")),
+  Blog: withStrings(() => import("@/pages/Blog")),
+  BlogPost: withStrings(() => import("@/pages/BlogPost")),
+  AdminBlog: withStrings(() => import("@/pages/admin/AdminBlog")),
+  BlogEditor: withStrings(() => import("@/pages/admin/BlogEditor")),
+  Authority: withStrings(() => import("@/pages/Authority")),
 };
 
 // Pages a link can point at: their code, and for list pages the first page of their data
@@ -46,6 +51,9 @@ export const routes = {
   "/admin/cities": { load: pageLoaders.AdminCities },
   "/admin/waitlist": { load: pageLoaders.AdminWaitlist },
   "/admin/audit": { load: pageLoaders.AdminAudit },
+  "/blog": { load: pageLoaders.Blog },
+  "/admin/blog": { load: pageLoaders.AdminBlog },
+  "/authority": { load: pageLoaders.Authority },
 };
 
 // A ticket page (/issues/NIV-2026-000042): one code file for all of them, data per ticket.

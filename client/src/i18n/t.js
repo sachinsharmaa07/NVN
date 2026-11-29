@@ -7,7 +7,7 @@ import common from "./en.json";
 const areaFiles = import.meta.glob(
   [
     "./en/*.json",
-    "!./en/{issues,report,community,profile,admin,staff,moderation,citySettings}.json",
+    "!./en/{issues,report,community,profile,admin,staff,moderation,citySettings,blog,explore}.json",
   ],
   { eager: true, import: "default" },
 );

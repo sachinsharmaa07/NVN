@@ -7,8 +7,10 @@ const areaFiles = import.meta.glob("./en/*.json", { eager: true, import: "defaul
 const areaName = (path) => path.match(/\/(\w+)\.json$/)[1];
 const PAGE_ONLY = [
   "admin",
+  "blog",
   "citySettings",
   "community",
+  "explore",
   "issues",
   "moderation",
   "profile",

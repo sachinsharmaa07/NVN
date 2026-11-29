@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
 // so screen readers get row and column navigation. The wrapper scrolls sideways if it must.
 function Table({ className, ...props }) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    // M3 data table inside a filled card (UI.md §0).
+    <div data-slot="table-container" className="panel relative w-full overflow-x-auto">
       <table
         data-slot="table"
         className={cn("w-full caption-bottom text-sm", className)}
@@ -31,7 +32,10 @@ function TableRow({ className, ...props }) {
   return (
     <tr
       data-slot="table-row"
-      className={cn("border-b transition-colors duration-fast hover:bg-muted/50", className)}
+      className={cn(
+        "border-b border-border/70 transition-colors duration-fast hover:bg-foreground/[0.05]",
+        className,
+      )}
       {...props}
     />
   );

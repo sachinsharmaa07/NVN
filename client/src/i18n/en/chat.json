@@ -22,5 +22,8 @@
   "chat.failed": "Your question didn't reach Nivaran. Check your connection and send it again.",
   "chat.signInTitle": "Sign in to ask",
   "chat.signInBody": "Help answers questions about your own tickets, so it needs to know who you are.",
-  "chat.signIn": "Sign in"
+  "chat.signIn": "Sign in",
+  "chat.introGuest": "Ask how reporting works, which department fixes what, or what a status means. Sign in to ask about your own tickets.",
+  "chat.signInForTickets": "Sign in to see your tickets. I can only look up a ticket for the person who reported it.",
+  "chat.askAi": "Ask Nivaran"
 }

@@ -5,7 +5,12 @@ import { RouteError } from "@/layouts/RouteError";
 import { SuspendedLayout } from "@/layouts/SuspendedLayout";
 import {
   AdminAudit,
+  AdminBlog,
   AdminCities,
+  Authority,
+  Blog,
+  BlogEditor,
+  BlogPost,
   AdminUsers,
   AdminWaitlist,
   CitySettings,
@@ -49,6 +54,12 @@ const pages = [
   { path: "community", element: <Community /> },
   { path: "community/:id", element: <CommunityPost /> },
   { path: "moderation", element: <Moderation /> },
+  // M4: public blog, the authorities' editor and the authority sign-in.
+  { path: "blog", element: <Blog /> },
+  { path: "blog/:slug", element: <BlogPost /> },
+  { path: "admin/blog", element: <AdminBlog /> },
+  { path: "admin/blog/:id", element: <BlogEditor /> },
+  { path: "authority", element: <Authority /> },
   // Development only: /dev/styleguide (StyleGuide is null in production builds).
   ...(StyleGuide ? [{ path: "dev/styleguide", element: <StyleGuide /> }] : []),
   { path: "*", element: <NotFound /> },

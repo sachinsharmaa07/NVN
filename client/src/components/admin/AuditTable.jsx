@@ -73,7 +73,7 @@ export function AuditTable({ rows, ...ledger }) {
       getRowKey={(row) => row.id}
       caption={t("admin.audit.caption")}
       renderCard={(row) => (
-        <div className="flex flex-col gap-1 rounded-lg border bg-card p-4">
+        <div className="flex flex-col gap-1 panel p-4">
           <span className="text-sm text-muted-foreground tabular-nums">
             {formatDateTime(row.at)}
           </span>

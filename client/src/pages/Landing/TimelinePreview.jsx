@@ -28,7 +28,7 @@ export function TimelinePreview({ className }) {
       className={cn("grid gap-6 lg:grid-cols-5 lg:items-start lg:gap-12", className)}
     >
       <div className="flex flex-col gap-2 lg:col-span-2">
-        <h2 id="landing-timeline-title" className="font-display text-2xl font-semibold lg:text-h2">
+        <h2 id="landing-timeline-title" className="text-xl lg:text-2xl">
           {t("landing.timeline.title")}
         </h2>
         <p className="max-w-prose text-muted-foreground">{t("landing.timeline.body")}</p>
@@ -36,7 +36,7 @@ export function TimelinePreview({ className }) {
 
       <article
         aria-labelledby="landing-timeline-example"
-        className="flex w-full max-w-2xl flex-col rounded-lg border bg-card lg:col-span-3 lg:max-w-none"
+        className="flex w-full max-w-2xl flex-col panel lg:col-span-3 lg:max-w-none"
       >
         {/* Ticket header, separated from the timeline by a perforation-style dashed rule. */}
         <div className="flex flex-col gap-3 border-b-2 border-dashed p-4 md:p-6">

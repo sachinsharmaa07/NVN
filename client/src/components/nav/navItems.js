@@ -1,4 +1,11 @@
-import { ClipboardListIcon, HouseIcon, ListChecksIcon, MapPinIcon, UsersIcon } from "lucide-react";
+import {
+  ClipboardListIcon,
+  HouseIcon,
+  ListChecksIcon,
+  MapPinIcon,
+  NewspaperIcon,
+  UsersIcon,
+} from "lucide-react";
 
 /*
  * The four places a citizen can go (docs/UI.md §5: max 4 items in the bottom bar).
@@ -9,8 +16,8 @@ import { ClipboardListIcon, HouseIcon, ListChecksIcon, MapPinIcon, UsersIcon } f
  * Staff roles (issue:read_scope) get "Queue" in place of Report: navItemsFor(true).
  */
 export const navItems = [
-  { to: "/", labelKey: "shell.nav.home", icon: HouseIcon, end: true },
-  { to: "/issues", labelKey: "shell.nav.issues", icon: ClipboardListIcon },
+  { to: "/", labelKey: "shell.nav.home", icon: HouseIcon, end: true, tone: "teal" },
+  { to: "/issues", labelKey: "shell.nav.issues", icon: ClipboardListIcon, tone: "blue" },
   {
     to: "/report",
     labelKey: "shell.nav.report",
@@ -18,7 +25,7 @@ export const navItems = [
     icon: MapPinIcon,
     primary: true,
   },
-  { to: "/community", labelKey: "shell.nav.community", icon: UsersIcon },
+  { to: "/community", labelKey: "shell.nav.community", icon: UsersIcon, tone: "violet" },
 ];
 
 const queueItem = {
@@ -31,3 +38,8 @@ const queueItem = {
 
 export const navItemsFor = (staff) =>
   staff ? navItems.map((item) => (item.primary ? queueItem : item)) : navItems;
+
+// Sidebar only (the bottom bar holds four): public reading for everyone (M4-BLOG).
+export const sidebarExtras = [
+  { to: "/blog", labelKey: "shell.nav.blog", icon: NewspaperIcon, tone: "rose" },
+];

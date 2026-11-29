@@ -36,7 +36,7 @@ export function DetailsSection({ control, user }) {
         )}
       />
       {/* Read-only facts are plain text (reachable by screen readers), not disabled inputs. */}
-      <dl className="grid gap-4 rounded-lg border p-4 sm:grid-cols-[8rem_1fr]">
+      <dl className="panel grid gap-4 p-4 sm:grid-cols-[8rem_1fr]">
         <dt className="text-sm text-muted-foreground">{t("profile.form.email")}</dt>
         <dd className="flex min-w-0 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-2">

@@ -21,7 +21,7 @@ export function BottomBar() {
     <nav
       data-slot="bottom-bar"
       aria-label={t("shell.nav.label")}
-      className="fixed inset-x-0 bottom-0 z-bottombar border-t bg-background shadow-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-bottombar bg-card lg:hidden"
       // env() can't be written with Tailwind's spacing scale, so this one value is inline.
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
@@ -51,6 +51,7 @@ function Item({ item }) {
       className={({ isActive }) =>
         cn(
           "group flex h-full w-full flex-col items-center justify-center gap-1 rounded-md text-xs transition-colors duration-fast ease-standard",
+          // M3 navigation bar: the current item's icon sits in a pill, its label turns bold.
           isActive
             ? "font-semibold text-foreground"
             : "text-muted-foreground hover:text-foreground",
@@ -60,13 +61,13 @@ function Item({ item }) {
     >
       {({ isActive }) => (
         <>
-          <span className="relative isolate flex h-8 w-12 items-center justify-center rounded-md transition-colors duration-fast ease-standard group-aria-[current=page]:text-accent-foreground">
+          <span className="relative isolate flex h-8 w-16 items-center justify-center rounded-md transition-colors duration-fast ease-standard group-aria-[current=page]:text-accent-foreground">
             {isActive && (
               <m.span
                 aria-hidden="true"
                 layoutId="bottombar-active"
                 transition={transition}
-                className="absolute inset-0 -z-10 rounded-md bg-accent"
+                className="absolute inset-0 -z-10 rounded-full bg-accent"
               />
             )}
             <Icon aria-hidden="true" className="size-5" />
@@ -88,7 +89,7 @@ function PrimaryItem({ item }) {
       to={item.to}
       {...intent}
       className={cn(
-        "-mt-3 flex size-16 flex-col items-center justify-center gap-1 rounded-lg bg-primary text-xs font-semibold text-primary-foreground shadow-md ring-4 ring-background transition-colors duration-fast ease-standard hover:bg-primary/90",
+        "-mt-3 flex size-16 flex-col items-center justify-center gap-1 rounded-2xl bg-primary text-xs font-semibold text-primary-foreground shadow-md transition-colors duration-fast ease-standard hover:bg-primary/90",
         focusRing,
       )}
     >

@@ -1,4 +1,5 @@
-import { UserRoundIcon } from "lucide-react";
+import { LogOutIcon, UserRoundIcon } from "lucide-react";
+import { AccountAvatar } from "./AccountAvatar";
 import { Link } from "react-router";
 import {
   DropdownMenu,
@@ -37,6 +38,7 @@ function ErrorItems({ auth }) {
         <DropdownMenuItem onSelect={() => auth.retry()}>{t("auth.account.retry")}</DropdownMenuItem>
       )}
       <DropdownMenuItem onSelect={() => auth.logout()}>
+        <LogOutIcon aria-hidden="true" />
         {t("auth.account.signOut")}
       </DropdownMenuItem>
     </>
@@ -48,14 +50,17 @@ function SignedInItems({ auth }) {
   if (!user) return null;
   return (
     <>
-      <DropdownMenuLabel className="font-normal">
-        <span className="block text-xs text-muted-foreground">{t("auth.account.signedInAs")}</span>
-        <span className="block truncate font-medium text-foreground">
-          {user.name || user.email}
+      <DropdownMenuLabel className="flex items-center gap-3 font-normal">
+        <AccountAvatar user={user} className="size-9" />
+        <span className="min-w-0">
+          <span className="sr-only">{t("auth.account.signedInAs")} </span>
+          <span className="block truncate font-medium text-foreground">
+            {user.name || user.email}
+          </span>
+          {user.name && (
+            <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
+          )}
         </span>
-        {user.name && (
-          <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
-        )}
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuItem asChild>
@@ -68,6 +73,7 @@ function SignedInItems({ auth }) {
       <ManageMenuItems />
       <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={() => auth.logout()}>
+        <LogOutIcon aria-hidden="true" />
         {t("auth.account.signOut")}
       </DropdownMenuItem>
     </>

@@ -16,41 +16,42 @@
 /* ---------- §2 Colour tokens (light) ---------- */
 :root,
 .light {
-  --radius: 0.625rem;
-  --background: oklch(0.985 0.004 220);
-  --foreground: oklch(0.22 0.02 235);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.02 235);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.02 235);
-  --primary: oklch(0.47 0.08 215);
+  --radius: 1rem;
+  /* UI.md §0 (FE-2): macOS window grey behind a white document area. */
+  --background: oklch(0.985 0.006 200);
+  --foreground: oklch(0.2 0.015 215);
+  --card: oklch(0.965 0.01 200);
+  --card-foreground: oklch(0.2 0.015 215);
+  --popover: oklch(0.95 0.012 200);
+  --popover-foreground: oklch(0.2 0.015 215);
+  --primary: oklch(0.47 0.085 210);
   /* The counterfoil's round date stamp only (UI.md §1). */
   --postmark: oklch(0.53 0.153 32);
-  --primary-foreground: oklch(0.985 0.004 220);
-  --secondary: oklch(0.955 0.008 220);
-  --secondary-foreground: oklch(0.26 0.02 235);
-  --muted: oklch(0.955 0.008 220);
-  --muted-foreground: oklch(0.5 0.02 235);
-  --accent: oklch(0.94 0.025 210);
-  --accent-foreground: oklch(0.3 0.055 220);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.925 0.014 200);
+  --secondary-foreground: oklch(0.24 0.02 215);
+  --muted: oklch(0.925 0.014 200);
+  --muted-foreground: oklch(0.46 0.02 215);
+  --accent: oklch(0.9 0.04 200);
+  --accent-foreground: oklch(0.25 0.05 210);
   --destructive: oklch(0.52 0.19 25);
   --destructive-foreground: oklch(0.985 0.004 220);
-  --border: oklch(0.9 0.008 225);
-  --input: oklch(0.62 0.015 230);
-  --ring: oklch(0.47 0.08 215);
+  --border: oklch(0.86 0.012 205);
+  --input: oklch(0.58 0.02 210);
+  --ring: oklch(0.47 0.085 210);
   --chart-1: oklch(0.47 0.08 215);
   --chart-2: oklch(0.7 0.13 75);
   --chart-3: oklch(0.55 0.03 250);
   --chart-4: oklch(0.58 0.11 150);
   --chart-5: oklch(0.56 0.13 350);
-  --sidebar: oklch(0.97 0.006 220);
-  --sidebar-foreground: oklch(0.22 0.02 235);
-  --sidebar-primary: oklch(0.47 0.08 215);
-  --sidebar-primary-foreground: oklch(0.985 0.004 220);
-  --sidebar-accent: oklch(0.93 0.02 215);
-  --sidebar-accent-foreground: oklch(0.26 0.04 225);
-  --sidebar-border: oklch(0.9 0.008 225);
-  --sidebar-ring: oklch(0.47 0.08 215);
+  --sidebar: oklch(0.965 0.01 200);
+  --sidebar-foreground: oklch(0.2 0.015 215);
+  --sidebar-primary: oklch(0.47 0.085 210);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.9 0.04 200);
+  --sidebar-accent-foreground: oklch(0.22 0.05 210);
+  --sidebar-border: oklch(0.86 0.012 205);
+  --sidebar-ring: oklch(0.47 0.085 210);
   --status-submitted: oklch(0.95 0.008 250);
   --status-submitted-foreground: oklch(0.4 0.03 250);
   --status-assigned: oklch(0.95 0.025 290);
@@ -74,6 +75,24 @@
   --sla-paused: oklch(0.95 0.008 250);
   --sla-paused-foreground: oklch(0.4 0.03 250);
 
+  /* FE-3 icon tiles: pale tone behind a deep icon (UI.md §0). */
+  --tile-amber: oklch(0.93 0.05 70);
+  --tile-amber-foreground: oklch(0.42 0.12 70);
+  --tile-green: oklch(0.93 0.05 150);
+  --tile-green-foreground: oklch(0.42 0.12 150);
+  --tile-yellow: oklch(0.93 0.05 95);
+  --tile-yellow-foreground: oklch(0.42 0.12 95);
+  --tile-blue: oklch(0.93 0.05 250);
+  --tile-blue-foreground: oklch(0.42 0.12 250);
+  --tile-teal: oklch(0.93 0.05 190);
+  --tile-teal-foreground: oklch(0.42 0.12 190);
+  --tile-violet: oklch(0.93 0.05 295);
+  --tile-violet-foreground: oklch(0.42 0.12 295);
+  --tile-rose: oklch(0.93 0.05 15);
+  --tile-rose-foreground: oklch(0.42 0.12 15);
+  --tile-slate: oklch(0.93 0.05 240);
+  --tile-slate-foreground: oklch(0.42 0.12 240);
+
   /* §3 Z-index layers (only these; never a raw z-[999]) */
   --z-sticky: 20;
   --z-bottombar: 30;
@@ -90,39 +109,39 @@
 
 /* ---------- §2 Colour tokens (dark) ---------- */
 .dark {
-  --background: oklch(0.18 0.018 235);
-  --foreground: oklch(0.95 0.008 220);
-  --card: oklch(0.21 0.018 235);
-  --card-foreground: oklch(0.95 0.008 220);
-  --popover: oklch(0.23 0.018 235);
-  --popover-foreground: oklch(0.95 0.008 220);
-  --primary: oklch(0.76 0.1 205);
+  --background: oklch(0.165 0.01 210);
+  --foreground: oklch(0.93 0.01 200);
+  --card: oklch(0.205 0.012 210);
+  --card-foreground: oklch(0.93 0.01 200);
+  --popover: oklch(0.235 0.014 210);
+  --popover-foreground: oklch(0.93 0.01 200);
+  --primary: oklch(0.8 0.1 200);
   --postmark: oklch(0.7 0.13 32);
-  --primary-foreground: oklch(0.16 0.02 230);
-  --secondary: oklch(0.26 0.02 235);
-  --secondary-foreground: oklch(0.92 0.01 220);
-  --muted: oklch(0.26 0.02 235);
-  --muted-foreground: oklch(0.72 0.02 230);
-  --accent: oklch(0.3 0.045 220);
-  --accent-foreground: oklch(0.92 0.03 210);
+  --primary-foreground: oklch(0.24 0.05 210);
+  --secondary: oklch(0.255 0.014 210);
+  --secondary-foreground: oklch(0.92 0.01 200);
+  --muted: oklch(0.255 0.014 210);
+  --muted-foreground: oklch(0.74 0.02 205);
+  --accent: oklch(0.34 0.045 205);
+  --accent-foreground: oklch(0.92 0.04 200);
   --destructive: oklch(0.72 0.15 22);
   --destructive-foreground: oklch(0.16 0.02 230);
-  --border: oklch(0.3 0.02 235);
-  --input: oklch(0.52 0.02 235);
-  --ring: oklch(0.76 0.1 205);
+  --border: oklch(0.32 0.015 210);
+  --input: oklch(0.6 0.02 205);
+  --ring: oklch(0.8 0.1 200);
   --chart-1: oklch(0.76 0.1 205);
   --chart-2: oklch(0.8 0.13 80);
   --chart-3: oklch(0.7 0.03 250);
   --chart-4: oklch(0.74 0.12 150);
   --chart-5: oklch(0.72 0.13 350);
-  --sidebar: oklch(0.2 0.018 235);
-  --sidebar-foreground: oklch(0.95 0.008 220);
-  --sidebar-primary: oklch(0.76 0.1 205);
-  --sidebar-primary-foreground: oklch(0.16 0.02 230);
-  --sidebar-accent: oklch(0.28 0.03 225);
-  --sidebar-accent-foreground: oklch(0.95 0.008 220);
-  --sidebar-border: oklch(0.3 0.02 235);
-  --sidebar-ring: oklch(0.76 0.1 205);
+  --sidebar: oklch(0.19 0.011 210);
+  --sidebar-foreground: oklch(0.93 0.01 200);
+  --sidebar-primary: oklch(0.8 0.1 200);
+  --sidebar-primary-foreground: oklch(0.24 0.05 210);
+  --sidebar-accent: oklch(0.34 0.045 205);
+  --sidebar-accent-foreground: oklch(0.93 0.04 200);
+  --sidebar-border: oklch(0.32 0.015 210);
+  --sidebar-ring: oklch(0.8 0.1 200);
   --status-submitted: oklch(0.3 0.02 250);
   --status-submitted-foreground: oklch(0.88 0.02 250);
   --status-assigned: oklch(0.31 0.07 290);
@@ -145,6 +164,22 @@
   --sla-breached-foreground: oklch(0.87 0.06 25);
   --sla-paused: oklch(0.3 0.02 250);
   --sla-paused-foreground: oklch(0.88 0.02 250);
+  --tile-amber: oklch(0.33 0.07 70);
+  --tile-amber-foreground: oklch(0.9 0.08 70);
+  --tile-green: oklch(0.33 0.07 150);
+  --tile-green-foreground: oklch(0.9 0.08 150);
+  --tile-yellow: oklch(0.33 0.07 95);
+  --tile-yellow-foreground: oklch(0.9 0.08 95);
+  --tile-blue: oklch(0.33 0.07 250);
+  --tile-blue-foreground: oklch(0.9 0.08 250);
+  --tile-teal: oklch(0.33 0.07 190);
+  --tile-teal-foreground: oklch(0.9 0.08 190);
+  --tile-violet: oklch(0.33 0.07 295);
+  --tile-violet-foreground: oklch(0.9 0.08 295);
+  --tile-rose: oklch(0.33 0.07 15);
+  --tile-rose-foreground: oklch(0.9 0.08 15);
+  --tile-slate: oklch(0.33 0.07 240);
+  --tile-slate-foreground: oklch(0.9 0.08 240);
 }
 
 /*
@@ -207,9 +242,28 @@
   --color-sla-breached-foreground: var(--sla-breached-foreground);
   --color-sla-paused: var(--sla-paused);
   --color-sla-paused-foreground: var(--sla-paused-foreground);
+  --color-tile-amber: var(--tile-amber);
+  --color-tile-amber-foreground: var(--tile-amber-foreground);
+  --color-tile-green: var(--tile-green);
+  --color-tile-green-foreground: var(--tile-green-foreground);
+  --color-tile-yellow: var(--tile-yellow);
+  --color-tile-yellow-foreground: var(--tile-yellow-foreground);
+  --color-tile-blue: var(--tile-blue);
+  --color-tile-blue-foreground: var(--tile-blue-foreground);
+  --color-tile-teal: var(--tile-teal);
+  --color-tile-teal-foreground: var(--tile-teal-foreground);
+  --color-tile-violet: var(--tile-violet);
+  --color-tile-violet-foreground: var(--tile-violet-foreground);
+  --color-tile-rose: var(--tile-rose);
+  --color-tile-rose-foreground: var(--tile-rose-foreground);
+  --color-tile-slate: var(--tile-slate);
+  --color-tile-slate-foreground: var(--tile-slate-foreground);
 
-  --font-display: "Anek Devanagari Variable", "Mukta", system-ui, sans-serif;
-  --font-sans: "Mukta", system-ui, sans-serif;
+  /* UI.md §0 (FE-3): Roboto where it exists (Android), else the platform font; Mukta for Devanagari. */
+  --font-sans: Roboto, system-ui, -apple-system, "Segoe UI", "Mukta", sans-serif;
+  --font-display: Roboto, system-ui, -apple-system, "Segoe UI", "Mukta", sans-serif;
+  /* The two bold moments only: the six pincode boxes and ticket IDs (UI.md §0). */
+  --font-stamp: "Anek Devanagari Variable", "Mukta", system-ui, sans-serif;
   /* Language names in their own script (हिन्दी) on English pages: no Devanagari webfont for one word. */
   --font-system: system-ui, sans-serif;
 
@@ -240,7 +294,13 @@
   /* 360px: the small-phone step (PIN boxes, hero padding). Tailwind's own breakpoints start at 640px. */
   --breakpoint-xs: 22.5rem;
 
-  /* Tailwind's xs/sm/base/xl already are 12/14/16/20px; these three move 2xl-4xl onto our 25/31/39px steps. */
+  /* FE-3 type: small text 13 / 15px (M3 body small / label large) so nothing reads tiny; 2xl-4xl on 25/31/39px. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.45;
   --text-2xl: 1.5625rem; /* 25px */
   --text-2xl--line-height: 1.2;
   --text-3xl: 1.9375rem; /* 31px: mobile h1 */
@@ -266,9 +326,10 @@
   --shadow-sm: 0 1px 2px oklch(0.22 0.02 235 / 0.06); /* inputs, pressed chips */
   --shadow-md:
     0 2px 6px oklch(0.22 0.02 235 / 0.08), 0 1px 2px oklch(0.22 0.02 235 / 0.06); /* bottom bar, popover, chat bubble */
-  --shadow-lg: 0 12px 32px oklch(0.22 0.02 235 / 0.14); /* dialog, sheet */
+  --shadow-lg:
+    0 4px 8px 3px oklch(0 0 0 / 0.15), 0 1px 3px oklch(0 0 0 / 0.3); /* M3 elevation 3: dialog, sheet, menu, FAB */
 
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* moves and stays on screen */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* M3 standard */ /* moves and stays on screen */
   --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1); /* arriving */
   --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15); /* leaving (fast or base only) */
 }
@@ -305,9 +366,14 @@
   h1,
   h2,
   h3 {
-    @apply font-display font-semibold;
+    @apply font-display;
+    font-weight: 500;
+    letter-spacing: -0.01em;
     line-height: 1.2;
     text-wrap: balance;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 28%, transparent);
   }
   p {
     text-wrap: pretty;
@@ -427,6 +493,46 @@
 /* Small things that appear in place, such as an optimistic comment (UI.md §4: fast). */
 @utility fade-in-fast {
   animation: fade-in var(--duration-fast) var(--ease-enter) both;
+}
+
+/*
+ * Material 3 surfaces (UI.md §0, FE-3): no blur, surfaces differ by tone. The names stay so the shell
+ * keeps one class per surface: `vibrancy` = navigation drawer, `vibrancy-bar` = top app bar / nav bar.
+ */
+@utility vibrancy {
+  background-color: var(--sidebar);
+}
+@utility vibrancy-bar {
+  background-color: var(--background);
+}
+/* M3 buttons are flat; hovering raises the filled one to elevation 1. */
+@utility shadow-push {
+  &:hover:not(:disabled) {
+    box-shadow:
+      0 1px 2px oklch(0 0 0 / 0.3),
+      0 1px 3px 1px oklch(0 0 0 / 0.15);
+  }
+}
+@utility shadow-push-2 {
+  box-shadow: none;
+}
+/* M3 filled card (UI.md §0): surface container low, 16px corners, no outline. */
+@utility panel {
+  border-radius: 1rem;
+  background-color: var(--card);
+}
+/* An M3 list inside one card: rows split by a hairline inset from the edges. */
+@utility grouped {
+  border-radius: 1rem;
+  background-color: var(--card);
+  overflow: hidden;
+  & > * + * {
+    border-top: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+  }
+}
+/* Dark map tiles (UI.md §0): OSM has no dark style, so dark mode inverts the tiles, not the markers. */
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85) saturate(0.6);
 }
 
 /*

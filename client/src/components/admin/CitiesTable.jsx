@@ -59,7 +59,7 @@ export function CitiesTable({ cities, onToggle, ...ledger }) {
       getRowKey={(city) => city.id}
       caption={t("admin.cities.caption")}
       renderCard={(city) => (
-        <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+        <div className="flex flex-col gap-3 panel p-4">
           <div className="flex items-start justify-between gap-3">
             <span className="flex flex-col">
               <span className="font-medium text-foreground">{city.name}</span>

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useApi } from "@/hooks/useApi";
+import { apiPost } from "@/lib/api";
 import { t } from "@/i18n/t";
 import { cn } from "@/lib/utils";
 import { ChatAnswer } from "./ChatAnswer";
@@ -17,14 +18,18 @@ const errorKey = (error) => (error?.status === 429 ? "chat.limited" : "chat.fail
  * is saved on the server (decision M3-3). New answers are announced through the log role, so screen
  * readers hear them without moving focus.
  */
-export function ChatPanel() {
+export function ChatPanel({ signedIn = true }) {
   const api = useApi();
   const inputId = useId();
   const endRef = useRef(null);
   const [text, setText] = useState("");
   const [messages, setMessages] = useState([]);
   const ask = useMutation({
-    mutationFn: (message) => api("/api/chat", { method: "POST", body: { message } }),
+    // Signed out: the public help endpoint (general questions only, no token).
+    mutationFn: (message) =>
+      signedIn
+        ? api("/api/chat", { method: "POST", body: { message } })
+        : apiPost("/api/help", { body: { message } }),
   });
 
   useEffect(() => {
@@ -54,8 +59,8 @@ export function ChatPanel() {
       >
         {messages.length === 0 && (
           <div className="flex flex-wrap gap-2">
-            {SUGGESTIONS.map((key) => (
-              <Button key={key} variant="outline" size="sm" onClick={() => send(t(key))}>
+            {SUGGESTIONS.filter((key) => signedIn || key !== "chat.suggestMine").map((key) => (
+              <Button key={key} variant="secondary" size="sm" onClick={() => send(t(key))}>
                 {t(key)}
               </Button>
             ))}
@@ -65,10 +70,11 @@ export function ChatPanel() {
           <div
             key={i}
             className={cn(
-              "max-w-[90%] rounded-lg px-3 py-2",
+              // Messages-style bubbles: yours in the accent on the right, Nivaran's in grey on the left.
+              "max-w-[85%] rounded-[18px] px-3.5 py-2 fade-in-fast",
               m.from === "you"
-                ? "self-end bg-primary text-primary-foreground"
-                : "self-start border bg-muted/40",
+                ? "self-end rounded-br-[6px] bg-primary text-primary-foreground"
+                : "self-start rounded-bl-[6px] bg-secondary",
             )}
           >
             <span className="sr-only">{t(m.from === "you" ? "chat.you" : "chat.bot")}: </span>

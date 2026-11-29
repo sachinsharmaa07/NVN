@@ -41,12 +41,13 @@ export function AppLayout() {
 
   // key: a language change remounts the frame, so no screen keeps strings from the old language.
   return (
-    <div key={lang} className="flex min-h-dvh flex-col">
+    // Mac window (UI.md §0): a full-height source list on the left, the toolbar over the content only.
+    <div key={lang} className="flex min-h-dvh">
       <SkipLink />
-      <TopBar />
-      <OfflineBanner />
-      <div className="flex flex-1">
-        <Sidebar />
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopBar />
+        <OfflineBanner />
         {/*
           tabIndex -1 lets the skip link move focus here. content-reserve keeps the bottom bar and the
           chat bubble's zone free, so neither ever covers the end of the page (UI.md §5).
@@ -55,7 +56,8 @@ export function AppLayout() {
         <main
           id="main"
           tabIndex={-1}
-          className="relative min-w-0 flex-1 content-reserve outline-none"
+          // overflow-x-clip: a sliding wizard step never makes the page scroll sideways; clip keeps sticky working.
+          className="relative min-w-0 flex-1 overflow-x-clip content-reserve outline-none"
         >
           <PageTransition />
         </main>

@@ -1,4 +1,4 @@
-import { TriangleAlertIcon } from "lucide-react";
+import { TriangleAlertIcon, LogInIcon } from "lucide-react";
 import { useLocation } from "react-router";
 import { AccountAvatar } from "@/components/auth/AccountAvatar";
 import { LazyMenu } from "@/components/system/LazyMenu";
@@ -38,13 +38,22 @@ export function AccountMenu() {
     );
   }
   if (auth.status === "signedOut") {
+    const returnTo = location.pathname + location.search;
     return (
-      <Button
-        variant="secondary"
-        onClick={() => openSignIn({ returnTo: location.pathname + location.search })}
-      >
-        {t("auth.account.signIn")}
-      </Button>
+      <div className="flex items-center gap-2">
+        {/* Phones show Sign in only; the sheet offers both, so nobody is stuck. */}
+        <Button
+          variant="outline"
+          className="max-sm:hidden"
+          onClick={() => openSignIn({ returnTo, variant: "signup" })}
+        >
+          {t("auth.account.createAccount")}
+        </Button>
+        <Button variant="secondary" onClick={() => openSignIn({ returnTo })}>
+          <LogInIcon aria-hidden="true" />
+          {t("auth.account.signIn")}
+        </Button>
+      </div>
     );
   }
   if (auth.status === "suspended") {

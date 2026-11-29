@@ -36,5 +36,8 @@
   "shell.offline": "You're offline. Your draft is saved on this phone.",
   "shell.routeError.title": "This page didn't load",
   "shell.routeError.body": "Something stopped this page from loading. Go back to the home page and try again.",
-  "shell.routeError.home": "Go to home"
+  "shell.routeError.home": "Go to home",
+  "shell.nav.blog": "Blog",
+  "shell.manage.blog": "Blog posts",
+  "shell.theme.switchTo": "Switch to {theme} mode"
 }

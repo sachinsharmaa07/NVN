@@ -109,10 +109,7 @@ export function DetailsStep({ draft, uploads, submit, onBack, onSubmit }) {
 
         <PhotoPicker uploads={uploads} />
 
-        <section
-          aria-labelledby={`${id}-review`}
-          className="flex flex-col gap-3 rounded-lg border p-4 md:p-6"
-        >
+        <section aria-labelledby={`${id}-review`} className="panel flex flex-col gap-3 p-4 md:p-6">
           <h2 id={`${id}-review`} className="font-display text-xl font-semibold">
             {t("report.review.title")}
           </h2>

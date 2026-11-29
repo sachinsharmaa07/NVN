@@ -21,10 +21,7 @@ export function StatCard({ label, value, prefix, suffix, hint, format, empty, cl
   const readable = `${prefix ?? ""}${new Intl.NumberFormat("en-IN", format).format(value)}${suffix ?? ""}`;
 
   return (
-    <div
-      data-slot="stat-card"
-      className={cn("flex flex-col gap-2 rounded-lg border bg-card p-4 md:p-6", className)}
-    >
+    <div data-slot="stat-card" className={cn("flex flex-col gap-2 panel p-4 md:p-6", className)}>
       <p className="text-sm text-muted-foreground">{label}</p>
       {empty ? (
         // No data yet: a plain sentence instead of a 0 that reads like a result.

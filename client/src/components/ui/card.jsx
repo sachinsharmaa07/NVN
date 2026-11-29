@@ -13,9 +13,9 @@ function Card({ className, interactive = false, asChild = false, ...props }) {
       data-slot="card"
       data-interactive={interactive ? "" : undefined}
       className={cn(
-        "flex flex-col gap-4 rounded-lg border bg-card py-4 text-card-foreground md:gap-6 md:py-6",
+        "panel flex flex-col gap-4 py-4 text-card-foreground md:gap-6 md:py-6",
         interactive &&
-          "press-scale cursor-pointer transition-[border-color,scale] duration-fast ease-standard outline-none hover:border-input focus-visible:border-input focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "press-scale cursor-pointer transition-[background-color,scale] duration-fast ease-standard outline-none hover:bg-secondary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className,
       )}
       {...props}

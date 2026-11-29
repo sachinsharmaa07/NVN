@@ -36,5 +36,8 @@
   "shell.offline": "आप ऑफ़लाइन हैं। आपका ड्राफ़्ट इसी फ़ोन पर सहेजा गया है।",
   "shell.routeError.title": "यह पेज लोड नहीं हुआ",
   "shell.routeError.body": "किसी वजह से यह पेज लोड नहीं हो सका। होम पेज पर जाएँ और फिर से कोशिश करें।",
-  "shell.routeError.home": "होम पर जाएँ"
+  "shell.routeError.home": "होम पर जाएँ",
+  "shell.nav.blog": "ब्लॉग",
+  "shell.manage.blog": "ब्लॉग पोस्ट",
+  "shell.theme.switchTo": "{theme} मोड पर जाएँ"
 }

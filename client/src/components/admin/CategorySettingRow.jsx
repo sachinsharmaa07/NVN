@@ -53,11 +53,7 @@ export function CategorySettingRow({ row, departments, save }) {
   }
 
   return (
-    <form
-      onSubmit={submit}
-      noValidate
-      className="flex flex-col gap-4 rounded-lg border bg-card p-4"
-    >
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4 panel p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{name}</h2>
         <Badge variant="outline">

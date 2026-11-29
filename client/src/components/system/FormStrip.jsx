@@ -23,6 +23,7 @@ export function FormStrip({
   current,
   collapsed = false,
   stepLabel,
+  vertical = false,
   as: List = "ol",
   className,
 }) {
@@ -30,8 +31,10 @@ export function FormStrip({
     <List
       data-slot="form-strip"
       className={cn(
-        "divide-y divide-border rounded-lg border md:grid md:divide-x md:divide-y-0",
+        "panel divide-y divide-border md:grid md:divide-x md:divide-y-0",
         COLUMNS[steps.length],
+        // `vertical`: one column again from 1024px, the report wizard's step list (UI.md §0).
+        vertical && "lg:grid-cols-1 lg:divide-x-0 lg:divide-y",
         className,
       )}
     >
@@ -62,7 +65,7 @@ export function FormStrip({
                 </span>
               )}
             </span>
-            <span className="font-display text-h3 font-semibold text-foreground">{step.title}</span>
+            <span className="text-lg font-semibold text-foreground">{step.title}</span>
             {step.body && <span className="text-muted-foreground">{step.body}</span>}
           </li>
         );
