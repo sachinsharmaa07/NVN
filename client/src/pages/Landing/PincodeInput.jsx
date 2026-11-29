@@ -27,9 +27,15 @@ export function PincodeInput({ className, onServedChange, initialValue = "" }) {
 
   // Home shows the open issues and map for a served pincode (M4-PUB); null when there is none.
   const servedPin = served ? value : null;
+  // Only when the served pincode changes: the parent's callback is often new on every render, and calling it
+  // then cleared Home's tapped issue straight away (the track view never opened).
+  const latest = useRef(onServedChange);
   useEffect(() => {
-    onServedChange?.(servedPin);
-  }, [servedPin, onServedChange]);
+    latest.current = onServedChange;
+  });
+  useEffect(() => {
+    latest.current?.(servedPin);
+  }, [servedPin]);
 
   function handleChange(next) {
     setValue(next);

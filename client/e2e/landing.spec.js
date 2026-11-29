@@ -68,3 +68,18 @@ test("tapping an open issue shows its progress, then All issues goes back", asyn
     page.getByRole("heading", { name: "Latest open issues across India" }).first(),
   ).toBeVisible();
 });
+
+// Regression: with a pincode in the box, tapping an issue opened nothing (the pincode effect cleared the
+// selection on every render).
+test("with a pincode chosen, tapping an open issue still shows its progress", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Type a pincode instead" }).click();
+  await page.getByRole("textbox", { name: "Your pincode", exact: true }).fill(PIN);
+  await expect(page.getByText(/Kapurthala, Punjab/)).toBeVisible();
+  await page
+    .getByRole("button", { name: /Overflowing bin near the market/ })
+    .first()
+    .click();
+  const view = page.getByRole("article", { name: "Overflowing bin near the market" });
+  await expect(view.getByRole("list", { name: "Progress" })).toBeVisible();
+});

@@ -33,4 +33,9 @@ describe("BeforeAfter", () => {
     const { container } = render(<BeforeAfter before={[]} after={[]} open={false} />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("an open issue reported without a photo shows nothing, not a lone After slot", () => {
+    const { container } = render(<BeforeAfter before={[]} after={[]} open />);
+    expect(container).toBeEmptyDOMElement();
+  });
 });

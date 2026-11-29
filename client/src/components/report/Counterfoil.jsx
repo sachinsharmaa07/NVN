@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useNavIntent } from "@/hooks/useNavIntent";
 import { t } from "@/i18n/t";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { SuccessStamp } from "@/components/system/illustrations";
 import { durations, springs, useMotionSafe } from "@/lib/motion";
 
 /**
@@ -20,7 +21,7 @@ export function Counterfoil({ issue, onReportAnother }) {
   const land = useMotionSafe({ ...springs.gentle, delay: durations.fast });
 
   return (
-    <section className="mx-auto flex w-full max-w-lg flex-col items-center gap-6 rounded-lg border border-t-2 border-dashed bg-card p-6 text-center md:p-8">
+    <section className="mx-auto flex w-full max-w-lg flex-col items-center gap-6 rounded-card border bg-card p-6 text-center shadow-lift md:p-8">
       <div className="flex flex-col items-center gap-2">
         <p className="text-sm text-muted-foreground">{t("report.done.yourTicket")}</p>
         <TicketId
@@ -30,16 +31,17 @@ export function Counterfoil({ issue, onReportAnother }) {
           className="justify-center"
         />
       </div>
-      <div className="flex items-center gap-3">
-        {/* The postmark holds no words; the date beside it is the text (UI.md §1). */}
-        <m.span
+      <div className="flex flex-col items-center gap-1">
+        {/* The stamped ticket (spec §1.3): the stamp lands once; the date under it is the text (UI.md §1). */}
+        <m.div
           aria-hidden="true"
           initial={{ opacity: 0, scale: 1.4, rotate: -12 }}
           animate={{ opacity: 1, scale: 1, rotate: 0 }}
           transition={land}
-          className="size-12 rounded-full border-2 border-postmark ring-2 ring-postmark/40 ring-offset-2 ring-offset-card"
-        />
-        <p className="text-sm">
+        >
+          <SuccessStamp className="h-auto w-28" />
+        </m.div>
+        <p className="text-sm text-muted-foreground">
           {t("report.done.submittedOn", { date: formatDate(issue.createdAt) })}
         </p>
       </div>
@@ -56,7 +58,7 @@ export function Counterfoil({ issue, onReportAnother }) {
             {t("report.done.track")}
           </Link>
         </Button>
-        <Button variant="outline" size="lg" onClick={onReportAnother}>
+        <Button variant="secondary" size="lg" onClick={onReportAnother}>
           {t("report.done.another")}
         </Button>
       </div>
