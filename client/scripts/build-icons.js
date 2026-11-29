@@ -101,7 +101,7 @@ const ICONS = {
   UsersIcon: ["Users", UI],
   UsersRoundIcon: ["UsersThree", UI],
   WavesIcon: ["Waves", TILE],
-  WifiOffIcon: ["WifiSlash", TILE],
+  WifiOffIcon: ["WifiSlash", UI], // offline banner only, regular weight (shell)
   Wrench: ["Wrench", TILE],
   XIcon: ["X", UI],
 };
