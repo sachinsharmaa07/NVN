@@ -1,3 +1,4 @@
+import { useCanReport } from "@/hooks/useCan";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { LocateFixedIcon } from "@/components/system/icons/LocateFixedIcon";
@@ -19,6 +20,7 @@ const LOCATE_MESSAGES = {
  */
 export function HomeHero({ locate, located, initialPin, pinKey, onServedChange }) {
   const navigate = useNavigate();
+  const canReport = useCanReport(); // not for state officers and super admins (no issue:create)
   const [typing, setTyping] = useState(Boolean(initialPin));
   const message = LOCATE_MESSAGES[locate.status];
   return (
@@ -30,10 +32,12 @@ export function HomeHero({ locate, located, initialPin, pinKey, onServedChange }
         <p className="max-w-[45ch] text-lg text-muted-foreground">{t("landing.hero.body")}</p>
       </div>
       <div className="flex flex-col gap-3 rounded-card border bg-card p-5">
-        <Button variant="report" size="lg" onClick={() => navigate("/report?locate=1")}>
-          <MapPinIcon aria-hidden="true" weight="duotone" />
-          {t("landing.locate.reportHere")}
-        </Button>
+        {canReport && (
+          <Button variant="report" size="lg" onClick={() => navigate("/report?locate=1")}>
+            <MapPinIcon aria-hidden="true" weight="duotone" />
+            {t("landing.locate.reportHere")}
+          </Button>
+        )}
         <Button variant="secondary" onClick={located} loading={locate.status === "locating"}>
           <LocateFixedIcon aria-hidden="true" />
           {t("landing.locate.nearMe")}

@@ -38,5 +38,9 @@ export const navItems = [home, issues, community, blog];
 /** The four phone tabs. Staff (issue:read_scope) get their Queue where My issues would be. */
 export const navItemsFor = (staff) => (staff ? [home, queue, community, blog] : navItems);
 
-/** Rail and sidebar: room for both Queue and My issues. */
-export const sideItemsFor = (staff) => (staff ? [home, queue, issues, community, blog] : navItems);
+/**
+ * Rail and sidebar: room for both Queue and My issues. `reporter`: may have issues of their own (issue:read_own);
+ * state officers and super admins can't, so My issues would only show them a 403.
+ */
+export const sideItemsFor = (staff, reporter = true) =>
+  [home, staff && queue, reporter && issues, community, blog].filter(Boolean);

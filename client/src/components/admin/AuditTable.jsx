@@ -75,8 +75,17 @@ function Target({ row }) {
 }
 
 // Who did it: a role (never a name or email, the server returns none), or the system job's label.
+// The server's system actor labels (actorLabel in server/src/services) as words; anything else is "System".
+const SYSTEM_BY = {
+  "auth:link": "admin.audit.by.authLink",
+  "script:bootstrap-super-admin": "admin.audit.by.bootstrap",
+  "community-flags": "admin.audit.by.communityFlags",
+  "sla-job": "admin.audit.by.slaJob",
+};
 const actorText = (actor) =>
-  actor?.type === "system" ? actor.label || t("admin.audit.system") : roleName(actor?.role);
+  actor?.type === "system"
+    ? t(SYSTEM_BY[actor.label] ?? "admin.audit.system")
+    : roleName(actor?.role);
 
 /**
  * The audit feed as a ledger: When (IST), Action, Target, Actor. Newest first, as the server sends it.

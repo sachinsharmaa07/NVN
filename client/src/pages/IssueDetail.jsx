@@ -169,7 +169,7 @@ function TicketSkeleton() {
 
 export function IssueDetail() {
   return (
-    <RequireAuth>
+    <RequireAuth permission="issue:read_own">
       <div className={frame}>
         <Ticket />
       </div>

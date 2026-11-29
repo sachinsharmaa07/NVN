@@ -6,7 +6,7 @@ import { Link, NavLink } from "react-router";
 import { BrandMark } from "@/components/system/BrandMark";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { useCan } from "@/hooks/useCan";
+import { useCan, useCanReport } from "@/hooks/useCan";
 import { useNavIntent } from "@/hooks/useNavIntent";
 import { usePagePrimaryClaimed } from "@/hooks/usePagePrimary";
 import { useSidebarCollapsed } from "@/hooks/useSidebarCollapsed";
@@ -32,7 +32,8 @@ export function Sidebar() {
   const can = useCan();
   const { level } = useAuth();
   const primary = reportItem;
-  const links = sideItemsFor(can("issue:read_scope"));
+  const canReport = useCanReport();
+  const links = sideItemsFor(can("issue:read_scope"), canReport);
   const manage = manageItemsFor(can, level);
   const ToggleIcon = collapsed ? PanelLeftOpenIcon : PanelLeftCloseIcon;
 
@@ -59,7 +60,7 @@ export function Sidebar() {
           <BrandMark iconOnly={collapsed} />
         </Link>
         <nav aria-label={t("shell.nav.label")} className="flex flex-col gap-2">
-          <PrimaryLink item={primary} collapsed={collapsed} />
+          {canReport && <PrimaryLink item={primary} collapsed={collapsed} />}
           <ul className="mt-4 flex flex-col gap-1">
             {links.map((item) => (
               <SideLink key={item.to} item={item} collapsed={collapsed} />

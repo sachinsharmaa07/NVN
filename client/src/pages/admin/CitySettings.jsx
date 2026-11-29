@@ -1,3 +1,5 @@
+import { EmptyState } from "@/components/system/EmptyState";
+import { Building2Icon } from "@/components/system/icons/Building2Icon";
 import { useId, useState } from "react";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { CategorySettingRow } from "@/components/admin/CategorySettingRow";
@@ -70,11 +72,20 @@ function Settings() {
         }
       />
       {isRoot && <CityPicker value={cityId} onChange={setCityId} />}
+      {/* Super admin before choosing: say what this page is for instead of an empty screen. */}
+      {isRoot && !cityId && (
+        <EmptyState
+          icon={Building2Icon}
+          tone="amber"
+          title={t("citySettings.pickTitle")}
+          hint={t("citySettings.pickBody")}
+        />
+      )}
       {query.isLoading && (
         // Shaped like the category cards: two columns from 1024px.
         <SkeletonList
           count={4}
-          itemClassName="h-80 rounded-lg"
+          itemClassName="h-80 rounded-card"
           className="grid gap-3 lg:grid-cols-2"
         />
       )}

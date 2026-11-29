@@ -1,3 +1,5 @@
+import { IconTile } from "@/components/system/IconTile";
+import { categoryOf } from "@/components/report/categories";
 import { useId, useState } from "react";
 import { FieldError } from "@/components/system/FieldError";
 import { Badge } from "@/components/ui/badge";
@@ -55,7 +57,14 @@ export function CategorySettingRow({ row, departments, save }) {
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 panel p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">{name}</h2>
+        <span className="flex items-center gap-3">
+          <IconTile
+            icon={categoryOf(row.category).Icon}
+            tone={categoryOf(row.category).tone}
+            size="sm"
+          />
+          <h2 className="text-h3">{name}</h2>
+        </span>
         <Badge variant="outline">
           {t(row.hoursFrom === "city" ? "citySettings.fromCity" : "citySettings.fromNational")}
         </Badge>

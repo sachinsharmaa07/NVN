@@ -37,7 +37,7 @@ const pages = [
   {
     path: "report",
     element: (
-      <RequireAuth verified>
+      <RequireAuth verified permission="issue:create">
         <Report />
       </RequireAuth>
     ),

@@ -19,5 +19,7 @@
   "citySettings.error": "सेटिंग लोड नहीं हो सकीं",
   "citySettings.pickCity": "नगर",
   "citySettings.searchCity": "नगर खोजें",
-  "citySettings.pickCityHint": "सेटिंग देखने के लिए नगर चुनें।"
+  "citySettings.pickCityHint": "सेटिंग देखने के लिए नगर चुनें।",
+  "citySettings.pickTitle": "संभालने के लिए शहर चुनें",
+  "citySettings.pickBody": "ऊपर नाम या कोड से खोजें। हर शहर के अपने विभाग, रूटिंग और समय-सीमाएँ होती हैं।"
 }

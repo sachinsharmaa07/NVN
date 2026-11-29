@@ -1,3 +1,4 @@
+import { useCan } from "@/hooks/useCan";
 import { PenLineIcon } from "@/components/system/icons/PenLineIcon";
 import { EmptyFeed } from "@/components/system/illustrations";
 import { useReducedMotion } from "motion/react";
@@ -133,7 +134,9 @@ function CommunityPage() {
   const home = user?.defaultPincode ?? null;
   const pincode = params.get("pincode") ?? home;
   const show = (pin) => setParams(pin === home ? {} : { pincode: pin });
-  const canPost = Boolean(home) && pincode === home;
+  // Posting needs post:create too: state officers and super admins read and moderate, they don't post.
+  const can = useCan();
+  const canPost = Boolean(home) && pincode === home && can("post:create");
   // Write a post, or Add pincode when there is no home pincode: its own primary button, so the sidebar's Report turns outline (one primary per screen).
   useClaimPagePrimary(canPost || !pincode);
 

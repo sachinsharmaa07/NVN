@@ -214,5 +214,9 @@
   "admin.role.ladder": "भूमिकाएँ, सबसे ऊँची पहले",
   "admin.role.ladderNow": "अभी",
   "admin.role.ladderNew": "नई",
-  "admin.audit.action.issueSharing": "शिकायतकर्ता ने साझा करना बदला"
+  "admin.audit.action.issueSharing": "शिकायतकर्ता ने साझा करना बदला",
+  "admin.audit.by.authLink": "साइन इन (अपने आप)",
+  "admin.audit.by.bootstrap": "सेटअप स्क्रिप्ट",
+  "admin.audit.by.communityFlags": "समुदाय की रिपोर्टें (अपने आप)",
+  "admin.audit.by.slaJob": "समय-सीमा जाँच (अपने आप)"
 }

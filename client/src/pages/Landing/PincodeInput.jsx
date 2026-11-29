@@ -1,3 +1,4 @@
+import { useCanReport } from "@/hooks/useCan";
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { PincodeField } from "@/components/report/PincodeField";
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
  */
 export function PincodeInput({ className, onServedChange, initialValue = "" }) {
   const navigate = useNavigate();
+  const canReport = useCanReport();
   const formId = useId();
   const inputRef = useRef(null);
   const [value, setValue] = useState(initialValue);
@@ -69,7 +71,8 @@ export function PincodeInput({ className, onServedChange, initialValue = "" }) {
         />
       </form>
       {complete && <PincodeResult pin={value} lookup={lookup} />}
-      {!notCovered && (
+      {/* "Report in {pin}" only for those who can report; the lookup above still shows the area. */}
+      {!notCovered && !(served && !canReport) && (
         <Button
           type="submit"
           form={formId}

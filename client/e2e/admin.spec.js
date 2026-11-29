@@ -181,6 +181,9 @@ test("audit log: the filters change the query, and Load more sends the cursor", 
   await page.getByRole("button", { name: "Load more" }).click();
   await expect(page.getByRole("rowheader")).toHaveCount(3);
   expect(api.requests.some((r) => r.url.includes("cursor=cursor-page-2"))).toBe(true);
+  // A system actor reads as words, never its internal label.
+  await expect(page.getByText("Deadline check (automatic)")).toBeVisible();
+  await expect(page.getByText("sla-job")).toHaveCount(0);
 
   await page.getByRole("combobox", { name: "Action" }).click();
   await page.getByRole("option", { name: "Role changed" }).click();
@@ -231,4 +234,26 @@ test("a cover needs a description, then goes up with the post", async ({ page, a
     coverPublicId: expect.stringMatching(/e2e-photo$/),
     coverAlt: "A filled pothole on Mall Road",
   });
+});
+
+test("a super admin is never offered reporting, My issues or posting, and those pages say so", async ({
+  page,
+  api,
+}) => {
+  api.answers.me = { ...SUPER_ME, defaultPincode: "144601" };
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link", { name: "Queue" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "My issues" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Report an issue" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Report a problem here" })).toHaveCount(0);
+
+  await page.goto("/issues");
+  await expect(page.getByText(FORBIDDEN)).toBeVisible();
+  await page.goto("/report");
+  await expect(page.getByText(FORBIDDEN)).toBeVisible();
+  await page.goto("/community");
+  await expect(page.getByRole("heading", { level: 1, name: "Community" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Write a post" })).toHaveCount(0);
 });

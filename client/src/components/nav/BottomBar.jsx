@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from "react-router";
 import { t } from "@/i18n/t";
 import { springs, useMotionSafe } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { useCan } from "@/hooks/useCan";
+import { useCan, useCanReport } from "@/hooks/useCan";
 import { useNavIntent } from "@/hooks/useNavIntent";
 import { navItemsFor, reportItem } from "./navItems";
 import { focusRing } from "./navStyles";
@@ -14,10 +14,11 @@ import { focusRing } from "./navStyles";
  */
 export function BottomBar() {
   const can = useCan();
+  const canReport = useCanReport();
   const items = navItemsFor(can("issue:read_scope"));
   return (
     <>
-      <ReportFab />
+      {canReport && <ReportFab />}
       <nav
         data-slot="bottom-bar"
         aria-label={t("shell.nav.label")}

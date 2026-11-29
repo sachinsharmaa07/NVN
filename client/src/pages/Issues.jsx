@@ -119,7 +119,7 @@ function MyIssues() {
 
 export function Issues() {
   return (
-    <RequireAuth>
+    <RequireAuth permission="issue:read_own">
       <MyIssues />
     </RequireAuth>
   );

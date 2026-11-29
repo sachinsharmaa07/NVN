@@ -19,5 +19,7 @@
   "citySettings.error": "Couldn't load the settings",
   "citySettings.pickCity": "City",
   "citySettings.searchCity": "Search cities",
-  "citySettings.pickCityHint": "Choose a city to see its settings."
+  "citySettings.pickCityHint": "Choose a city to see its settings.",
+  "citySettings.pickTitle": "Pick a city to manage",
+  "citySettings.pickBody": "Search by name or code above. Each city has its own departments, routing and deadlines."
 }

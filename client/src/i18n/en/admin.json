@@ -214,5 +214,9 @@
   "admin.role.ladder": "Roles, highest first",
   "admin.role.ladderNow": "Now",
   "admin.role.ladderNew": "New",
-  "admin.audit.action.issueSharing": "Reporter sharing changed"
+  "admin.audit.action.issueSharing": "Reporter sharing changed",
+  "admin.audit.by.authLink": "Sign-in (automatic)",
+  "admin.audit.by.bootstrap": "Setup script",
+  "admin.audit.by.communityFlags": "Community reports (automatic)",
+  "admin.audit.by.slaJob": "Deadline check (automatic)"
 }

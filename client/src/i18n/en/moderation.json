@@ -1,6 +1,6 @@
 {
   "moderation.title": "Moderation",
-  "moderation.description": "Posts and comments hidden by three reports or by a moderator, in your city. Restore what is fine; delete what breaks the rules, with a reason the author will understand.",
+  "moderation.description": "Posts and comments hidden by three reports or by a moderator, in the areas you look after. Restore what is fine; delete what breaks the rules, with a reason the author will understand.",
   "moderation.tab.post": "Posts",
   "moderation.tab.comment": "Comments",
   "moderation.tabsLabel": "What to review",

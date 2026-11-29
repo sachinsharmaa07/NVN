@@ -18,6 +18,7 @@ export const ME = {
     "profile:update_own",
     "issue:create",
     "issue:read_own",
+    "post:create",
   ],
   cityId: null,
   departmentId: null,
@@ -200,7 +201,20 @@ export const SUPER_ME = {
   role: "super_admin",
   level: 7,
   cityId: null,
-  permissions: [...ADMIN_ME.permissions, "city:onboard", "audit:read"],
+  // As the server's matrix (server/src/utils/permissions.js): a super admin reads every queue and runs the
+  // platform, but never reports, posts or works issues (no issue:create/read_own/assign/update_status, post:create).
+  permissions: [
+    ...new Set([...ADMIN_ME.permissions, "city:onboard", "audit:read", "issue:read_scope"]),
+  ].filter(
+    (p) =>
+      ![
+        "issue:create",
+        "issue:read_own",
+        "issue:assign",
+        "issue:update_status",
+        "post:create",
+      ].includes(p),
+  ),
 };
 // Admin > Users rows (GET /api/admin/users).
 export const ADMIN_USERS = [
