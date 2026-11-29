@@ -2,6 +2,7 @@
 // City settings and the Audit log (city admin).
 import {
   ADMIN_ME,
+  BLOG_POST,
   AUDIT_PAGE_1,
   CITIES,
   CITY_SETTINGS,
@@ -191,4 +192,18 @@ test("audit log: the filters change the query, and Load more sends the cursor", 
   await page.getByRole("combobox", { name: "Target type" }).click();
   await page.getByRole("option", { name: "City", exact: true }).click();
   await expect.poll(() => api.requests.some((r) => r.url.includes("targetType=city"))).toBe(true);
+});
+
+test("a city admin deletes a post after confirming, and lands back on the list", async ({
+  page,
+  api,
+}) => {
+  api.answers.me = ADMIN_ME;
+  await page.goto(`/admin/blog/${BLOG_POST.id}`);
+  await page.getByRole("button", { name: "Delete" }).click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog.getByText(`Delete \u201c${BLOG_POST.title}\u201d?`)).toBeVisible();
+  await dialog.getByRole("button", { name: "Delete post" }).click();
+  await expect(page).toHaveURL(/\/admin\/blog$/);
+  expect(api.count("DELETE", `/api/admin/blog/${BLOG_POST.id}`)).toBe(1);
 });

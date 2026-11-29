@@ -8,6 +8,7 @@ import {
   AdminBlog,
   AdminCities,
   Authority,
+  Unsubscribe,
   Blog,
   BlogEditor,
   BlogPost,
@@ -60,6 +61,7 @@ const pages = [
   { path: "admin/blog", element: <AdminBlog /> },
   { path: "admin/blog/:id", element: <BlogEditor /> },
   { path: "authority", element: <Authority /> },
+  { path: "unsubscribe", element: <Unsubscribe /> },
   // Development only: /dev/styleguide (StyleGuide is null in production builds).
   ...(StyleGuide ? [{ path: "dev/styleguide", element: <StyleGuide /> }] : []),
   { path: "*", element: <NotFound /> },

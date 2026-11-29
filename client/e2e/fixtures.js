@@ -373,6 +373,9 @@ export const PUBLIC_ISSUE = {
   location: { lat: 31.381, lng: 75.381 },
   photo: null,
 };
+// A well-formed one-click unsubscribe link (the fake backend accepts any).
+export const UNSUBSCRIBE_QUERY = `u=${"a".repeat(24)}&t=${"b".repeat(64)}`;
+
 export const BLOG_POST = {
   id: "64b0000000000000000000b1",
   slug: "fixing-potholes-faster-3fa9c1",
@@ -562,11 +565,19 @@ export const test = base.extend({
       await page.route("**/api/help", (route) => reply(route, answers.chat));
       await page.route(/\/api\/blog(\?.*)?$/, (route) => reply(route, answers.blogList));
       await page.route(/\/api\/admin\/blog(\?.*)?$/, (route) => reply(route, answers.adminBlog));
+      await page.route(/\/api\/admin\/blog\/\w{24}$/, (route) =>
+        route.request().method() === "DELETE"
+          ? route.fulfill({ status: 204 })
+          : json(route, [200, { ...BLOG_POST, scope: "india" }]),
+      );
       await page.route(/\/api\/blog\/[a-z0-9-]+$/, (route) => reply(route, answers.blogPost));
       await page.route(/\/api\/pincodes\/\d{6}\/check-point$/, (route) =>
         json(route, answers.checkPoint),
       );
       await page.route("**/api/waitlist", (route) => json(route, [200, { joined: true }]));
+      await page.route(/\/api\/email\/unsubscribe\?.*$/, (route) =>
+        json(route, [200, { unsubscribed: true }]),
+      );
       await page.route("**/api/uploads/sign", (route) => json(route, [200, SIGNED]));
       // POST /api/uploads/discard answers 204 with no body (docs/API.md).
       await page.route("**/api/uploads/discard", (route) => route.fulfill({ status: 204 }));

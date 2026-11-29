@@ -32,6 +32,7 @@ export const pageLoaders = {
   AdminBlog: withStrings(() => import("@/pages/admin/AdminBlog")),
   BlogEditor: withStrings(() => import("@/pages/admin/BlogEditor")),
   Authority: withStrings(() => import("@/pages/Authority")),
+  Unsubscribe: withStrings(() => import("@/pages/Unsubscribe")),
 };
 
 // Pages a link can point at: their code, and for list pages the first page of their data

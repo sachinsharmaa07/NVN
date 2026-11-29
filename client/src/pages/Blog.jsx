@@ -33,7 +33,7 @@ export function ScopeBadge({ post }) {
     scope === "pincode"
       ? t("blog.scopePincode", { pincode: post.pincode })
       : scope === "state"
-        ? t("blog.scopeState", { state: post.stateCode })
+        ? t("blog.scopeState", { state: post.stateName ?? post.stateCode })
         : t("blog.scopeIndia");
   const Icon = scope === "india" ? GlobeIcon : MapPinIcon;
   return (

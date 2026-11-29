@@ -10,12 +10,18 @@ import { useUpdateProfile } from "@/hooks/useUpdateProfile";
 import { t } from "@/i18n/t";
 import { serverFieldErrors } from "@/lib/fieldErrors";
 import { useClaimPagePrimary } from "@/hooks/usePagePrimary";
-import { DetailsSection, HomePincodeSection, LanguageSection } from "./ProfileSections";
+import {
+  DetailsSection,
+  EmailSection,
+  HomePincodeSection,
+  LanguageSection,
+} from "./ProfileSections";
 
-// Mirrors the server's strict PATCH /api/me schema: these three keys and nothing else.
+// Mirrors the server's strict PATCH /api/me schema: these four keys and nothing else.
 const schema = z.object({
   name: z.string().trim().min(1, t("profile.form.nameError")).max(100, t("profile.form.nameError")),
   preferredLanguage: z.enum(["en", "hi"]),
+  emailNotifications: z.boolean(),
   defaultPincode: z.union([
     z.literal(""),
     z.string().regex(/^[1-9][0-9]{5}$/, t("profile.form.pincodeError")),
@@ -26,6 +32,7 @@ const toValues = (user) => ({
   name: user.name ?? "",
   preferredLanguage: user.preferredLanguage ?? "en",
   defaultPincode: user.defaultPincode ?? "",
+  emailNotifications: user.emailNotifications !== false,
 });
 
 export function ProfileForm({ user }) {
@@ -60,6 +67,7 @@ export function ProfileForm({ user }) {
         name: values.name,
         preferredLanguage: values.preferredLanguage,
         defaultPincode: values.defaultPincode || null, // empty box means "no default"
+        emailNotifications: values.emailNotifications,
       });
       reset(toValues(saved.user)); // the saved values are the new "clean" state
     } catch (error) {
@@ -83,6 +91,8 @@ export function ProfileForm({ user }) {
         <HomePincodeSection control={form.control} />
         <Separator />
         <LanguageSection control={form.control} />
+        <Separator />
+        <EmailSection control={form.control} />
 
         {formError && (
           <div role="alert">

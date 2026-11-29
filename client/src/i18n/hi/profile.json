@@ -23,5 +23,16 @@
   "profile.load.error": "आपकी प्रोफ़ाइल लोड नहीं हो सकी। फिर से कोशिश करें।",
   "profile.section.details": "आपकी जानकारी",
   "profile.section.pincode": "घर का पिनकोड",
-  "profile.section.language": "भाषा"
+  "profile.section.language": "भाषा",
+  "profile.section.emails": "ईमेल",
+  "profile.form.emails": "मेरी शिकायतों के बारे में ईमेल भेजें",
+  "profile.form.emailsHint": "शिकायत सौंपे जाने, ठीक होने या बंद होने पर अपडेट। हर अपडेट ऐप में भी दिखता रहेगा।",
+  "profile.unsubscribe.title": "शिकायतों के ईमेल बंद करें?",
+  "profile.unsubscribe.body": "हम आपकी शिकायतों के बारे में ईमेल भेजना बंद कर देंगे। हर अपडेट ऐप में दिखता रहेगा।",
+  "profile.unsubscribe.confirm": "ईमेल बंद करें",
+  "profile.unsubscribe.doneTitle": "ईमेल बंद हो गए",
+  "profile.unsubscribe.doneBody": "आप इन्हें कभी भी अपनी प्रोफ़ाइल से फिर चालू कर सकते हैं।",
+  "profile.unsubscribe.badTitle": "यह लिंक काम नहीं करता",
+  "profile.unsubscribe.badBody": "साइन इन करें और अपनी प्रोफ़ाइल से ईमेल बदलें।",
+  "profile.unsubscribe.toProfile": "मेरी प्रोफ़ाइल खोलें"
 }

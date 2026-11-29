@@ -11,6 +11,7 @@ import {
   SUPER_ME,
   expect,
   test,
+  UNSUBSCRIBE_QUERY,
 } from "./fixtures.js";
 
 const DOWN = [503, { error: { code: "DB_UNAVAILABLE", message: "x" } }];
@@ -168,4 +169,19 @@ test("unknown address: one h1 and the way home", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await page.getByRole("link", { name: "Go to home" }).click();
   await expect(page).toHaveURL("/");
+});
+
+test("the unsubscribe link asks first, then stops emails with one POST", async ({ page, api }) => {
+  await page.goto(`/unsubscribe?${UNSUBSCRIBE_QUERY}`);
+  await expect(page.getByRole("heading", { name: "Stop report emails?" })).toBeVisible();
+  expect(api.count("POST", "/api/email/unsubscribe")).toBe(0);
+  await page.getByRole("button", { name: "Stop emails" }).click();
+  await expect(page.getByRole("heading", { name: "Emails stopped" })).toBeVisible();
+  expect(api.count("POST", "/api/email/unsubscribe")).toBe(1);
+});
+
+test("a broken unsubscribe link says so and sends nothing", async ({ page, api }) => {
+  await page.goto("/unsubscribe?u=nope&t=nope");
+  await expect(page.getByRole("heading", { name: "This link doesn't work" })).toBeVisible();
+  expect(api.count("POST", "/api/email/unsubscribe")).toBe(0);
 });

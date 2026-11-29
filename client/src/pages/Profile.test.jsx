@@ -42,7 +42,7 @@ describe("Profile", () => {
     expect(screen.queryByRole("link", { name: /verify/i })).not.toBeInTheDocument();
   });
 
-  it("a valid submit sends only the three allowed fields", async () => {
+  it("a valid submit sends only the four allowed fields", async () => {
     const { fetchSpy } = setup({ "/api/me": [200, { user: { ...me, name: "Asha R" } }] });
     fireEvent.change(nameInput(), { target: { value: "Asha R" } });
     fireEvent.change(screen.getByLabelText("Default pincode (optional)"), {
@@ -55,6 +55,7 @@ describe("Profile", () => {
       name: "Asha R",
       preferredLanguage: "en",
       defaultPincode: "144401",
+      emailNotifications: true,
     });
   });
 
@@ -149,5 +150,15 @@ describe("Profile", () => {
     fireEvent.change(nameInput(), { target: { value: "Changed" } });
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(nameInput()).toHaveValue("Asha Rao");
+  });
+
+  it("turning report emails off sends emailNotifications false", async () => {
+    const { fetchSpy } = setup({
+      "/api/me": [200, { user: { ...me, emailNotifications: false } }],
+    });
+    fireEvent.click(screen.getByRole("switch", { name: "Email me about my reports" }));
+    save();
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
+    expect(sentBody(fetchSpy).emailNotifications).toBe(false);
   });
 });

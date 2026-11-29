@@ -49,5 +49,11 @@
   "blog.editor.stateLabel": "राज्य",
   "blog.editor.pincodeLabel": "पिनकोड",
   "blog.editor.scopeLocked": "पोस्ट किसके लिए है, यह बनने के बाद नहीं बदलता।",
-  "blog.editor.pincodeError": "6 अंकों का पिनकोड डालें।"
+  "blog.editor.pincodeError": "6 अंकों का पिनकोड डालें।",
+  "blog.editor.delete": "हटाएं",
+  "blog.editor.deleteTitle": "“{title}” हटाएं?",
+  "blog.editor.deleteBody": "पोस्ट सबके लिए ब्लॉग से हट जाएगी। इसे वापस नहीं लाया जा सकता।",
+  "blog.editor.deleteCancel": "रहने दें",
+  "blog.editor.deleteConfirm": "पोस्ट हटाएं",
+  "blog.editor.deletedToast": "पोस्ट हटा दी गई"
 }

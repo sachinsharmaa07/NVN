@@ -5,6 +5,7 @@ import { PincodeField } from "@/components/report/PincodeField";
 import { StateBadge } from "@/components/system/StateBadge";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -114,6 +115,29 @@ export function LanguageSection({ control }) {
               </SelectContent>
             </Select>
             <FormMessage />
+          </FormItem>
+        )}
+      />
+    </Section>
+  );
+}
+
+/** Report emails on or off (M5-MAIL); in-app updates never stop. */
+export function EmailSection({ control }) {
+  return (
+    <Section title={t("profile.section.emails")}>
+      <FormField
+        control={control}
+        name="emailNotifications"
+        render={({ field }) => (
+          <FormItem className="flex items-start justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <FormLabel>{t("profile.form.emails")}</FormLabel>
+              <p className="text-sm text-muted-foreground">{t("profile.form.emailsHint")}</p>
+            </div>
+            <FormControl>
+              <Switch ref={field.ref} checked={field.value} onCheckedChange={field.onChange} />
+            </FormControl>
           </FormItem>
         )}
       />

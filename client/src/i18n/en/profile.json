@@ -23,5 +23,16 @@
   "profile.load.error": "We couldn't load your profile. Try again.",
   "profile.section.details": "Your details",
   "profile.section.pincode": "Home pincode",
-  "profile.section.language": "Language"
+  "profile.section.language": "Language",
+  "profile.section.emails": "Emails",
+  "profile.form.emails": "Email me about my reports",
+  "profile.form.emailsHint": "Updates when a report is assigned, fixed or closed. You still see every update in the app.",
+  "profile.unsubscribe.title": "Stop report emails?",
+  "profile.unsubscribe.body": "We'll stop emailing you about your reports. You'll still see every update in the app.",
+  "profile.unsubscribe.confirm": "Stop emails",
+  "profile.unsubscribe.doneTitle": "Emails stopped",
+  "profile.unsubscribe.doneBody": "You can turn them back on from your profile at any time.",
+  "profile.unsubscribe.badTitle": "This link doesn't work",
+  "profile.unsubscribe.badBody": "Sign in and change emails from your profile instead.",
+  "profile.unsubscribe.toProfile": "Open my profile"
 }

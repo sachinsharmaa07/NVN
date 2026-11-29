@@ -62,3 +62,13 @@ export function useSaveBlogPost(id) {
     },
   });
 }
+
+/** DELETE (M5-BLOG2): the server writes an audit row; every cached list drops the post. */
+export function useDeleteBlogPost(id) {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api(`/api/admin/blog/${id}`, { method: "DELETE" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["blog"] }),
+  });
+}

@@ -49,5 +49,11 @@
   "blog.editor.stateLabel": "State",
   "blog.editor.pincodeLabel": "Pincode",
   "blog.editor.scopeLocked": "Who a post is for can't change after it's created.",
-  "blog.editor.pincodeError": "Enter a 6-digit pincode."
+  "blog.editor.pincodeError": "Enter a 6-digit pincode.",
+  "blog.editor.delete": "Delete",
+  "blog.editor.deleteTitle": "Delete “{title}”?",
+  "blog.editor.deleteBody": "The post goes from the blog for everyone. This can't be undone.",
+  "blog.editor.deleteCancel": "Keep it",
+  "blog.editor.deleteConfirm": "Delete post",
+  "blog.editor.deletedToast": "Post deleted"
 }

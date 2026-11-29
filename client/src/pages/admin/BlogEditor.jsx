@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { BlogBody } from "@/components/blog/BlogBody";
+import { DeletePostButton } from "@/components/blog/DeletePostButton";
 import { ErrorState } from "@/components/system/ErrorState";
 import { FieldError } from "@/components/system/FieldError";
 import { PageHeader } from "@/components/system/PageHeader";
@@ -242,6 +243,7 @@ function EditorForm({ id, loaded }) {
       </Tabs>
 
       <div className="flex flex-wrap justify-end gap-2">
+        {id && <DeletePostButton id={id} title={loaded?.title ?? form.title} />}
         {published ? (
           <>
             <Button asChild variant="secondary">
