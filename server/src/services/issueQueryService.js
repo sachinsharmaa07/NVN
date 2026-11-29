@@ -34,7 +34,7 @@ export async function listOpenByPincode(pincode, { cursor, limit, category }) {
   if (pincode && !(await Pincode.exists({ pin: pincode }))) {
     throw new AppError("PINCODE_NOT_FOUND", 404, "We don't know this pincode.");
   }
-  const filter = { status: trusted({ $in: OPEN_STATUSES }) };
+  const filter = { status: trusted({ $in: OPEN_STATUSES }), publicHidden: trusted({ $ne: true }) };
   if (pincode) filter.pincode = pincode;
   if (category) filter.category = category;
   if (cursor) Object.assign(filter, olderThan(decodeCursor(cursor)));

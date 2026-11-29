@@ -205,5 +205,9 @@
   "admin.audit.action.cityCreate": "City added",
   "admin.audit.action.cityUpdate": "City changed",
   "admin.audit.action.departmentCreate": "Department added",
-  "admin.audit.action.departmentUpdate": "Department renamed"
+  "admin.audit.action.departmentUpdate": "Department renamed",
+  "admin.audit.action.issueVisibility": "Public visibility changed",
+  "admin.audit.action.blogCreate": "Blog post created",
+  "admin.audit.action.blogUpdate": "Blog post updated",
+  "admin.audit.target.blog": "Blog post"
 }

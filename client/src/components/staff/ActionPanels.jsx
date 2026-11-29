@@ -156,6 +156,42 @@ export function AssignPanel({ issue, onDone }) {
   );
 }
 
+/** M5-HIDE: hide from the public lists (reason required) or show again. */
+export function VisibilityPanel({ issue, onDone }) {
+  const [reason, setReason] = useState("");
+  const { submit, error, pending } = useStaffSubmit(issue, onDone);
+  const hiding = !issue.publicHidden;
+  return (
+    <Panel
+      title={t(hiding ? "staff.visibility.hide" : "staff.visibility.show")}
+      onBack={onDone}
+      pending={pending}
+      error={error}
+      canSubmit={!hiding || reason.trim().length >= NOTE_MIN}
+      submitLabel={t(hiding ? "staff.visibility.hide" : "staff.visibility.show")}
+      onSubmit={() =>
+        submit(
+          "visibility",
+          hiding ? { publicHidden: true, reason: reason.trim() } : { publicHidden: false },
+          t(hiding ? "staff.visibility.hidden" : "staff.visibility.shown"),
+        )
+      }
+    >
+      {hiding ? (
+        <NoteField
+          id="visibility-reason"
+          label={t("staff.visibility.reason")}
+          hint={t("staff.visibility.hint")}
+          value={reason}
+          onChange={setReason}
+        />
+      ) : (
+        <p className="text-muted-foreground">{t("staff.visibility.showHint")}</p>
+      )}
+    </Panel>
+  );
+}
+
 export function HoldPanel({ issue, onDone }) {
   const [reason, setReason] = useState("");
   const { submit, error, pending } = useStaffSubmit(issue, onDone);

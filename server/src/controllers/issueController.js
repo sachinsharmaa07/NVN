@@ -1,3 +1,4 @@
+import { setVisibility } from "../services/issueVisibilityService.js";
 import { createIssue, getOwnIssue } from "../services/issueService.js";
 import { listMine } from "../services/issueQueryService.js";
 import { assignIssue, changeStatus, reporterAction } from "../services/issueWorkflowService.js";
@@ -45,6 +46,10 @@ export async function confirm(req, res) {
 export async function reopen(req, res) {
   res.json(await reporterAction(req.user, ticket(req), "reopened", req.valid.body, ctx(req)));
 }
+export async function visibility(req, res) {
+  res.json(await setVisibility(req.user, ticket(req), req.valid.body, ctx(req)));
+}
+
 export async function hold(req, res) {
   res.json(await setHold(req.user, ticket(req), true, req.valid.body, ctx(req)));
 }

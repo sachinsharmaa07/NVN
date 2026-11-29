@@ -26,7 +26,7 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { t } from "@/i18n/t";
 import { formatDateTime } from "@/lib/format";
 import { useStaffSubmit } from "@/hooks/useStaffIssues";
-import { AssignPanel, HoldPanel, StatusPanel } from "./ActionPanels";
+import { AssignPanel, HoldPanel, StatusPanel, VisibilityPanel } from "./ActionPanels";
 
 /*
  * Issue quick view for staff (UI.md 6): a Sheet from the right on desktop, a bottom Drawer on phones.
@@ -62,6 +62,7 @@ export function IssueDrawer({ issue, open, onOpenChange, onCloseAutoFocus }) {
       {panel === "status" && <StatusPanel issue={issue} onDone={back} />}
       {panel === "assign" && <AssignPanel issue={issue} onDone={back} />}
       {panel === "hold" && <HoldPanel issue={issue} onDone={back} />}
+      {panel === "visibility" && <VisibilityPanel issue={issue} onDone={back} />}
     </div>
   );
 
@@ -139,6 +140,11 @@ function Details({ issue, onPanel }) {
         {canHold && (
           <Button variant="outline" onClick={() => onPanel("hold")}>
             {t("staff.action.hold")}
+          </Button>
+        )}
+        {can("issue:update_status") && (
+          <Button variant="outline" onClick={() => onPanel("visibility")}>
+            {t(issue.publicHidden ? "staff.visibility.show" : "staff.visibility.hide")}
           </Button>
         )}
         {isHead && issue.onHold && (

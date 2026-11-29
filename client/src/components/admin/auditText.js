@@ -17,6 +17,7 @@ export const AUDIT_ACTIONS = [
   "issue.assign",
   "issue.hold",
   "issue.resume",
+  "issue.visibility",
   "post.hide",
   "post.restore",
   "post.delete",
@@ -28,8 +29,10 @@ export const AUDIT_ACTIONS = [
   "city.update",
   "department.create",
   "department.update",
+  "blog.create",
+  "blog.update",
 ];
-export const AUDIT_TARGETS = ["user", "issue", "post", "comment", "city", "department"];
+export const AUDIT_TARGETS = ["user", "issue", "post", "comment", "city", "department", "blog"];
 
 // "user.role_change" -> the i18n key "admin.audit.action.userRoleChange" (keys are dotted camel case).
 const actionKey = (action) =>

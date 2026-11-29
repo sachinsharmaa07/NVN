@@ -50,5 +50,12 @@
   "staff.queue.countOpen.one": "{count} खुली समस्या, सबसे पहले जिसकी तारीख नज़दीक है",
   "staff.queue.countOpen.other": "{count} खुली समस्याएँ, सबसे पहले जिनकी तारीख नज़दीक है",
   "staff.queue.count.one": "{count} समस्या, सबसे पहले जिसकी तारीख नज़दीक है",
-  "staff.queue.count.other": "{count} समस्याएँ, सबसे पहले जिनकी तारीख नज़दीक है"
+  "staff.queue.count.other": "{count} समस्याएँ, सबसे पहले जिनकी तारीख नज़दीक है",
+  "staff.visibility.hide": "सार्वजनिक नक्शे से छिपाएँ",
+  "staff.visibility.show": "सार्वजनिक नक्शे पर दिखाएँ",
+  "staff.visibility.reason": "क्यों छिपाना है?",
+  "staff.visibility.hint": "यह सिर्फ़ कर्मचारी और ऑडिट लॉग देखते हैं। शिकायतकर्ता अपनी शिकायत देखता रहेगा।",
+  "staff.visibility.showHint": "यह अपने पिनकोड की सार्वजनिक सूची और नक्शे पर फिर दिखेगी।",
+  "staff.visibility.hidden": "सार्वजनिक नक्शे से छिपाया गया",
+  "staff.visibility.shown": "सार्वजनिक नक्शे पर वापस"
 }

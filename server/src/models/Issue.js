@@ -76,6 +76,8 @@ const issueSchema = new mongoose.Schema(
     },
     // M5-PHOTO: the reporter's photos appear in public lists only when they opted in.
     photosPublic: { type: Boolean, default: false },
+    // M5-HIDE: staff took it off the public lists (abuse, a private dispute, security).
+    publicHidden: { type: Boolean, default: false },
     status: { type: String, enum: ISSUE_STATUSES, required: true, default: "submitted" },
     statusHistory: { type: [historySchema], default: [] },
     afterPhotos: {

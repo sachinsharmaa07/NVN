@@ -16,6 +16,7 @@ const SERVER_ACTIONS = [
   "issue.assign",
   "issue.hold",
   "issue.resume",
+  "issue.visibility",
   "post.hide",
   "post.restore",
   "post.delete",
@@ -27,12 +28,22 @@ const SERVER_ACTIONS = [
   "city.update",
   "department.create",
   "department.update",
+  "blog.create",
+  "blog.update",
 ];
 
 describe("audit labels", () => {
   it("matches the server's action list", () => {
     expect(AUDIT_ACTIONS).toEqual(SERVER_ACTIONS);
-    expect(AUDIT_TARGETS).toEqual(["user", "issue", "post", "comment", "city", "department"]);
+    expect(AUDIT_TARGETS).toEqual([
+      "user",
+      "issue",
+      "post",
+      "comment",
+      "city",
+      "department",
+      "blog",
+    ]);
   });
 
   it("has an English and a Hindi label for every action and target", () => {

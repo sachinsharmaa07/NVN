@@ -64,3 +64,11 @@ export const assignBody = z
 export const versionBody = z.object({ version }).strict(); // confirm, resume
 export const reopenBody = z.object({ note, version }).strict();
 export const holdBody = z.object({ reason: note, version }).strict();
+// M5-HIDE: hiding needs a reason (audited); showing again doesn't.
+export const visibilityBody = z
+  .object({ publicHidden: z.boolean(), reason: note.optional(), version })
+  .strict()
+  .refine((b) => !b.publicHidden || b.reason, {
+    message: "Say why it should be hidden.",
+    path: ["reason"],
+  });

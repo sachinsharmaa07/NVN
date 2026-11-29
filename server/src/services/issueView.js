@@ -35,6 +35,7 @@ export const staffItem = (issue) => ({
   photos: photos(issue.photos),
   afterPhotos: photos(issue.afterPhotos),
   holdReason: issue.holdReason ?? null,
+  publicHidden: issue.publicHidden ?? false,
 });
 
 // ~110 m: enough to show the street on a map, not the doorstep (M4-PUB).

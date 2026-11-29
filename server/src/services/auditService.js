@@ -20,6 +20,7 @@ const ALLOWED_KEYS = {
   "issue.assign": ["ticketId", "status", "queue", "departmentId"],
   "issue.hold": ["ticketId", "slaPausedAt", "expectedBy"],
   "issue.resume": ["ticketId", "slaPausedAt", "expectedBy"],
+  "issue.visibility": ["ticketId", "publicHidden"], // M5-HIDE; the reason goes in `reason`
   // M3 moderation: never the post or comment text.
   "post.hide": ["status", "flagCount"],
   "post.restore": ["status", "flagCount"],

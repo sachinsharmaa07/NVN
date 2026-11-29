@@ -19,6 +19,7 @@ import {
   reopen,
   resume,
   status,
+  visibility,
 } from "../controllers/issueController.js";
 import { none } from "../validators/me.js";
 import {
@@ -30,6 +31,7 @@ import {
   statusBody,
   ticketParams,
   versionBody,
+  visibilityBody,
 } from "../validators/issues.js";
 
 export const issueRoutes = Router();
@@ -99,3 +101,5 @@ write("post", "/:ticketId/reopen", "issue:read_own", reopenBody, reopen);
 // dept_head only (the service refuses other roles).
 write("post", "/:ticketId/hold", "issue:update_status", holdBody, hold);
 write("post", "/:ticketId/resume", "issue:update_status", versionBody, resume);
+// M5-HIDE: staff, dept_head and city_admin in scope.
+write("post", "/:ticketId/visibility", "issue:update_status", visibilityBody, visibility);

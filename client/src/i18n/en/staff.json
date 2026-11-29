@@ -50,5 +50,12 @@
   "staff.queue.countOpen.one": "{count} open issue, due soonest first",
   "staff.queue.countOpen.other": "{count} open issues, due soonest first",
   "staff.queue.count.one": "{count} issue, due soonest first",
-  "staff.queue.count.other": "{count} issues, due soonest first"
+  "staff.queue.count.other": "{count} issues, due soonest first",
+  "staff.visibility.hide": "Hide from public map",
+  "staff.visibility.show": "Show on public map",
+  "staff.visibility.reason": "Why hide it?",
+  "staff.visibility.hint": "Only staff and the audit log see this. The reporter still sees their ticket.",
+  "staff.visibility.showHint": "It will appear again in the public list and map for its pincode.",
+  "staff.visibility.hidden": "Hidden from the public map",
+  "staff.visibility.shown": "Back on the public map"
 }
