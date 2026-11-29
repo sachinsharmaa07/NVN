@@ -41,5 +41,8 @@
   "issues.map.open": "Open the map",
   "issues.map.label": "Map of where “{title}” is",
   "issues.fixed.title": "Fixed. Thanks for reporting it.",
-  "issues.fixed.body": "The ticket is closed. Your report made your street better."
+  "issues.fixed.body": "The ticket is closed. Your report made your street better.",
+  "issues.sharing.title": "What others see",
+  "issues.sharing.hint": "Anyone can see this report on the map. Change these whenever you like.",
+  "issues.sharing.saved": "Saved"
 }

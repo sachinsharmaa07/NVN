@@ -95,6 +95,18 @@ export const assignBody = z
 export const versionBody = z.object({ version }).strict(); // confirm, resume
 export const reopenBody = z.object({ note, version }).strict();
 export const holdBody = z.object({ reason: note, version }).strict();
+// M5-SHARE: the reporter's own sharing choices, at least one of them.
+export const sharingBody = z
+  .object({
+    showReporterName: z.boolean().optional(),
+    photosPublic: z.boolean().optional(),
+    version,
+  })
+  .strict()
+  .refine((b) => b.showReporterName !== undefined || b.photosPublic !== undefined, {
+    message: "Say what to change.",
+    path: ["showReporterName"],
+  });
 // M5-HIDE: hiding needs a reason (audited); showing again doesn't.
 export const visibilityBody = z
   .object({ publicHidden: z.boolean(), reason: note.optional(), version })

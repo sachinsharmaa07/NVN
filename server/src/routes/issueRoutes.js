@@ -22,6 +22,7 @@ import {
   status,
   support,
   visibility,
+  sharing,
 } from "../controllers/issueController.js";
 import { none } from "../validators/me.js";
 import {
@@ -35,6 +36,7 @@ import {
   ticketParams,
   versionBody,
   visibilityBody,
+  sharingBody,
 } from "../validators/issues.js";
 
 export const issueRoutes = Router();
@@ -130,6 +132,7 @@ write("patch", "/:ticketId/assign", "issue:assign", assignBody, assign);
 // The reporter's own issue: any role that can read its own issues, matched on reporterId in the service.
 write("post", "/:ticketId/confirm", "issue:read_own", versionBody, confirm);
 write("post", "/:ticketId/reopen", "issue:read_own", reopenBody, reopen);
+write("patch", "/:ticketId/sharing", "issue:read_own", sharingBody, sharing); // M5-SHARE
 // dept_head only (the service refuses other roles).
 write("post", "/:ticketId/hold", "issue:update_status", holdBody, hold);
 write("post", "/:ticketId/resume", "issue:update_status", versionBody, resume);

@@ -213,5 +213,6 @@
   "admin.audit.action.blogDelete": "ब्लॉग पोस्ट हटाई गई",
   "admin.role.ladder": "भूमिकाएँ, सबसे ऊँची पहले",
   "admin.role.ladderNow": "अभी",
-  "admin.role.ladderNew": "नई"
+  "admin.role.ladderNew": "नई",
+  "admin.audit.action.issueSharing": "शिकायतकर्ता ने साझा करना बदला"
 }

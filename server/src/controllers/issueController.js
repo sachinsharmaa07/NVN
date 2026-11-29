@@ -1,5 +1,5 @@
 import { addSupport, nearbyIssues } from "../services/supportService.js";
-import { setVisibility } from "../services/issueVisibilityService.js";
+import { setSharing, setVisibility } from "../services/issueVisibilityService.js";
 import { createIssue, getOwnIssue } from "../services/issueService.js";
 import { listMine } from "../services/issueQueryService.js";
 import { assignIssue, changeStatus, reporterAction } from "../services/issueWorkflowService.js";
@@ -49,6 +49,10 @@ export async function reopen(req, res) {
 }
 export async function visibility(req, res) {
   res.json(await setVisibility(req.user, ticket(req), req.valid.body, ctx(req)));
+}
+
+export async function sharing(req, res) {
+  res.json(await setSharing(req.user, ticket(req), req.valid.body, ctx(req)));
 }
 
 export async function hold(req, res) {

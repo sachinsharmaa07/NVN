@@ -213,5 +213,6 @@
   "admin.audit.action.blogDelete": "Blog post deleted",
   "admin.role.ladder": "Roles, highest first",
   "admin.role.ladderNow": "Now",
-  "admin.role.ladderNew": "New"
+  "admin.role.ladderNew": "New",
+  "admin.audit.action.issueSharing": "Reporter sharing changed"
 }

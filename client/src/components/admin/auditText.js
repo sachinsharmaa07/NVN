@@ -18,6 +18,7 @@ export const AUDIT_ACTIONS = [
   "issue.hold",
   "issue.resume",
   "issue.visibility",
+  "issue.sharing",
   "post.hide",
   "post.restore",
   "post.delete",

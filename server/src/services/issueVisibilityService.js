@@ -27,3 +27,26 @@ export async function setVisibility(actor, ticketId, { publicHidden, reason, ver
     ctx,
   );
 }
+
+/**
+ * PATCH /api/issues/:ticketId/sharing { showReporterName?, photosPublic?, version } (M5-SHARE): the reporter's
+ * own issue only (anyone else's is 404). Only what changes is set and audited.
+ */
+export async function setSharing(actor, ticketId, { version, ...wanted }, ctx = {}) {
+  const issue = await load({ ticketId, reporterId: actor.id }, version);
+  const set = {};
+  const before = {};
+  for (const [key, value] of Object.entries(wanted)) {
+    if (Boolean(issue[key]) === value) continue;
+    set[key] = value;
+    before[key] = Boolean(issue[key]);
+  }
+  if (Object.keys(set).length === 0) throw invalid("Nothing changed.");
+  return commit(
+    actor,
+    issue,
+    version,
+    { set, audit: { action: "issue.sharing", before, after: set } },
+    ctx,
+  );
+}

@@ -103,4 +103,15 @@ describe("Ticket page", () => {
     const reads = () => spy.mock.calls.filter(([u, init]) => String(u).endsWith(ID) && !init?.body);
     await waitFor(() => expect(reads()).toHaveLength(2));
   });
+
+  it("the name switch saves at once with the version (M5-SHARE)", async () => {
+    const spy = setup({ "/sharing": [200, { ...resolved, showReporterName: true, version: 4 }] });
+    fireEvent.click(await screen.findByRole("switch", { name: "Show my name on this report" }));
+    await waitFor(() =>
+      expect(bodyOf(spy, "/sharing")).toEqual({ showReporterName: true, version: 3 }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("switch", { name: "Show my name on this report" })).toBeChecked(),
+    );
+  });
 });

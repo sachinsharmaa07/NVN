@@ -8,6 +8,7 @@ import { IssueSla } from "@/components/issues/IssueCard";
 import { OPEN_STATUSES } from "@/components/issues/issueRules";
 import { BeforeAfter } from "@/components/issues/BeforeAfter";
 import { ResolveCard } from "@/components/issues/ResolvePrompt";
+import { IssueSharing } from "@/components/issues/IssueSharing";
 import { Tracker } from "@/components/issues/Tracker";
 import { categoryOf } from "@/components/report/categories";
 import { IconTile } from "@/components/system/IconTile";
@@ -138,6 +139,9 @@ function Ticket() {
       </section>
 
       <BeforeAfter before={issue.photos} after={issue.afterPhotos} open={open} />
+
+      {/* Rejected reports never show publicly, so there is nothing to share. */}
+      {issue.status !== "rejected" && <IssueSharing issue={issue} />}
 
       {issue.location && (
         <Suspense fallback={<div className="h-50 rounded-card bg-muted" />}>
