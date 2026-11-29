@@ -36,7 +36,7 @@ function TabsList({ className, ...props }) {
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "inline-flex w-fit max-w-full items-center overflow-x-auto rounded-full border border-input text-foreground",
+        "inline-flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full bg-secondary p-1 text-muted-foreground",
         className,
       )}
       {...props}
@@ -52,7 +52,7 @@ function TabsTrigger({ className, children, value, ...props }) {
       data-slot="tabs-trigger"
       value={value}
       className={cn(
-        "relative isolate inline-flex min-h-10 items-center justify-center gap-2 px-5 text-sm font-medium whitespace-nowrap not-last:border-r not-last:border-input transition-colors duration-fast ease-standard outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative isolate inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-fast ease-standard outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[18px]",
         className,
       )}
       {...props}
@@ -64,8 +64,8 @@ function TabsTrigger({ className, children, value, ...props }) {
           aria-hidden="true"
           layoutId={`${id}-indicator`}
           transition={transition}
-          // M3 segmented button (UI.md §0): the selected segment fills with the secondary container.
-          className="absolute inset-0 -z-10 bg-accent"
+          // Segmented control (UI.md §5): the selected segment is a raised pill that slides.
+          className="absolute inset-0 -z-10 rounded-full bg-card shadow-lift"
         />
       )}
     </TabsPrimitive.Trigger>

@@ -3,31 +3,39 @@ import { Loader2 } from "@/components/system/icons/Loader2";
 import { cn } from "@/lib/utils";
 import { Slot } from "radix-ui";
 
-// Material 3 buttons (UI.md §0, FE-3): full pill, 48px default. Focus ring is 2px solid
-// `ring` with a 2px offset, colour changes use the `fast` duration, a press scales to 0.98.
+// FE-5 buttons (UI.md §5): chunky and rounded; the coloured ones sit on a solid edge that sinks on press
+// (press-edge + edge-*). 48 px default, 40 small, 56 large. Focus ring 2px `ring` with a 2px offset.
 const buttonVariants = cva(
-  "press-scale relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-medium tracking-[0.01em] whitespace-nowrap transition-[color,background-color,border-color,box-shadow,scale] duration-fast ease-standard outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[18px]",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-button text-base font-semibold whitespace-nowrap transition-[color,background-color,border-color,box-shadow,translate] duration-fast ease-standard outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-45 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
-        // Filled: the one main action on a screen.
-        default: "bg-primary text-primary-foreground shadow-push hover:bg-primary/90",
-        // Filled tonal: other actions next to the main one.
-        secondary: "bg-accent text-accent-foreground hover:bg-accent/80",
-        // Outlined: actions inside cards. `input` outline so the edge meets 3:1.
-        outline: "border border-input bg-transparent text-primary hover:bg-primary/8",
-        // Standard icon buttons and navigation: a state layer on hover.
-        ghost: "text-foreground hover:bg-foreground/8",
+        // The one main action on a screen (Peacock).
+        default: "press-edge edge-brand bg-primary text-primary-foreground hover:brightness-105",
+        // Reporting only (Marigold): Report, Report in 144401, Send report.
+        report: "press-edge edge-report bg-report text-on-report hover:brightness-105",
+        // Celebrations only (Rani): Add my support, Yes, it's fixed.
+        celebrate: "press-edge edge-celebrate bg-celebrate text-on-celebrate hover:brightness-105",
+        // Everything else: white with a 2px edge that also presses.
+        secondary:
+          "press-edge edge-neutral border-2 border-neutral-edge bg-card text-foreground hover:bg-secondary",
+        // Alias of secondary (older callers).
+        outline:
+          "press-edge edge-neutral border-2 border-neutral-edge bg-card text-foreground hover:bg-secondary",
+        // Toolbars and filters: flat tint.
+        tonal: "bg-accent text-accent-foreground hover:bg-accent/80",
+        // Icon buttons and low emphasis.
+        ghost: "text-foreground hover:bg-secondary",
         // Delete or reject, always behind a confirm dialog.
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        destructive:
+          "press-edge edge-danger bg-destructive text-destructive-foreground hover:brightness-105",
         // Inline text actions only. Underlined so it never relies on colour alone.
-        link: "text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary",
+        link: "text-primary underline decoration-primary/40 decoration-2 underline-offset-4 hover:decoration-primary",
       },
       size: {
-        // 48 / 40 / 56px: M3's touch-friendly sizes, the same on a mouse so pages don't shrink on desktop.
-        default: "h-12 px-6 text-[0.9375rem] has-[>svg]:pl-5",
-        sm: "h-10 gap-1.5 px-4 has-[>svg]:pl-3",
-        lg: "h-14 px-8 text-base has-[>svg]:pl-6 [&_svg:not([class*='size-'])]:size-5",
+        default: "h-12 px-5",
+        sm: "h-10 gap-1.5 rounded-input px-4 text-[0.9375rem]",
+        lg: "h-14 px-6 text-[1.0625rem] [&_svg:not([class*='size-'])]:size-[22px]",
         icon: "size-12",
         "icon-lg": "size-14",
       },

@@ -19,7 +19,7 @@ function SheetOverlay({ className, ...props }) {
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-sheet bg-black/32 duration-base data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 dark:bg-background/80",
+        "fixed inset-0 z-sheet bg-black/48 duration-base data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 dark:bg-background/80",
         className,
       )}
       {...props}
@@ -33,7 +33,7 @@ function SheetContent({ className, children, side = "right", showCloseButton = t
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed z-sheet flex flex-col gap-4 bg-popover shadow-lg data-[state=closed]:animate-out data-[state=closed]:duration-base data-[state=closed]:ease-exit data-[state=open]:animate-in data-[state=open]:duration-slow data-[state=open]:ease-enter",
+          "fixed z-sheet flex flex-col gap-4 bg-card shadow-float data-[state=closed]:animate-out data-[state=closed]:duration-base data-[state=closed]:ease-exit data-[state=open]:animate-in data-[state=open]:duration-slow data-[state=open]:ease-enter",
           side === "right" &&
             "inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
           side === "left" &&

@@ -28,10 +28,11 @@ const Toaster = ({ ...props }) => {
         loading: <Loader2Icon className="size-4 animate-spin" />,
       }}
       style={{
-        "--normal-bg": "var(--popover)",
-        "--normal-text": "var(--popover-foreground)",
-        "--normal-border": "var(--border)",
-        "--border-radius": "var(--radius)",
+        // UI.md §5: toasts are Ink 900 (light) / the light ink in dark, radius 16.
+        "--normal-bg": "var(--toast)",
+        "--normal-text": "var(--on-toast)",
+        "--normal-border": "var(--toast)",
+        "--border-radius": "1rem",
         // Inline style beats sonner's own very large z-index, keeping toasts on our z-toast layer.
         zIndex: "var(--z-toast)",
       }}

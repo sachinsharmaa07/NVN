@@ -3,8 +3,8 @@ import { CirclePause } from "@/components/system/icons/CirclePause";
 import { CircleX } from "@/components/system/icons/CircleX";
 import { Clock } from "@/components/system/icons/Clock";
 import { Hourglass } from "@/components/system/icons/Hourglass";
-import { Inbox } from "@/components/system/icons/Inbox";
-import { Lock } from "@/components/system/icons/Lock";
+import { SendIcon } from "@/components/system/icons/SendIcon";
+import { SealCheckIcon } from "@/components/system/icons/SealCheckIcon";
 import { RotateCcw } from "@/components/system/icons/RotateCcw";
 import { TriangleAlert } from "@/components/system/icons/TriangleAlert";
 import { UserCheck } from "@/components/system/icons/UserCheck";
@@ -17,7 +17,7 @@ import { Wrench } from "@/components/system/icons/Wrench";
  */
 export const STATUS_META = {
   submitted: {
-    icon: Inbox,
+    icon: SendIcon,
     labelKey: "system.status.submitted",
     className: "bg-status-submitted text-status-submitted-foreground",
   },
@@ -37,7 +37,7 @@ export const STATUS_META = {
     className: "bg-status-resolved text-status-resolved-foreground",
   },
   closed: {
-    icon: Lock,
+    icon: SealCheckIcon,
     labelKey: "system.status.closed",
     className: "bg-status-closed text-status-closed-foreground",
   },
@@ -79,4 +79,4 @@ export const SLA_META = {
 
 // Shared badge shape: radius sm, 14px weight-500 text, 14px icon (UI.md §2.1, §3).
 export const BADGE_CLASS =
-  "inline-flex w-fit shrink-0 items-center gap-1 rounded-sm px-2 py-1 text-sm leading-tight font-medium whitespace-nowrap [&>svg]:size-3.5 [&>svg]:shrink-0";
+  "inline-flex h-7 w-fit shrink-0 items-center gap-1.5 rounded-chip px-2.5 text-xs leading-tight font-semibold whitespace-nowrap [&>svg]:size-4 [&>svg]:shrink-0";
