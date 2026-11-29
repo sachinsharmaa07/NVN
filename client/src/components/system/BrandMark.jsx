@@ -12,8 +12,8 @@ const SIZES = {
 };
 
 /*
- * v3 (UI.md §0): the mark is drawn like a Mac app icon, a filled rounded square in the accent with the
- * PIN box and pin knocked out in white. iconOnly keeps the wordmark for screen readers only.
+ * FE-5 (spec §5.3): a Peacock squircle, the PIN box in white, the pin as a Marigold dot.
+ * iconOnly keeps the wordmark for screen readers only.
  */
 export function BrandMark({ size = "md", iconOnly = false, className }) {
   const { mark, text } = SIZES[size] ?? SIZES.md;
@@ -25,20 +25,20 @@ export function BrandMark({ size = "md", iconOnly = false, className }) {
         focusable="false"
         className={cn("shrink-0", mark)}
       >
-        <rect width="24" height="24" rx="6" className="fill-primary" />
+        <rect width="24" height="24" rx="6.7" className="fill-primary" />
         <rect
           x="5.5"
           y="5.5"
           width="13"
           height="13"
-          rx="2.5"
+          rx="3"
           fill="none"
           className="stroke-primary-foreground"
-          strokeWidth="1.75"
+          strokeWidth="1.9"
         />
-        <circle cx="14.5" cy="14.5" r="2.25" className="fill-primary-foreground" />
+        <circle cx="14.6" cy="14.6" r="2.5" className="fill-report" />
       </svg>
-      <span className={cn("font-semibold tracking-wordmark", text, iconOnly && "sr-only")}>
+      <span className={cn("font-display font-bold tracking-wordmark", text, iconOnly && "sr-only")}>
         {t("app.name")}
       </span>
     </span>

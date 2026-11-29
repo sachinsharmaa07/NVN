@@ -1,6 +1,6 @@
 import { t } from "@/i18n/t";
 import { cn } from "@/lib/utils";
-import { XIcon } from "lucide-react";
+import { XIcon } from "@/components/system/icons/XIcon";
 import { Dialog as SheetPrimitive } from "radix-ui";
 function Sheet({ ...props }) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;

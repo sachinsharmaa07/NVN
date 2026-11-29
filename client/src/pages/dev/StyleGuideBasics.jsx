@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Camera, Search } from "lucide-react";
+import { Camera } from "@/components/system/icons/Camera";
+import { Search } from "@/components/system/icons/Search";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";

@@ -1,4 +1,4 @@
-import { MapPinIcon } from "lucide-react";
+import { MapPinIcon } from "@/components/system/icons/MapPinIcon";
 import { SlaBadge } from "@/components/system/SlaBadge";
 import { StatusTimeline } from "@/components/system/StatusTimeline";
 import { TicketId } from "@/components/system/TicketId";

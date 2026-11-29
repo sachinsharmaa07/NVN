@@ -1,4 +1,5 @@
-import { NewspaperIcon, PlusIcon } from "lucide-react";
+import { NewspaperIcon } from "@/components/system/icons/NewspaperIcon";
+import { PlusIcon } from "@/components/system/icons/PlusIcon";
 import { Link } from "react-router";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { EmptyState } from "@/components/system/EmptyState";

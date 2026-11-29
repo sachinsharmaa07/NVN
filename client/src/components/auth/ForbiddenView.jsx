@@ -1,4 +1,4 @@
-import { ShieldAlertIcon } from "lucide-react";
+import { ShieldAlertIcon } from "@/components/system/icons/ShieldAlertIcon";
 import { useEffect } from "react";
 import { Link } from "react-router";
 import { EmptyState } from "@/components/system/EmptyState";

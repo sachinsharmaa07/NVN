@@ -1,11 +1,9 @@
-import {
-  ClipboardListIcon,
-  HouseIcon,
-  ListChecksIcon,
-  MapPinIcon,
-  NewspaperIcon,
-  UsersIcon,
-} from "lucide-react";
+import { ClipboardListIcon } from "@/components/system/icons/ClipboardListIcon";
+import { HouseIcon } from "@/components/system/icons/HouseIcon";
+import { ListChecksIcon } from "@/components/system/icons/ListChecksIcon";
+import { MapPinIcon } from "@/components/system/icons/MapPinIcon";
+import { NewspaperIcon } from "@/components/system/icons/NewspaperIcon";
+import { UsersIcon } from "@/components/system/icons/UsersIcon";
 
 /*
  * The four places a citizen can go (docs/UI.md §5: max 4 items in the bottom bar).

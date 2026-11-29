@@ -1,4 +1,4 @@
-import { FileQuestionIcon } from "lucide-react";
+import { FileQuestionIcon } from "@/components/system/icons/FileQuestionIcon";
 import { useParams } from "react-router";
 import { BlogBody } from "@/components/blog/BlogBody";
 import { EmptyState } from "@/components/system/EmptyState";

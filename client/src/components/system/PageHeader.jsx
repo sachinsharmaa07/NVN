@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "@/components/system/icons/ChevronLeft";
 import { Link } from "react-router";
 import { useNavIntent } from "@/hooks/useNavIntent";
 import { cn } from "@/lib/utils";

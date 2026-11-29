@@ -1,6 +1,6 @@
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { ShieldCheckIcon } from "lucide-react";
+import { ShieldCheckIcon } from "@/components/system/icons/ShieldCheckIcon";
 import { useSearchParams } from "react-router";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { ModerationItem } from "@/components/community/ModerationItem";

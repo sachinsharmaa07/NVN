@@ -1,4 +1,5 @@
-import { PenLineIcon, UsersIcon } from "lucide-react";
+import { PenLineIcon } from "@/components/system/icons/PenLineIcon";
+import { UsersIcon } from "@/components/system/icons/UsersIcon";
 import { useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { useState } from "react";

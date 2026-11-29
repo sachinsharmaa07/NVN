@@ -1,4 +1,4 @@
-import { ClipboardListIcon } from "lucide-react";
+import { ClipboardListIcon } from "@/components/system/icons/ClipboardListIcon";
 import { useState } from "react";
 import { Link } from "react-router";
 import { RequireAuth } from "@/components/auth/RequireAuth";

@@ -1,4 +1,5 @@
-import { TriangleAlertIcon, LogInIcon } from "lucide-react";
+import { TriangleAlertIcon } from "@/components/system/icons/TriangleAlertIcon";
+import { LogInIcon } from "@/components/system/icons/LogInIcon";
 import { useLocation } from "react-router";
 import { AccountAvatar } from "@/components/auth/AccountAvatar";
 import { LazyMenu } from "@/components/system/LazyMenu";

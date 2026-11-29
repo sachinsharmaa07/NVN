@@ -1,12 +1,10 @@
-import {
-  Building2Icon,
-  ListOrderedIcon,
-  NewspaperIcon,
-  ScrollTextIcon,
-  Settings2Icon,
-  ShieldCheckIcon,
-  UsersRoundIcon,
-} from "lucide-react";
+import { Building2Icon } from "@/components/system/icons/Building2Icon";
+import { ListOrderedIcon } from "@/components/system/icons/ListOrderedIcon";
+import { NewspaperIcon } from "@/components/system/icons/NewspaperIcon";
+import { ScrollTextIcon } from "@/components/system/icons/ScrollTextIcon";
+import { Settings2Icon } from "@/components/system/icons/Settings2Icon";
+import { ShieldCheckIcon } from "@/components/system/icons/ShieldCheckIcon";
+import { UsersRoundIcon } from "@/components/system/icons/UsersRoundIcon";
 
 /*
  * The admin pages, in one list for the sidebar's "Manage" group and the account menu (UI.md §5).

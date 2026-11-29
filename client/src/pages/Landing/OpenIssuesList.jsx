@@ -1,4 +1,4 @@
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon } from "@/components/system/icons/ChevronDownIcon";
 import { useEffect, useRef } from "react";
 import { CATEGORIES } from "@/components/report/categories";
 import { ErrorState } from "@/components/system/ErrorState";

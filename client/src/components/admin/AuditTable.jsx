@@ -1,4 +1,4 @@
-import { CopyIcon } from "lucide-react";
+import { CopyIcon } from "@/components/system/icons/CopyIcon";
 import { toast } from "sonner";
 import { actionLabel, shortId, targetLabel } from "@/components/admin/auditText";
 import { LedgerTable } from "@/components/system/LedgerTable";

@@ -1,4 +1,4 @@
-import { SparklesIcon } from "lucide-react";
+import { SparklesIcon } from "@/components/system/icons/SparklesIcon";
 import { useLocation } from "react-router";
 import { LazyMenu } from "@/components/system/LazyMenu";
 import { Button } from "@/components/ui/button";

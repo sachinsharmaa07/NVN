@@ -1,4 +1,4 @@
-import { CheckIcon } from "lucide-react";
+import { CheckIcon } from "@/components/system/icons/CheckIcon";
 import { CATEGORIES } from "@/components/report/categories";
 import { IconTile } from "@/components/system/IconTile";
 import { t } from "@/i18n/t";

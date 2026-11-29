@@ -1,4 +1,4 @@
-import { FileText } from "lucide-react";
+import { FileText } from "@/components/system/icons/FileText";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/system/EmptyState";
 import { PageHeader } from "@/components/system/PageHeader";

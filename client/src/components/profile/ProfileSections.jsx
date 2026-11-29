@@ -1,4 +1,5 @@
-import { MailCheckIcon, MailWarningIcon } from "lucide-react";
+import { MailCheckIcon } from "@/components/system/icons/MailCheckIcon";
+import { MailWarningIcon } from "@/components/system/icons/MailWarningIcon";
 import { RoleBadge } from "@/components/auth/RoleBadge";
 import { PincodeField } from "@/components/report/PincodeField";
 import { StateBadge } from "@/components/system/StateBadge";

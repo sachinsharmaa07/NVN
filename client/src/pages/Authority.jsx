@@ -1,4 +1,4 @@
-import { Building2Icon } from "lucide-react";
+import { Building2Icon } from "@/components/system/icons/Building2Icon";
 import { Link, Navigate } from "react-router";
 import { BrandMark } from "@/components/system/BrandMark";
 import { Button } from "@/components/ui/button";

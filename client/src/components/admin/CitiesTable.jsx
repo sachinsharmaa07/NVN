@@ -1,5 +1,6 @@
 import { LedgerTable } from "@/components/system/LedgerTable";
-import { CircleCheckIcon, CirclePauseIcon } from "lucide-react";
+import { CircleCheckIcon } from "@/components/system/icons/CircleCheckIcon";
+import { CirclePauseIcon } from "@/components/system/icons/CirclePauseIcon";
 import { StateBadge } from "@/components/system/StateBadge";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n/t";

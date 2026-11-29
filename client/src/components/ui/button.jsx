@@ -1,5 +1,5 @@
 import { cva } from "class-variance-authority";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/system/icons/Loader2";
 import { cn } from "@/lib/utils";
 import { Slot } from "radix-ui";
 

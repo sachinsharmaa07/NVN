@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { LocateFixedIcon } from "lucide-react";
+import { LocateFixedIcon } from "@/components/system/icons/LocateFixedIcon";
 import { lazy, Suspense, useState } from "react";
 import { StepBody } from "@/components/report/StepSlide";
 import { WizardFooter } from "@/components/report/WizardFooter";

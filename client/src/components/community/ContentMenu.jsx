@@ -1,4 +1,6 @@
-import { EllipsisIcon, FlagIcon, Trash2Icon } from "lucide-react";
+import { EllipsisIcon } from "@/components/system/icons/EllipsisIcon";
+import { FlagIcon } from "@/components/system/icons/FlagIcon";
+import { Trash2Icon } from "@/components/system/icons/Trash2Icon";
 import { useId, useState } from "react";
 import { ResponsiveDialog } from "@/components/system/ResponsiveDialog";
 import {

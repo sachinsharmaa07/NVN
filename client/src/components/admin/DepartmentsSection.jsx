@@ -1,6 +1,6 @@
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon } from "@/components/system/icons/PlusIcon";
 import { useState } from "react";
 import { DepartmentDialog } from "@/components/admin/DepartmentDialog";
 import { ErrorState } from "@/components/system/ErrorState";

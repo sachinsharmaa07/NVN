@@ -1,11 +1,9 @@
-import {
-  CircleHelpIcon,
-  ConstructionIcon,
-  DropletsIcon,
-  LightbulbIcon,
-  Trash2Icon,
-  WavesIcon,
-} from "lucide-react";
+import { CircleHelpIcon } from "@/components/system/icons/CircleHelpIcon";
+import { ConstructionIcon } from "@/components/system/icons/ConstructionIcon";
+import { DropletsIcon } from "@/components/system/icons/DropletsIcon";
+import { LightbulbIcon } from "@/components/system/icons/LightbulbIcon";
+import { Trash2Icon } from "@/components/system/icons/Trash2Icon";
+import { WavesIcon } from "@/components/system/icons/WavesIcon";
 
 // Decision M1-6, in the server's order: the value the API takes, its icon, and its label key.
 export const CATEGORIES = [

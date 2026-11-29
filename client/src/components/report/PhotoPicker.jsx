@@ -1,6 +1,8 @@
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { ImagePlusIcon, RotateCwIcon, XIcon } from "lucide-react";
+import { ImagePlusIcon } from "@/components/system/icons/ImagePlusIcon";
+import { RotateCwIcon } from "@/components/system/icons/RotateCwIcon";
+import { XIcon } from "@/components/system/icons/XIcon";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n/t";

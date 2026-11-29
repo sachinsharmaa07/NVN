@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { SendIcon } from "lucide-react";
+import { SendIcon } from "@/components/system/icons/SendIcon";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";

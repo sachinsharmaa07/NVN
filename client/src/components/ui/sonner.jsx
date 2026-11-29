@@ -1,10 +1,8 @@
-import {
-  CircleCheckIcon,
-  InfoIcon,
-  Loader2Icon,
-  OctagonXIcon,
-  TriangleAlertIcon,
-} from "lucide-react";
+import { CircleCheckIcon } from "@/components/system/icons/CircleCheckIcon";
+import { InfoIcon } from "@/components/system/icons/InfoIcon";
+import { Loader2Icon } from "@/components/system/icons/Loader2Icon";
+import { OctagonXIcon } from "@/components/system/icons/OctagonXIcon";
+import { TriangleAlertIcon } from "@/components/system/icons/TriangleAlertIcon";
 import { Toaster as Sonner } from "sonner";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useTheme } from "@/hooks/useTheme";

@@ -1,4 +1,4 @@
-import { ListOrderedIcon } from "lucide-react";
+import { ListOrderedIcon } from "@/components/system/icons/ListOrderedIcon";
 import { useSearchParams } from "react-router";
 import { WaitlistTable } from "@/components/admin/WaitlistTable";
 import { RequireAuth } from "@/components/auth/RequireAuth";

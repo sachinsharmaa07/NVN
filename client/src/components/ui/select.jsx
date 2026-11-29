@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import { CheckIcon } from "@/components/system/icons/CheckIcon";
+import { ChevronDownIcon } from "@/components/system/icons/ChevronDownIcon";
 import { Select as SelectPrimitive } from "radix-ui";
 
 // shadcn Select, restyled like Input (UI.md §6): 44px tall, 16px text, solid focus ring, 3:1 border.

@@ -1,4 +1,4 @@
-import { MailIcon } from "lucide-react";
+import { MailIcon } from "@/components/system/icons/MailIcon";
 import { ResponsiveDialog } from "@/components/system/ResponsiveDialog";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";

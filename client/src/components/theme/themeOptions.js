@@ -1,4 +1,6 @@
-import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
+import { MonitorIcon } from "@/components/system/icons/MonitorIcon";
+import { MoonIcon } from "@/components/system/icons/MoonIcon";
+import { SunIcon } from "@/components/system/icons/SunIcon";
 
 // The three theme choices, shared by the top-bar ThemeMenu (signed out) and the account menu's
 // Theme submenu (signed in). The same icon shows on the trigger when that choice is active.

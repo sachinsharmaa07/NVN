@@ -1,4 +1,4 @@
-import { MessageSquareIcon } from "lucide-react";
+import { MessageSquareIcon } from "@/components/system/icons/MessageSquareIcon";
 import { Link } from "react-router";
 import { focusRing } from "@/components/nav/navStyles";
 import { useNavIntent } from "@/hooks/useNavIntent";

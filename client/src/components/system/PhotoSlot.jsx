@@ -1,4 +1,4 @@
-import { ImageIcon } from "lucide-react";
+import { ImageIcon } from "@/components/system/icons/ImageIcon";
 import { cn } from "@/lib/utils";
 
 /** A reserved 4:3 box where a photo will go (before/after pairs, empty photo grids). */

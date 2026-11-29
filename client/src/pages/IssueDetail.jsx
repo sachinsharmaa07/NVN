@@ -1,4 +1,6 @@
-import { ClockIcon, PauseIcon, SearchXIcon } from "lucide-react";
+import { ClockIcon } from "@/components/system/icons/ClockIcon";
+import { PauseIcon } from "@/components/system/icons/PauseIcon";
+import { SearchXIcon } from "@/components/system/icons/SearchXIcon";
 import { Link, useParams } from "react-router";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { IssueSla } from "@/components/issues/IssueCard";

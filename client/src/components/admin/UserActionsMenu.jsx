@@ -1,4 +1,4 @@
-import { EllipsisVerticalIcon } from "lucide-react";
+import { EllipsisVerticalIcon } from "@/components/system/icons/EllipsisVerticalIcon";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {

@@ -1,4 +1,4 @@
-import { WifiOffIcon } from "lucide-react";
+import { WifiOffIcon } from "@/components/system/icons/WifiOffIcon";
 import { useOnline } from "@/hooks/useOnline";
 import { t } from "@/i18n/t";
 

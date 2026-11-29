@@ -1,4 +1,4 @@
-import { ArrowDownIcon } from "lucide-react";
+import { ArrowDownIcon } from "@/components/system/icons/ArrowDownIcon";
 import { t } from "@/i18n/t";
 import { PincodeInput } from "./PincodeInput";
 import { HOW_IT_WORKS_ID } from "./constants";

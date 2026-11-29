@@ -1,6 +1,6 @@
 import { t } from "@/i18n/t";
 import { cn } from "@/lib/utils";
-import { XIcon } from "lucide-react";
+import { XIcon } from "@/components/system/icons/XIcon";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { useReturnFocus } from "@/components/ui/returnFocus";

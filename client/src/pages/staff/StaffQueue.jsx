@@ -1,4 +1,5 @@
-import { InboxIcon, SearchXIcon } from "lucide-react";
+import { InboxIcon } from "@/components/system/icons/InboxIcon";
+import { SearchXIcon } from "@/components/system/icons/SearchXIcon";
 import { startTransition, useCallback, useState } from "react";
 import { useSearchParams } from "react-router";
 import { RequireAuth } from "@/components/auth/RequireAuth";

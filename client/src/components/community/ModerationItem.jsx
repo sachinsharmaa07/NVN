@@ -1,4 +1,7 @@
-import { CircleCheckIcon, EyeOffIcon, FlagIcon, Trash2Icon } from "lucide-react";
+import { CircleCheckIcon } from "@/components/system/icons/CircleCheckIcon";
+import { EyeOffIcon } from "@/components/system/icons/EyeOffIcon";
+import { FlagIcon } from "@/components/system/icons/FlagIcon";
+import { Trash2Icon } from "@/components/system/icons/Trash2Icon";
 import { useId, useState } from "react";
 import { Link } from "react-router";
 import {

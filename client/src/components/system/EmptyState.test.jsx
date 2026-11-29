@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { FileText } from "lucide-react";
+import { FileText } from "@/components/system/icons/FileText";
 import { describe, expect, it } from "vitest";
 import { EmptyState } from "./EmptyState";
 import { PhotoSlot } from "./PhotoSlot";

@@ -1,4 +1,5 @@
-import { CircleCheckIcon, CircleXIcon } from "lucide-react";
+import { CircleCheckIcon } from "@/components/system/icons/CircleCheckIcon";
+import { CircleXIcon } from "@/components/system/icons/CircleXIcon";
 import { StateBadge } from "@/components/system/StateBadge";
 import { AccountAvatar } from "@/components/auth/AccountAvatar";
 import { t } from "@/i18n/t";

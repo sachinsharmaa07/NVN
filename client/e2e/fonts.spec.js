@@ -1,9 +1,9 @@
 // HLD §7 / UI.md §1: an English first visit downloads only latin font files; the Devanagari subsets
-// (Mukta, Anek) load once the app itself is in Hindi. The हिन्दी label alone uses the system font.
+// (Mukta, Baloo 2) load once the app itself is in Hindi. The हिन्दी label alone uses the system font.
 import { ME, expect, test } from "./fixtures.js";
 
-// The Devanagari subset files, e.g. mukta-devanagari-400-normal or anek-devanagari-devanagari-wght-normal.
-const DEVANAGARI_FONT = /(mukta|anek-devanagari)-devanagari-[^/]*\.woff2/;
+// The Devanagari subset files, e.g. mukta-devanagari-400-normal or baloo-2-devanagari-700-normal.
+const DEVANAGARI_FONT = /(mukta|baloo-2)-devanagari-[^/]*\.woff2/;
 
 function fontRequests(page) {
   const urls = [];

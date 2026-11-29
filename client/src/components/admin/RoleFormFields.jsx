@@ -1,4 +1,4 @@
-import { InfoIcon } from "lucide-react";
+import { InfoIcon } from "@/components/system/icons/InfoIcon";
 import { ReasonField } from "@/components/admin/ReasonField";
 import { ScopeFields } from "@/components/admin/ScopeFields";
 import { FieldError } from "@/components/system/FieldError";

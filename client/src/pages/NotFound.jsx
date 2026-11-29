@@ -1,4 +1,4 @@
-import { SearchXIcon } from "lucide-react";
+import { SearchXIcon } from "@/components/system/icons/SearchXIcon";
 import { Link } from "react-router";
 import { EmptyState } from "@/components/system/EmptyState";
 import { Button } from "@/components/ui/button";

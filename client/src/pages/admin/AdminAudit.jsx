@@ -1,4 +1,5 @@
-import { ScrollTextIcon, SearchXIcon } from "lucide-react";
+import { ScrollTextIcon } from "@/components/system/icons/ScrollTextIcon";
+import { SearchXIcon } from "@/components/system/icons/SearchXIcon";
 import { useCallback } from "react";
 import { useSearchParams } from "react-router";
 import { AuditFilters } from "@/components/admin/AuditFilters";

@@ -1,4 +1,5 @@
-import { LockIcon, TriangleAlertIcon } from "lucide-react";
+import { LockIcon } from "@/components/system/icons/LockIcon";
+import { TriangleAlertIcon } from "@/components/system/icons/TriangleAlertIcon";
 import { useEffect } from "react";
 import { Navigate, useLocation } from "react-router";
 import { toast } from "@/lib/toast";

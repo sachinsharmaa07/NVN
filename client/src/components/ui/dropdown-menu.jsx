@@ -1,5 +1,7 @@
 import { cn } from "@/lib/utils";
-import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react";
+import { CheckIcon } from "@/components/system/icons/CheckIcon";
+import { ChevronRightIcon } from "@/components/system/icons/ChevronRightIcon";
+import { CircleIcon } from "@/components/system/icons/CircleIcon";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 function DropdownMenu({ ...props }) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;

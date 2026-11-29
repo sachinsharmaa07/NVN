@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
-import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
+import { PanelLeftCloseIcon } from "@/components/system/icons/PanelLeftCloseIcon";
+import { PanelLeftOpenIcon } from "@/components/system/icons/PanelLeftOpenIcon";
 import * as m from "motion/react-m";
 import { Link, NavLink } from "react-router";
 import { BrandMark } from "@/components/system/BrandMark";

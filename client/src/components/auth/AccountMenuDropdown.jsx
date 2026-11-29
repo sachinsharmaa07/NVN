@@ -1,4 +1,5 @@
-import { LogOutIcon, UserRoundIcon } from "lucide-react";
+import { LogOutIcon } from "@/components/system/icons/LogOutIcon";
+import { UserRoundIcon } from "@/components/system/icons/UserRoundIcon";
 import { AccountAvatar } from "./AccountAvatar";
 import { Link } from "react-router";
 import {

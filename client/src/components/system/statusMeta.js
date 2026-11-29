@@ -1,16 +1,14 @@
-import {
-  CircleCheck,
-  CirclePause,
-  CircleX,
-  Clock,
-  Hourglass,
-  Inbox,
-  Lock,
-  RotateCcw,
-  TriangleAlert,
-  UserCheck,
-  Wrench,
-} from "lucide-react";
+import { CircleCheck } from "@/components/system/icons/CircleCheck";
+import { CirclePause } from "@/components/system/icons/CirclePause";
+import { CircleX } from "@/components/system/icons/CircleX";
+import { Clock } from "@/components/system/icons/Clock";
+import { Hourglass } from "@/components/system/icons/Hourglass";
+import { Inbox } from "@/components/system/icons/Inbox";
+import { Lock } from "@/components/system/icons/Lock";
+import { RotateCcw } from "@/components/system/icons/RotateCcw";
+import { TriangleAlert } from "@/components/system/icons/TriangleAlert";
+import { UserCheck } from "@/components/system/icons/UserCheck";
+import { Wrench } from "@/components/system/icons/Wrench";
 
 /*
  * One map from enum value to icon, label key and token classes (docs/UI.md §2.1).

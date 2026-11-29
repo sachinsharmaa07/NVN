@@ -1,4 +1,6 @@
-import { GlobeIcon, MapPinIcon, NewspaperIcon } from "lucide-react";
+import { GlobeIcon } from "@/components/system/icons/GlobeIcon";
+import { MapPinIcon } from "@/components/system/icons/MapPinIcon";
+import { NewspaperIcon } from "@/components/system/icons/NewspaperIcon";
 import { useState } from "react";
 import { Link } from "react-router";
 import { EmptyState } from "@/components/system/EmptyState";

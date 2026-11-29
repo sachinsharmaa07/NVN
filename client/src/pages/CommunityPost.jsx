@@ -1,4 +1,6 @@
-import { ArrowLeftIcon, EyeOffIcon, SearchXIcon } from "lucide-react";
+import { ArrowLeftIcon } from "@/components/system/icons/ArrowLeftIcon";
+import { EyeOffIcon } from "@/components/system/icons/EyeOffIcon";
+import { SearchXIcon } from "@/components/system/icons/SearchXIcon";
 import { Link, useNavigate, useParams } from "react-router";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { CommentForm } from "@/components/community/CommentForm";

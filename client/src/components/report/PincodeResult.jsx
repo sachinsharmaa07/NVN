@@ -1,4 +1,4 @@
-import { MapPinIcon } from "lucide-react";
+import { MapPinIcon } from "@/components/system/icons/MapPinIcon";
 import { WaitlistForm } from "@/components/report/WaitlistForm";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";

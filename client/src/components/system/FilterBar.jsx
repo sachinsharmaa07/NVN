@@ -1,4 +1,4 @@
-import { SlidersHorizontalIcon } from "lucide-react";
+import { SlidersHorizontalIcon } from "@/components/system/icons/SlidersHorizontalIcon";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {

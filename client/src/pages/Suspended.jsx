@@ -1,4 +1,4 @@
-import { BanIcon } from "lucide-react";
+import { BanIcon } from "@/components/system/icons/BanIcon";
 import { useEffect } from "react";
 import { Navigate } from "react-router";
 import { EmptyState } from "@/components/system/EmptyState";

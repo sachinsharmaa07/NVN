@@ -1,11 +1,9 @@
-import {
-  ClockIcon,
-  ConstructionIcon,
-  DropletsIcon,
-  LightbulbIcon,
-  Trash2Icon,
-  WavesIcon,
-} from "lucide-react";
+import { ClockIcon } from "@/components/system/icons/ClockIcon";
+import { ConstructionIcon } from "@/components/system/icons/ConstructionIcon";
+import { DropletsIcon } from "@/components/system/icons/DropletsIcon";
+import { LightbulbIcon } from "@/components/system/icons/LightbulbIcon";
+import { Trash2Icon } from "@/components/system/icons/Trash2Icon";
+import { WavesIcon } from "@/components/system/icons/WavesIcon";
 import { PhotoSlot } from "@/components/system/PhotoSlot";
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/i18n/t";

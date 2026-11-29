@@ -1,5 +1,6 @@
 import { useEffect, useState, ViewTransition } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check } from "@/components/system/icons/Check";
+import { Copy } from "@/components/system/icons/Copy";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

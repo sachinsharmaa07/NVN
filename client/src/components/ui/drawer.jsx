@@ -1,7 +1,7 @@
 import { createContext, useContext, useRef } from "react";
 import { useDragControls, useMotionValue, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
-import { XIcon } from "lucide-react";
+import { XIcon } from "@/components/system/icons/XIcon";
 import { Dialog as DrawerPrimitive } from "radix-ui";
 import { useReturnFocus } from "@/components/ui/returnFocus";
 import { t } from "@/i18n/t";

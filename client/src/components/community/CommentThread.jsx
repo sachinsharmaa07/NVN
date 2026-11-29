@@ -1,4 +1,4 @@
-import { ReplyIcon } from "lucide-react";
+import { ReplyIcon } from "@/components/system/icons/ReplyIcon";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n/t";
