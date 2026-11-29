@@ -1,5 +1,6 @@
 // POST /api/chat (M3 step 3). Gemini is mocked: ticket answers must come from the DB, never the model.
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import request from "supertest";
 import { useFakeAuth0 } from "../helpers/authSeam.js";
 import { useTestDb } from "../helpers/testDb.js";
 import { as, makeIssue, seedIssueWorld } from "../helpers/issueWorld.js";
@@ -76,5 +77,31 @@ describe("POST /api/chat", () => {
     expect((await ask(w.citizen, "x".repeat(1001))).status).toBe(400);
     const extra = await as(app, w.citizen).post("/api/chat").send({ message: "hi", history: [] });
     expect(extra.status).toBe(400);
+  });
+});
+
+describe("POST /api/help (public)", () => {
+  it("answers a general question without sign-in and stores nothing", async () => {
+    askGemini.mockResolvedValue("Tap Report an issue and enter your pincode.");
+    const res = await request(app).post("/api/help").send({ message: "How do I report?" });
+    expect(res.status).toBe(200);
+    expect(res.headers["cache-control"]).toBe("no-store");
+    expect(res.body).toEqual({
+      kind: "general",
+      reply: "Tap Report an issue and enter your pincode.",
+    });
+  });
+
+  it("asks for sign-in before any ticket question and never calls Gemini for it", async () => {
+    const res = await request(app)
+      .post("/api/help")
+      .send({ message: "status of NIV-2026-000001?" });
+    expect(res.body).toEqual({ kind: "signin" });
+    expect(askGemini).not.toHaveBeenCalled();
+  });
+
+  it("refuses extra keys", async () => {
+    const res = await request(app).post("/api/help").send({ message: "hi", userId: "x" });
+    expect(res.status).toBe(400);
   });
 });

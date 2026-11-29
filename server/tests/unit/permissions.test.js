@@ -27,6 +27,7 @@ const DOC_TABLE = {
   "user:suspend": { levels: [5, 7], verified: true, mfa: true },
   "city:onboard": { levels: [7], verified: true, mfa: true },
   "audit:read": { levels: [5, 7], verified: true, mfa: true },
+  "blog:write": { levels: [5, 6, 7], verified: true, mfa: true },
 };
 
 describe("PERMISSIONS matrix", () => {

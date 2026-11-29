@@ -1,0 +1,182 @@
+// Blog (M4-BLOG). Anyone reads published posts; blog:write holders write. An author edits their own posts,
+// super_admin any; someone else's post is the same 404 as a missing one.
+import { randomBytes } from "node:crypto";
+import { BlogPost } from "../models/BlogPost.js";
+import { Pincode } from "../models/Pincode.js";
+import { User } from "../models/User.js";
+import { AppError } from "../utils/AppError.js";
+import { stateCodeFor } from "../utils/india.js";
+import { decodeCursor, pageOf } from "../utils/cursor.js";
+import { record } from "./auditService.js";
+import { forbidden, inTransaction, notFound, sameId, trusted } from "./adminUserSupport.js";
+
+// "Fixing potholes faster!" -> "fixing-potholes-faster-3fa9c1". The suffix keeps slugs unique without a lookup.
+export const slugify = (title) =>
+  `${
+    title
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80) || "post"
+  }-${randomBytes(3).toString("hex")}`;
+
+const summary = (p, author) => ({
+  id: String(p._id),
+  slug: p.slug,
+  title: p.title,
+  excerpt: p.excerpt,
+  status: p.status,
+  publishedAt: p.publishedAt,
+  updatedAt: p.updatedAt,
+  author: author ? { name: author.name || null, role: author.role } : null,
+  scope: p.scope ?? "india",
+  stateCode: p.stateCode ?? null,
+  pincode: p.pincode ?? null,
+});
+const full = (p, author) => ({ ...summary(p, author), body: p.body });
+
+async function authorsOf(rows) {
+  const ids = [...new Set(rows.map((r) => String(r.authorId)))];
+  const users = await User.find({ _id: trusted({ $in: ids }) }, "name role").lean();
+  const byId = new Map(users.map((u) => [String(u._id), u]));
+  return (r) => byId.get(String(r.authorId));
+}
+
+// trusted(): our own operators past the global sanitizeFilter (as in issueQueryService).
+const olderThan = ({ createdAt, _id }) => ({
+  $or: [{ createdAt: trusted({ $lt: createdAt }) }, { createdAt, _id: trusted({ $lt: _id }) }],
+});
+
+async function page(filter, { cursor, limit }) {
+  const rows = await BlogPost.find(
+    cursor ? { ...filter, ...olderThan(decodeCursor(cursor)) } : filter,
+  )
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(limit + 1)
+    .lean();
+  const { items, nextCursor } = pageOf(rows, limit);
+  const author = await authorsOf(items);
+  return { items: items.map((p) => summary(p, author(p))), nextCursor };
+}
+
+/**
+ * GET /api/blog: published only, newest first. `pincode`: India + that pincode's state + that pincode;
+ * `state`: India + that state; neither: everything.
+ * shortcut: the area filter rides on the { status, createdAt } index and filters the rest in Mongo;
+ * add { status, scope, stateCode, createdAt } if blog volume ever makes that scan slow.
+ */
+export async function listPublished({ pincode, state, ...q }) {
+  const filter = { status: "published" };
+  let stateCode = state;
+  if (pincode) {
+    const pin = await Pincode.findOne({ pin: pincode }, "state").lean();
+    if (!pin) throw new AppError("PINCODE_NOT_FOUND", 404, "We don't know this pincode.");
+    stateCode = stateCodeFor(pin.state);
+  }
+  if (pincode || state) {
+    filter.$or = [
+      { scope: "india" },
+      { scope: trusted({ $exists: false }) }, // posts from before scopes existed are for everyone
+      ...(stateCode ? [{ scope: "state", stateCode }] : []),
+      ...(pincode ? [{ scope: "pincode", pincode }] : []),
+    ];
+  }
+  return page(filter, q);
+}
+
+/**
+ * Who may post for whom (M4-BLOG): super_admin anything; state_officer their own state; city_admin a
+ * pincode in their own city. A pincode outside the actor's area is the same 404 as an unknown one.
+ */
+async function scopeFor(actor, { scope, stateCode, pincode }) {
+  const root = actor.role === "super_admin";
+  if (scope === "india") {
+    if (!root) throw forbidden("Only a super admin can post for all of India.");
+    return { scope };
+  }
+  if (scope === "state") {
+    if (actor.role === "state_officer") return { scope, stateCode: actor.stateCode };
+    if (!root) throw forbidden("Only a state officer can post for a state.");
+    if (!stateCode) throw new AppError("VALIDATION_ERROR", 400, "Choose the state for this post.");
+    return { scope, stateCode };
+  }
+  if (!pincode) throw new AppError("VALIDATION_ERROR", 400, "Enter the pincode for this post.");
+  const pin = await Pincode.findOne({ pin: pincode }, "state cityId").lean();
+  const pinState = pin && stateCodeFor(pin.state);
+  const allowed =
+    pin &&
+    (root ||
+      (actor.role === "city_admin" && sameId(pin.cityId, actor.cityId)) ||
+      (actor.role === "state_officer" && pinState === actor.stateCode));
+  if (!allowed) throw notFound();
+  return { scope, pincode, ...(pinState ? { stateCode: pinState } : {}) };
+}
+
+/** GET /api/blog/mine: the actor's own posts, drafts included. */
+export const listMine = (actor, q) => page({ authorId: actor.id }, q);
+
+/** GET /api/blog/:slug: a published post. */
+export async function getPublished(slug) {
+  const p = await BlogPost.findOne({ slug, status: "published" }).lean();
+  if (!p) throw notFound();
+  return full(p, (await authorsOf([p]))(p));
+}
+
+const ownScope = (actor) => (actor.role === "super_admin" ? {} : { authorId: actor.id });
+
+/** GET /api/blog/manage/:id: for the editor, own (or any for super_admin), drafts included. */
+export async function getForEdit(actor, id) {
+  const p = await BlogPost.findOne({ _id: id, ...ownScope(actor) }).lean();
+  if (!p) throw notFound();
+  return full(p, (await authorsOf([p]))(p));
+}
+
+const audit = (actor, ctx, action, post, after, session) =>
+  record(
+    {
+      actorType: "user",
+      actorId: actor.id,
+      actorRole: actor.role,
+      action,
+      targetId: post._id,
+      after,
+      ip: ctx.ip,
+      requestId: ctx.requestId,
+    },
+    { session },
+  );
+
+/** POST /api/blog */
+export async function createPost(actor, { scope, stateCode, pincode, ...input }, ctx = {}) {
+  const where = await scopeFor(actor, { scope, stateCode, pincode });
+  return inTransaction(async (session) => {
+    const [p] = await BlogPost.create(
+      [
+        {
+          ...input,
+          ...where,
+          slug: slugify(input.title),
+          authorId: actor.id,
+          publishedAt: input.status === "published" ? new Date() : null,
+        },
+      ],
+      { session },
+    );
+    await audit(actor, ctx, "blog.create", p, { slug: p.slug, status: p.status }, session);
+    return full(p.toObject(), (await authorsOf([p]))(p));
+  });
+}
+
+/** PATCH /api/blog/:id. The slug never changes, so shared links keep working. */
+export async function updatePost(actor, id, changes, ctx = {}) {
+  return inTransaction(async (session) => {
+    const p = await BlogPost.findOne({ _id: id, ...ownScope(actor) }).session(session);
+    if (!p) throw notFound();
+    Object.assign(p, changes);
+    if (p.status === "published" && !p.publishedAt) p.publishedAt = new Date();
+    await p.save({ session });
+    await audit(actor, ctx, "blog.update", p, { slug: p.slug, status: p.status }, session);
+    return full(p.toObject(), (await authorsOf([p]))(p));
+  });
+}

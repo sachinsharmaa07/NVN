@@ -61,6 +61,8 @@ export const PERMISSIONS = Object.freeze({
   "user:suspend": entry(from("city_admin", "super_admin"), "scope", true, true),
   "city:onboard": entry(from("super_admin"), "platform", true, true),
   "audit:read": entry(from("city_admin", "super_admin"), "scope", true, true),
+  // M4-BLOG: own posts (super_admin any); the service applies it.
+  "blog:write": entry(from("city_admin", "state_officer", "super_admin"), "own", true, true),
 });
 
 // Which scope fields each role must (R) or must not (F) carry. One table for Zod, the services and

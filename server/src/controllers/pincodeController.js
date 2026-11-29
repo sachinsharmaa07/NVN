@@ -1,3 +1,4 @@
+import { listOpenByPincode } from "../services/issueQueryService.js";
 import { checkPoint as check, lookupPincode } from "../services/pincodeService.js";
 
 export async function checkPoint(req, res) {
@@ -9,4 +10,18 @@ export async function lookup(req, res) {
   // Directory data changes only on a re-import; a day of caching spares the API on every keystroke retry.
   res.set("Cache-Control", "public, max-age=86400");
   res.json(pincode);
+}
+
+// M4-PUB: public list of open issues; an unknown pincode is the same 404 as the lookup route.
+export async function openIssues(req, res) {
+  const page = await listOpenByPincode(req.valid.params.pin, req.valid.query);
+  res.set("Cache-Control", "public, max-age=60"); // after the lookup, so a 404 is never cached
+  res.json(page);
+}
+
+// M4-PUB: the newest open issues anywhere, for Home's map before a pincode is chosen.
+export async function openIssuesNational(req, res) {
+  const page = await listOpenByPincode(null, req.valid.query);
+  res.set("Cache-Control", "public, max-age=60");
+  res.json(page);
 }

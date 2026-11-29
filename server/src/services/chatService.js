@@ -65,3 +65,14 @@ export async function answer(actor, { message }, log) {
   const reply = await askGemini(redact(message), log);
   return reply ? { kind: "general", reply } : { kind: "fallback" };
 }
+
+/**
+ * POST /api/help: signed-out visitors. General questions only (Gemini); anything about a ticket or
+ * "my issues" needs sign-in, so the database is never read here.
+ * @returns {{ kind: "signin" } | { kind: "general", reply } | { kind: "fallback" }}
+ */
+export async function answerPublic({ message }, log) {
+  if (extractTicketIds(message).length || asksForOwnList(message)) return { kind: "signin" };
+  const reply = await askGemini(redact(message), log);
+  return reply ? { kind: "general", reply } : { kind: "fallback" };
+}

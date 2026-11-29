@@ -36,7 +36,7 @@ const { healthRoutes } = await import("../../src/routes/healthRoutes.js");
 const { meRoutes } = await import("../../src/routes/meRoutes.js");
 const { adminUserRoutes } = await import("../../src/routes/adminUserRoutes.js");
 const { geoRoutes } = await import("../../src/routes/geoRoutes.js");
-const { pincodeRoutes } = await import("../../src/routes/pincodeRoutes.js");
+const { pincodeRoutes, openIssueRoutes } = await import("../../src/routes/pincodeRoutes.js");
 const { waitlistRoutes } = await import("../../src/routes/waitlistRoutes.js");
 const { uploadRoutes } = await import("../../src/routes/uploadRoutes.js");
 const { issueRoutes } = await import("../../src/routes/issueRoutes.js");
@@ -44,12 +44,13 @@ const { staffRoutes } = await import("../../src/routes/staffRoutes.js");
 const { notificationRoutes } = await import("../../src/routes/notificationRoutes.js");
 const { statsRoutes } = await import("../../src/routes/statsRoutes.js");
 const { communityRoutes, moderationRoutes } = await import("../../src/routes/communityRoutes.js");
-const { chatRoutes } = await import("../../src/routes/chatRoutes.js");
+const { chatRoutes, helpRoutes } = await import("../../src/routes/chatRoutes.js");
 const { citySettingsRoutes } = await import("../../src/routes/citySettingsRoutes.js");
 const { auditRoutes } = await import("../../src/routes/auditRoutes.js");
 const { adminWaitlistRoutes, cityAdminRoutes } =
   await import("../../src/routes/cityAdminRoutes.js");
 const { departmentAdminRoutes } = await import("../../src/routes/departmentAdminRoutes.js");
+const { blogRoutes, blogAdminRoutes } = await import("../../src/routes/blogRoutes.js");
 const { authenticate } = await import("../../src/middleware/auth.js");
 const { loadUser, requireActive, requireVerifiedEmail } =
   await import("../../src/middleware/access.js");
@@ -64,6 +65,7 @@ const MOUNTS = [
   { prefix: "/admin/users", router: adminUserRoutes },
   { prefix: "", router: geoRoutes },
   { prefix: "/pincodes", router: pincodeRoutes, isPublic: true },
+  { prefix: "/open-issues", router: openIssueRoutes, isPublic: true },
   { prefix: "/waitlist", router: waitlistRoutes, isPublic: true },
   { prefix: "/uploads", router: uploadRoutes },
   { prefix: "/issues", router: issueRoutes },
@@ -73,11 +75,14 @@ const MOUNTS = [
   { prefix: "/community", router: communityRoutes },
   { prefix: "/moderation", router: moderationRoutes },
   { prefix: "/chat", router: chatRoutes },
+  { prefix: "/help", router: helpRoutes, isPublic: true },
   { prefix: "/admin/city-settings", router: citySettingsRoutes },
   { prefix: "/admin/audit", router: auditRoutes },
   { prefix: "/admin/cities", router: cityAdminRoutes },
   { prefix: "/admin/departments", router: departmentAdminRoutes },
   { prefix: "/admin/waitlist", router: adminWaitlistRoutes },
+  { prefix: "/blog", router: blogRoutes, isPublic: true },
+  { prefix: "/admin/blog", router: blogAdminRoutes },
 ];
 
 /** Every { method, path, handlers } of a router, flattened. */
@@ -130,7 +135,10 @@ describe("route inventory", () => {
   });
 
   // Public POSTs that only read (a body carries the input, nothing is written). Each one is named here on purpose.
-  const PUBLIC_READ_POSTS = ["POST /api/pincodes/:pin/check-point"];
+  const PUBLIC_READ_POSTS = [
+    "POST /api/pincodes/:pin/check-point",
+    "POST /api/help", // asks Gemini, stores nothing
+  ];
   // Public writes, each IP rate-limited and idempotent. Named here on purpose.
   const PUBLIC_WRITES = ["POST /api/waitlist"];
 

@@ -36,6 +36,27 @@ export const staffItem = (issue) => ({
   holdReason: issue.holdReason ?? null,
 });
 
+// ~110 m: enough to show the street on a map, not the doorstep (M4-PUB).
+const coarse = (n) => Math.round(n * 1000) / 1000;
+
+/** Public row (M4-PUB): no reporter, no description, no history, a rounded location and one photo. */
+export const publicItem = (issue) => ({
+  ticketId: issue.ticketId,
+  status: issue.status,
+  category: issue.category,
+  title: issue.title,
+  pincode: issue.pincode,
+  slaState: issue.slaState ?? "on_track",
+  onHold: issue.slaPausedAt != null,
+  createdAt: issue.createdAt,
+  expectedBy: issue.expectedBy,
+  location: {
+    lat: coarse(issue.location.coordinates[1]),
+    lng: coarse(issue.location.coordinates[0]),
+  },
+  photo: issue.photos?.length ? photos(issue.photos.slice(0, 1))[0].url : null,
+});
+
 /** Status history with the actor's role only (M1 rows have no role: null). */
 const timeline = (history = []) =>
   history.map((h) => ({ status: h.status, at: h.at, role: h.role ?? null, note: h.note ?? null }));

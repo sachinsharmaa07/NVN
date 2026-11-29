@@ -23,7 +23,8 @@ describe("parseEnv", () => {
       TRUST_PROXY: 0,
       AUTH_CLOCK_TOLERANCE_SECONDS: 5,
       SLA_JOB_INTERVAL_MS: 300_000,
-      GEMINI_MODEL: "gemini-2.5-flash",
+      GEMINI_MODEL: "gemini-3.5-flash-lite",
+      GEMINI_FALLBACK_MODEL: "gemini-3.1-flash-lite",
       SMTP_HOST: "smtp.gmail.com",
       SMTP_PORT: 465,
     });

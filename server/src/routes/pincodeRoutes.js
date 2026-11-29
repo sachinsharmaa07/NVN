@@ -2,10 +2,18 @@
 import { Router } from "express";
 import { validate } from "../middleware/validate.js";
 import { ipRateLimit } from "../middleware/userRateLimit.js";
-import { checkPoint, lookup } from "../controllers/pincodeController.js";
+import {
+  checkPoint,
+  lookup,
+  openIssues,
+  openIssuesNational,
+} from "../controllers/pincodeController.js";
+import { publicIssuesQuery } from "../validators/issues.js";
 import { checkPointBody, lookupParams, pinParams } from "../validators/pincodes.js";
 
 export const pincodeRoutes = Router();
+// GET /api/open-issues (M4-PUB): public, the whole country.
+export const openIssueRoutes = Router();
 
 // Dragging a pin fires a check per drop; 60 per minute per IP is plenty for a person, not for a scraper.
 const checkLimit = ipRateLimit({ windowMs: 60_000, limit: 60 });
@@ -14,9 +22,19 @@ const lookupLimit = ipRateLimit({ windowMs: 60_000, limit: 30 });
 
 pincodeRoutes.get("/:pin", lookupLimit, validate({ params: lookupParams }), lookup);
 
+// Public open issues (M4-PUB). Same budget as check-point: a person browsing, not a crawler.
+pincodeRoutes.get(
+  "/:pin/issues",
+  checkLimit,
+  validate({ params: pinParams, query: publicIssuesQuery }),
+  openIssues,
+);
+
 pincodeRoutes.post(
   "/:pin/check-point",
   checkLimit,
   validate({ params: pinParams, body: checkPointBody }),
   checkPoint,
 );
+
+openIssueRoutes.get("/", checkLimit, validate({ query: publicIssuesQuery }), openIssuesNational);

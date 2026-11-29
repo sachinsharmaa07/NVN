@@ -75,7 +75,9 @@ const envSchema = z.object({
   EMAIL_FROM: optional(z.string().min(3).max(300)),
   // Help chat (M3). Without a key the chat still answers ticket questions; general ones get a fallback.
   GEMINI_API_KEY: optional(z.string().min(10)),
-  GEMINI_MODEL: optional(z.string().min(3).max(80)).default("gemini-2.5-flash"),
+  // AI-1: gemini-2.5-flash answers 404 for new keys; the fallback is tried once on 404/429/5xx.
+  GEMINI_MODEL: optional(z.string().min(3).max(80)).default("gemini-3.5-flash-lite"),
+  GEMINI_FALLBACK_MODEL: optional(z.string().min(3).max(80)).default("gemini-3.1-flash-lite"),
   // Email of the first super admin; only scripts/bootstrapSuperAdmin.js reads it.
   SUPER_ADMIN_EMAIL: optional(
     z.preprocess((v) => (typeof v === "string" ? v.trim().toLowerCase() : v), z.email()),

@@ -29,6 +29,11 @@ const page = {
 // GET /api/issues/mine
 export const mineQuery = z.object(page).strict();
 
+// GET /api/pincodes/:pin/issues (M4-PUB): public list of open issues in one pincode.
+export const publicIssuesQuery = z
+  .object({ ...page, category: z.enum(CATEGORIES).optional() })
+  .strict();
+
 // GET /api/staff/issues
 export const staffQueueQuery = z
   .object({

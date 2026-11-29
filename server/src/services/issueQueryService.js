@@ -1,10 +1,12 @@
 // Issue lists: the reporter's own and the staff queue. Scope is in the query.
 import { Issue } from "../models/Issue.js";
 import { City } from "../models/City.js";
+import { Pincode } from "../models/Pincode.js";
+import { AppError } from "../utils/AppError.js";
 import { decodeCursor, decodeQueueCursor, encodeQueueCursor, pageOf } from "../utils/cursor.js";
 import { OPEN_STATUSES } from "../utils/issueStateMachine.js";
 import { forbidden, trusted } from "./adminUserSupport.js";
-import { staffItem, summary } from "./issueView.js";
+import { publicItem, staffItem, summary } from "./issueView.js";
 
 // trusted() lets our own operators through the global sanitizeFilter (adminUserList does the same).
 const olderThan = ({ createdAt, _id }) => ({
@@ -21,6 +23,27 @@ export async function listMine(actor, { cursor, limit }) {
     .lean();
   const { items, nextCursor } = pageOf(rows, limit);
   return { items: items.map(summary), nextCursor };
+}
+
+/**
+ * Open issues, newest first (M4-PUB). With a pincode: GET /api/pincodes/:pin/issues, index
+ * { pincode, status, createdAt, _id }. Without: GET /api/open-issues, the whole country, index
+ * { status, createdAt, _id }, so Home's map has pins before anyone types a pincode.
+ */
+export async function listOpenByPincode(pincode, { cursor, limit, category }) {
+  if (pincode && !(await Pincode.exists({ pin: pincode }))) {
+    throw new AppError("PINCODE_NOT_FOUND", 404, "We don't know this pincode.");
+  }
+  const filter = { status: trusted({ $in: OPEN_STATUSES }) };
+  if (pincode) filter.pincode = pincode;
+  if (category) filter.category = category;
+  if (cursor) Object.assign(filter, olderThan(decodeCursor(cursor)));
+  const rows = await Issue.find(filter)
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(limit + 1)
+    .lean();
+  const { items, nextCursor } = pageOf(rows, limit);
+  return { items: items.map(publicItem), nextCursor };
 }
 
 /**

@@ -1,0 +1,31 @@
+// A blog post by an authority (M4-BLOG). Body is markdown-lite text; the client renders it, never as HTML.
+import mongoose from "mongoose";
+import { INDIA_STATE_CODES, PINCODE_RE } from "../utils/india.js";
+
+const { ObjectId } = mongoose.Schema.Types;
+export const BLOG_STATUSES = Object.freeze(["draft", "published"]);
+export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// Who a post is for (M4-BLOG): everyone, one state, or one pincode (which also records its state).
+export const BLOG_SCOPES = Object.freeze(["india", "state", "pincode"]);
+
+const blogPostSchema = new mongoose.Schema(
+  {
+    slug: { type: String, required: true, match: SLUG_RE, maxlength: 90, immutable: true },
+    authorId: { type: ObjectId, ref: "User", required: true, immutable: true },
+    title: { type: String, required: true, trim: true, minlength: 5, maxlength: 120 },
+    excerpt: { type: String, trim: true, maxlength: 280, default: "" },
+    body: { type: String, required: true, trim: true, minlength: 20, maxlength: 20000 },
+    status: { type: String, enum: BLOG_STATUSES, default: "draft" },
+    publishedAt: { type: Date, default: null }, // first publish; unpublishing keeps it
+    scope: { type: String, enum: BLOG_SCOPES, default: "india", immutable: true },
+    stateCode: { type: String, enum: INDIA_STATE_CODES, immutable: true }, // state and pincode posts
+    pincode: { type: String, match: PINCODE_RE, immutable: true }, // pincode posts only
+  },
+  { timestamps: true },
+);
+
+blogPostSchema.index({ slug: 1 }, { unique: true });
+blogPostSchema.index({ status: 1, createdAt: -1, _id: -1 }); // public list
+blogPostSchema.index({ authorId: 1, createdAt: -1, _id: -1 }); // "my posts"
+
+export const BlogPost = mongoose.model("BlogPost", blogPostSchema);
