@@ -9,6 +9,7 @@ import { User } from "../models/User.js";
 import { clock } from "../utils/clock.js";
 import { trusted } from "./adminUserSupport.js";
 import { emailEnabled, sendEmail } from "./emailService.js";
+import { unsubscribeLinks } from "./unsubscribeService.js";
 import { renderNotificationEmail } from "./emailTemplates.js";
 
 const log = logger.child({ component: "email-outbox" });
@@ -38,9 +39,15 @@ export async function drainEmails({ limit = 50, now = clock.now() } = {}) {
     if (claim.modifiedCount === 0) continue;
     const user = await User.findById(
       n.userId,
-      "email name preferredLanguage status emailVerified",
+      "email name preferredLanguage status emailVerified emailNotifications",
     ).lean();
-    if (!user || user.status !== "active" || !user.emailVerified) {
+    // emailNotifications false: they unsubscribed (m5 step 11); the row stays claimed and is never mailed.
+    if (
+      !user ||
+      user.status !== "active" ||
+      !user.emailVerified ||
+      user.emailNotifications === false
+    ) {
       result.skipped += 1; // stays claimed: never mail a suspended or unverified address
       continue;
     }
@@ -51,9 +58,18 @@ export async function drainEmails({ limit = 50, now = clock.now() } = {}) {
       title: issue?.title,
       expectedBy: issue?.expectedBy,
       appUrl: config.CLIENT_URL,
+      unsubscribeUrl: unsubscribeLinks(n.userId).page,
     });
+    const { oneClick } = unsubscribeLinks(n.userId);
+    // RFC 8058: mail apps show an Unsubscribe button that POSTs straight to the API.
+    const headers = oneClick
+      ? {
+          "List-Unsubscribe": `<${oneClick}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        }
+      : undefined;
     try {
-      await sendEmail({ to: user.email, ...mail });
+      await sendEmail({ to: user.email, ...mail, headers });
       result.sent += 1;
     } catch (err) {
       // Release the claim so the next drain retries, until MAX_ATTEMPTS.

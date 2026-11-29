@@ -22,6 +22,8 @@ const envSchema = z.object({
   MONGODB_URI: optional(mongoUri),
   MONGODB_URI_TEST: optional(mongoUri),
   // Reduced to its origin ("https://a.com/" -> "https://a.com") so it matches the browser's Origin header.
+  // m5 step 11: where mail clients POST one-click unsubscribes (List-Unsubscribe). Optional.
+  PUBLIC_API_URL: optional(z.url()),
   CLIENT_URL: optional(z.url())
     .default("http://localhost:5173")
     .transform((v) => new URL(v).origin),

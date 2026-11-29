@@ -3,6 +3,7 @@ import { Router } from "express";
 import { adminUserRoutes } from "./adminUserRoutes.js";
 import { blogAdminRoutes, blogRoutes } from "./blogRoutes.js";
 import { chatRoutes, helpRoutes } from "./chatRoutes.js";
+import { emailRoutes } from "./emailRoutes.js";
 import { auditRoutes } from "./auditRoutes.js";
 import { adminWaitlistRoutes, cityAdminRoutes } from "./cityAdminRoutes.js";
 import { citySettingsRoutes } from "./citySettingsRoutes.js";
@@ -41,6 +42,7 @@ apiRoutes.use("/community", communityRoutes);
 apiRoutes.use("/moderation", moderationRoutes);
 apiRoutes.use("/chat", chatRoutes);
 apiRoutes.use("/help", helpRoutes); // public, general questions only
+apiRoutes.use("/email", emailRoutes); // public, one-click unsubscribe
 apiRoutes.use("/blog", blogRoutes); // public
 apiRoutes.use("/admin/blog", blogAdminRoutes);
 apiRoutes.use(geoRoutes); // /cities and /departments

@@ -54,6 +54,7 @@ export function toRequestUser(record, claims) {
     suspendedReason: record.suspendedReason ?? null,
     preferredLanguage: record.preferredLanguage ?? "en",
     defaultPincode: record.defaultPincode ?? null,
+    emailNotifications: record.emailNotifications !== false,
     // The token is fresher than our stored copy, so it decides on every request.
     emailVerified: claims.emailVerified,
     mfa: claims.mfa,
@@ -87,6 +88,7 @@ export function toPublicUser(user) {
     emailVerified: user.emailVerified,
     preferredLanguage: user.preferredLanguage,
     defaultPincode: user.defaultPincode,
+    emailNotifications: user.emailNotifications,
   };
 }
 
@@ -215,11 +217,15 @@ export async function resolveRequestUser(claims, ctx = {}) {
 }
 
 /** PATCH /api/me. Only these three fields can change; null for the pincode clears it. */
-export async function updateOwnProfile(userId, { name, preferredLanguage, defaultPincode }) {
+export async function updateOwnProfile(
+  userId,
+  { name, preferredLanguage, defaultPincode, emailNotifications },
+) {
   const set = {};
   const unset = {};
   if (name !== undefined) set.name = name;
   if (preferredLanguage !== undefined) set.preferredLanguage = preferredLanguage;
+  if (emailNotifications !== undefined) set.emailNotifications = emailNotifications;
   if (defaultPincode === null) unset.defaultPincode = "";
   else if (defaultPincode !== undefined) set.defaultPincode = defaultPincode;
 
@@ -236,5 +242,6 @@ export async function updateOwnProfile(userId, { name, preferredLanguage, defaul
     name: record.name,
     preferredLanguage: record.preferredLanguage,
     defaultPincode: record.defaultPincode ?? null,
+    emailNotifications: record.emailNotifications !== false,
   };
 }

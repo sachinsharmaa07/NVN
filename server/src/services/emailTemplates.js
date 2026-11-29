@@ -61,6 +61,7 @@ const COPY = {
     expected: "Expected by {date}",
     hello: "Hello {name},",
     helloAnon: "Hello,",
+    unsubscribe: "Stop these emails",
     footer:
       "You get this email because of your account on Nivaran. Updates also appear under the bell in the app.",
   },
@@ -90,6 +91,7 @@ const COPY = {
     expected: "{date} तक अपेक्षित",
     hello: "नमस्ते {name},",
     helloAnon: "नमस्ते,",
+    unsubscribe: "ये ईमेल बंद करें",
     footer: "आपको यह ईमेल निवारण पर आपके खाते की वजह से मिला है। अपडेट ऐप में घंटी के नीचे भी दिखते हैं।",
   },
 };
@@ -113,7 +115,10 @@ const dateFormat = new Intl.DateTimeFormat("en-IN", {
  * @param n   { type, ticketId, status }
  * @param ctx { name, lang, title, expectedBy, appUrl }
  */
-export function renderNotificationEmail(n, { name, lang = "en", title, expectedBy, appUrl }) {
+export function renderNotificationEmail(
+  n,
+  { name, lang = "en", title, expectedBy, appUrl, unsubscribeUrl },
+) {
   const c = COPY[lang] ?? COPY.en;
   const statusLabel = (STATUS[lang] ?? STATUS.en)[n.status] ?? n.status ?? "";
   const [headline, line] = c[n.type] ?? c.status_changed;
@@ -139,6 +144,7 @@ export function renderNotificationEmail(n, { name, lang = "en", title, expectedB
     `${cta}: ${link}`,
     "",
     c.footer,
+    unsubscribeUrl ? `${c.unsubscribe}: ${unsubscribeUrl}` : "",
   ]
     .filter((l, i, all) => l !== "" || all[i - 1] !== "")
     .join("\n");
@@ -169,7 +175,7 @@ export function renderNotificationEmail(n, { name, lang = "en", title, expectedB
         <a href="${e(link)}" style="display:inline-block;padding:12px 22px;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;">${e(cta)}</a>
       </td></tr></table>
   </td></tr>
-  <tr><td style="padding:16px 4px 0;font-size:13px;line-height:1.5;color:${MUTED};">${e(c.footer)}</td></tr>
+  <tr><td style="padding:16px 4px 0;font-size:13px;line-height:1.5;color:${MUTED};">${e(c.footer)}${unsubscribeUrl ? ` <a href="${e(unsubscribeUrl)}" style="color:${MUTED};">${e(c.unsubscribe)}</a>` : ""}</td></tr>
 </table>
 </td></tr></table>
 </body></html>`;

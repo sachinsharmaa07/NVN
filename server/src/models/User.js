@@ -47,6 +47,8 @@ const userSchema = new mongoose.Schema(
     suspendedBy: { type: ObjectId, ref: "User" },
     preferredLanguage: { type: String, enum: ["en", "hi"], default: "en" },
     defaultPincode: { type: String, validate: pincodeOk }, // absent or 6 digits; "" is invalid
+    // m5 step 11: report-update emails; turned off from the profile or a one-click unsubscribe link.
+    emailNotifications: { type: Boolean, default: true },
     lastLoginAt: { type: Date }, // accurate to about 15 minutes (login throttle)
   },
   // Two admins changing one user: the loser's save() throws VersionError, which becomes 409.

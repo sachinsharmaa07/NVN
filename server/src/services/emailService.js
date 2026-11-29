@@ -10,7 +10,7 @@ let transport;
 export const emailEnabled = () => Boolean(config.SMTP_USER && config.SMTP_PASS);
 
 /** Sends one email. Throws on failure so the outbox can count the attempt and retry. */
-export async function sendEmail({ to, subject, html, text }) {
+export async function sendEmail({ to, subject, html, text, headers }) {
   if (!emailEnabled()) {
     log.info({ event: "email.skipped", subject }, "Email not configured; not sent");
     return { sent: false };
@@ -29,6 +29,7 @@ export async function sendEmail({ to, subject, html, text }) {
     subject,
     html,
     text,
+    headers,
   });
   return { sent: true };
 }

@@ -45,6 +45,7 @@ const { notificationRoutes } = await import("../../src/routes/notificationRoutes
 const { statsRoutes } = await import("../../src/routes/statsRoutes.js");
 const { communityRoutes, moderationRoutes } = await import("../../src/routes/communityRoutes.js");
 const { chatRoutes, helpRoutes } = await import("../../src/routes/chatRoutes.js");
+const { emailRoutes } = await import("../../src/routes/emailRoutes.js");
 const { citySettingsRoutes } = await import("../../src/routes/citySettingsRoutes.js");
 const { auditRoutes } = await import("../../src/routes/auditRoutes.js");
 const { adminWaitlistRoutes, cityAdminRoutes } =
@@ -76,6 +77,7 @@ const MOUNTS = [
   { prefix: "/moderation", router: moderationRoutes },
   { prefix: "/chat", router: chatRoutes },
   { prefix: "/help", router: helpRoutes, isPublic: true },
+  { prefix: "/email", router: emailRoutes, isPublic: true },
   { prefix: "/admin/city-settings", router: citySettingsRoutes },
   { prefix: "/admin/audit", router: auditRoutes },
   { prefix: "/admin/cities", router: cityAdminRoutes },
@@ -141,7 +143,10 @@ describe("route inventory", () => {
     "POST /api/help", // asks Gemini, stores nothing
   ];
   // Public writes, each IP rate-limited and idempotent. Named here on purpose.
-  const PUBLIC_WRITES = ["POST /api/waitlist"];
+  const PUBLIC_WRITES = [
+    "POST /api/waitlist",
+    "POST /api/email/unsubscribe", // HMAC-signed link, sets one flag (m5 step 11)
+  ];
 
   it("public routes are read-only (GET or a named read-only POST) or a named public write", () => {
     const publicRoutes = all.filter((r) => r.isPublic);
