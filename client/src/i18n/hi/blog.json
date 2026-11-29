@@ -55,5 +55,12 @@
   "blog.editor.deleteBody": "पोस्ट सबके लिए ब्लॉग से हट जाएगी। इसे वापस नहीं लाया जा सकता।",
   "blog.editor.deleteCancel": "रहने दें",
   "blog.editor.deleteConfirm": "पोस्ट हटाएं",
-  "blog.editor.deletedToast": "पोस्ट हटा दी गई"
+  "blog.editor.deletedToast": "पोस्ट हटा दी गई",
+  "blog.cover.label": "कवर फ़ोटो (वैकल्पिक)",
+  "blog.cover.hint": "एक फ़ोटो, JPG, PNG, WebP या HEIC, 5 MB तक। चौड़ी फ़ोटो सबसे अच्छी लगती है।",
+  "blog.cover.remove": "कवर हटाएं",
+  "blog.cover.alt": "फ़ोटो के बारे में लिखें",
+  "blog.cover.altHint": "जो देख नहीं सकते उनके लिए, कुछ शब्दों में: फ़ोटो में क्या है।",
+  "blog.cover.altError": "फ़ोटो के बारे में 5 से 200 अक्षरों में लिखें।",
+  "blog.cover.wait": "कवर अपलोड होने तक रुकें।"
 }

@@ -55,5 +55,12 @@
   "blog.editor.deleteBody": "The post goes from the blog for everyone. This can't be undone.",
   "blog.editor.deleteCancel": "Keep it",
   "blog.editor.deleteConfirm": "Delete post",
-  "blog.editor.deletedToast": "Post deleted"
+  "blog.editor.deletedToast": "Post deleted",
+  "blog.cover.label": "Cover image (optional)",
+  "blog.cover.hint": "One image, JPG, PNG, WebP or HEIC, up to 5 MB. Wide photos look best.",
+  "blog.cover.remove": "Remove cover",
+  "blog.cover.alt": "Describe the image",
+  "blog.cover.altHint": "For people who can't see it, in a few words: what it shows.",
+  "blog.cover.altError": "Describe the image in 5 to 200 characters.",
+  "blog.cover.wait": "Wait for the cover to finish uploading."
 }

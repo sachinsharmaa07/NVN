@@ -15,6 +15,8 @@ const blogPostSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true, minlength: 5, maxlength: 120 },
     excerpt: { type: String, trim: true, maxlength: 280, default: "" },
     body: { type: String, required: true, trim: true, minlength: 20, maxlength: 20000 },
+    coverPublicId: { type: String, default: null }, // M5-COVER, checked against Cloudinary on write
+    coverAlt: { type: String, trim: true, maxlength: 200, default: null },
     status: { type: String, enum: BLOG_STATUSES, default: "draft" },
     publishedAt: { type: Date, default: null }, // first publish; unpublishing keeps it
     scope: { type: String, enum: BLOG_SCOPES, default: "india", immutable: true },

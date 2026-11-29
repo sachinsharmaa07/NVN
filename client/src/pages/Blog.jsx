@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { useBlogList } from "@/hooks/useBlog";
 import { t } from "@/i18n/t";
+import { sizedImage } from "@/lib/imageUrl";
 import { formatDate } from "@/lib/format";
 import { roleName } from "@/lib/roles";
 
@@ -89,6 +90,14 @@ export function Blog() {
               to={`/blog/${post.slug}`}
               className="flex flex-col gap-1.5 px-5 py-4 outline-none transition-colors duration-fast hover:bg-secondary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
+              {post.cover && (
+                <img
+                  src={sizedImage(post.cover.url, 800)}
+                  alt=""
+                  loading="lazy"
+                  className="mb-2 aspect-2/1 w-full rounded-input bg-muted object-cover"
+                />
+              )}
               <ScopeBadge post={post} />
               <h2 className="text-lg">{post.title}</h2>
               {post.excerpt && <p className="text-muted-foreground">{post.excerpt}</p>}

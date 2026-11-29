@@ -1,5 +1,6 @@
 // Admin screens end to end against the fake backend: Cities and Waitlist (super admin), departments on
 // City settings and the Audit log (city admin).
+import { SMALL_PHOTO } from "./steps.js";
 import {
   ADMIN_ME,
   BLOG_POST,
@@ -206,4 +207,28 @@ test("a city admin deletes a post after confirming, and lands back on the list",
   await dialog.getByRole("button", { name: "Delete post" }).click();
   await expect(page).toHaveURL(/\/admin\/blog$/);
   expect(api.count("DELETE", `/api/admin/blog/${BLOG_POST.id}`)).toBe(1);
+});
+
+test("a cover needs a description, then goes up with the post", async ({ page, api }) => {
+  api.answers.me = ADMIN_ME;
+  await page.goto("/admin/blog/new");
+  await page.getByLabel("Title").fill("Fixing potholes faster");
+  await page
+    .getByRole("textbox", { name: "Post", exact: true })
+    .fill("Every pothole report now goes straight to Roads.");
+  await page.getByLabel("Pincode").fill("144601");
+  await page.getByLabel("Add a photo").setInputFiles(SMALL_PHOTO);
+  await expect(page.getByText("Uploaded")).toBeVisible();
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByText("Describe the image in 5 to 200 characters.")).toBeVisible();
+  expect(api.count("POST", "/api/admin/blog")).toBe(0);
+
+  await page.getByLabel("Describe the image").fill("A filled pothole on Mall Road");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect.poll(() => api.count("POST", "/api/admin/blog")).toBe(1);
+  const sent = JSON.parse(api.requests.findLast((r) => r.url.endsWith("/api/admin/blog")).body);
+  expect(sent).toMatchObject({
+    coverPublicId: expect.stringMatching(/e2e-photo$/),
+    coverAlt: "A filled pothole on Mall Road",
+  });
 });

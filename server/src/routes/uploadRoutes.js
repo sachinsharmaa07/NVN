@@ -9,7 +9,7 @@ import {
   requireVerifiedEmail,
 } from "../middleware/access.js";
 import { userRateLimit } from "../middleware/userRateLimit.js";
-import { discard, sign } from "../controllers/uploadController.js";
+import { discard, sign, signBlog } from "../controllers/uploadController.js";
 import { none } from "../validators/me.js";
 import { discardBody } from "../validators/uploads.js";
 
@@ -33,6 +33,19 @@ const who = [
 ];
 
 uploadRoutes.post("/sign", ...who, signLimit, validate({ body: none, query: none }), sign);
+// M5-COVER: blog covers, for authors only (blog:write), into their own folder.
+uploadRoutes.post(
+  "/sign-blog",
+  who[0],
+  authenticate,
+  loadUser,
+  requireActive,
+  requireVerifiedEmail,
+  requirePermission("blog:write"),
+  signLimit,
+  validate({ body: none, query: none }),
+  signBlog,
+);
 // POST, not DELETE with a body: some proxies and clients drop a DELETE body.
 uploadRoutes.post(
   "/discard",

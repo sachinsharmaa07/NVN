@@ -8,6 +8,9 @@ import { AppError } from "../utils/AppError.js";
 import { stateCodeFor, stateNameFor } from "../utils/india.js";
 import { decodeCursor, pageOf } from "../utils/cursor.js";
 import { record } from "./auditService.js";
+import { photoUrl } from "./issueView.js";
+import { verifyPhotos } from "./photoCheckService.js";
+import { blogFolder } from "./uploadService.js";
 import { forbidden, inTransaction, notFound, sameId, trusted } from "./adminUserSupport.js";
 
 // "Fixing potholes faster!" -> "fixing-potholes-faster-3fa9c1". The suffix keeps slugs unique without a lookup.
@@ -34,7 +37,19 @@ const summary = (p, author) => ({
   stateCode: p.stateCode ?? null,
   stateName: p.stateCode ? stateNameFor(p.stateCode) : null,
   pincode: p.pincode ?? null,
+  cover: p.coverPublicId ? { url: photoUrl(p.coverPublicId), alt: p.coverAlt } : null,
 });
+
+// M5-COVER: a new cover must be ours, in the blog folder, and a usable image (before the transaction:
+// it calls Cloudinary). null removes the cover and its alt text.
+async function coverFields({ coverPublicId, coverAlt }) {
+  if (coverPublicId === null) return { coverPublicId: null, coverAlt: null };
+  if (coverPublicId) await verifyPhotos([coverPublicId], { folder: blogFolder() });
+  return {
+    ...(coverPublicId && { coverPublicId }),
+    ...(coverAlt !== undefined && { coverAlt }),
+  };
+}
 const full = (p, author) => ({ ...summary(p, author), body: p.body });
 
 async function authorsOf(rows) {
@@ -149,8 +164,13 @@ const audit = (actor, ctx, action, post, after, session) =>
   );
 
 /** POST /api/blog */
-export async function createPost(actor, { scope, stateCode, pincode, ...input }, ctx = {}) {
+export async function createPost(
+  actor,
+  { scope, stateCode, pincode, coverPublicId, coverAlt, ...input },
+  ctx = {},
+) {
   const where = await scopeFor(actor, { scope, stateCode, pincode });
+  Object.assign(input, await coverFields({ coverPublicId, coverAlt }));
   return inTransaction(async (session) => {
     const [p] = await BlogPost.create(
       [
@@ -170,7 +190,8 @@ export async function createPost(actor, { scope, stateCode, pincode, ...input },
 }
 
 /** PATCH /api/blog/:id. The slug never changes, so shared links keep working. */
-export async function updatePost(actor, id, changes, ctx = {}) {
+export async function updatePost(actor, id, { coverPublicId, coverAlt, ...changes }, ctx = {}) {
+  Object.assign(changes, await coverFields({ coverPublicId, coverAlt }));
   return inTransaction(async (session) => {
     const p = await BlogPost.findOne({ _id: id, ...ownScope(actor) }).session(session);
     if (!p) throw notFound();

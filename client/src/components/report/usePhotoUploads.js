@@ -7,7 +7,8 @@ import { MAX_BYTES, MAX_PHOTOS, compressImage, uploadToCloudinary } from "@/lib/
  * { id, previewUrl, status: "preparing" | "uploading" | "done" | "error" | "too_large" | "refused",
  *   progress 0..1, publicId }. A failed upload keeps its shrunk blob so Retry doesn't redo the work.
  */
-export function usePhotoUploads() {
+// signPath / max: blog covers sign into their own folder, one image (M5-COVER).
+export function usePhotoUploads({ signPath = "/api/uploads/sign", max = MAX_PHOTOS } = {}) {
   const api = useApi();
   const [photos, setPhotos] = useState([]);
   const blobs = useRef(new Map()); // id -> blob, kept out of state (not rendered)
@@ -23,7 +24,7 @@ export function usePhotoUploads() {
       update(id, { status: "uploading", progress: 0 });
       try {
         // A fresh signature per photo: they expire after an hour, and a retry may come much later.
-        const signed = await api("/api/uploads/sign", { method: "POST" });
+        const signed = await api(signPath, { method: "POST" });
         const stored = await uploadToCloudinary(blobs.current.get(id), signed, (progress) =>
           update(id, { progress }),
         );
@@ -32,11 +33,11 @@ export function usePhotoUploads() {
         update(id, { status: "error" });
       }
     },
-    [api, update],
+    [api, update, signPath],
   );
 
   async function add(fileList) {
-    const files = [...fileList].slice(0, MAX_PHOTOS - photos.length);
+    const files = [...fileList].slice(0, max - photos.length);
     for (const file of files) {
       const id = crypto.randomUUID();
       const previewUrl = URL.createObjectURL(file);
@@ -87,6 +88,6 @@ export function usePhotoUploads() {
     refuse,
     ready,
     publicIds,
-    full: photos.length >= MAX_PHOTOS,
+    full: photos.length >= max,
   };
 }

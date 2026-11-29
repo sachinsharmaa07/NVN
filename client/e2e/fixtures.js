@@ -585,6 +585,9 @@ export const test = base.extend({
         json(route, [200, { unsubscribed: true }]),
       );
       await page.route("**/api/uploads/sign", (route) => json(route, [200, SIGNED]));
+      // M5-COVER: the same signature shape; the upload answer below stays in the reports folder, which the
+      // fake backend doesn't check.
+      await page.route("**/api/uploads/sign-blog", (route) => json(route, [200, SIGNED]));
       // POST /api/uploads/discard answers 204 with no body (docs/API.md).
       await page.route("**/api/uploads/discard", (route) => route.fulfill({ status: 204 }));
       await page.route(SIGNED.uploadUrl, (route) =>

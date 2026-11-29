@@ -78,18 +78,3 @@ export function useResolveAnswer(ticketId) {
       onConflict(error, () => queryClient.invalidateQueries({ queryKey: detailKey(ticketId) })),
   });
 }
-
-/** M5-SHARE: the reporter changes "show my name" / "show my photos" later. Not optimistic; 409 refetches. */
-export function useSharing(ticketId) {
-  const api = useApi();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (body) => api(`/api/issues/${ticketId}/sharing`, { method: "PATCH", body }),
-    onSuccess: (issue) => {
-      toast.success(t("issues.sharing.saved"));
-      queryClient.setQueryData(detailKey(ticketId), issue);
-    },
-    onError: (error) =>
-      onConflict(error, () => queryClient.invalidateQueries({ queryKey: detailKey(ticketId) })),
-  });
-}

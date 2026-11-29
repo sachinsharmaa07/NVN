@@ -23,7 +23,11 @@ const STATUS_KEY = {
  * Removing one fades it out in `fast` while the others slide over (layout, springs.snappy); popLayout
  * takes the leaving card out of the flow at once, so the grid never jumps.
  */
-export function PhotoPicker({ uploads, label = t("report.photos.label") }) {
+export function PhotoPicker({
+  uploads,
+  label = t("report.photos.label"),
+  hint = t("report.photos.hint"),
+}) {
   const inputId = useId();
   const hintId = `${inputId}-hint`;
   const { photos, add, retry, remove, full } = uploads;
@@ -33,7 +37,7 @@ export function PhotoPicker({ uploads, label = t("report.photos.label") }) {
     <fieldset className="flex flex-col gap-3">
       <legend className="mb-1 text-base font-medium">{label}</legend>
       <p id={hintId} className="text-sm text-muted-foreground">
-        {t("report.photos.hint")}
+        {hint}
       </p>
       {photos.length > 0 && (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">

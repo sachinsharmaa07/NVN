@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/system/PageHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBlogPost } from "@/hooks/useBlog";
 import { t } from "@/i18n/t";
+import { sizedImage } from "@/lib/imageUrl";
 import { Byline, ScopeBadge } from "./Blog";
 
 /** One published post, in a 65ch reading column. */
@@ -53,6 +54,13 @@ export function BlogPost() {
         backTo="/blog"
         backLabel={t("blog.back")}
       />
+      {post.cover && (
+        <img
+          src={sizedImage(post.cover.url, 1200)}
+          alt={post.cover.alt}
+          className="aspect-2/1 w-full rounded-card bg-muted object-cover"
+        />
+      )}
       <BlogBody body={post.body} />
     </article>
   );

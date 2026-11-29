@@ -31,7 +31,7 @@ const unavailable = () =>
 const defaultFetch = (...a) => globalThis.fetch(...a);
 
 /** The Admin API (basic auth, 5 s timeout, unreachable -> 503) after the shape check every id must pass. */
-function cloudinaryAdmin(publicIds, fetchImpl) {
+function cloudinaryAdmin(publicIds, fetchImpl, folder = reportsFolder()) {
   const {
     CLOUDINARY_CLOUD_NAME: cloud,
     CLOUDINARY_API_KEY: key,
@@ -40,7 +40,6 @@ function cloudinaryAdmin(publicIds, fetchImpl) {
   if (!cloud || !secret) {
     throw new AppError("UPLOADS_NOT_CONFIGURED", 503, "Photo uploads are not available right now.");
   }
-  const folder = reportsFolder();
   // Shape check before the id goes into a URL: our folder, one plain name segment, nothing else.
   const idPattern = new RegExp(`^${folder}/[\\w-]{1,100}$`);
   const bad = publicIds.findIndex((id) => !idPattern.test(id));
@@ -74,8 +73,9 @@ const refused = (status) =>
  * Verifies each public_id (max 3, already Zod-checked as strings) and returns what the Issue stores.
  * @returns {Promise<{ publicId: string, width: number, height: number }[]>}
  */
-export async function verifyPhotos(publicIds, { fetchImpl = defaultFetch } = {}) {
-  const { base, call, folder } = cloudinaryAdmin(publicIds, fetchImpl);
+export async function verifyPhotos(publicIds, { fetchImpl = defaultFetch, folder } = {}) {
+  const { base, call } = cloudinaryAdmin(publicIds, fetchImpl, folder);
+  folder = folder ?? reportsFolder();
 
   const check = async (publicId, index) => {
     const res = await call(`${base}/${publicId}`, "GET");

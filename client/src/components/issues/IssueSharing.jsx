@@ -1,6 +1,25 @@
 import { ShareSwitches } from "@/components/report/ShareSwitches";
-import { useSharing } from "@/hooks/useIssues";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useApi } from "@/hooks/useApi";
+import { detailKey, onConflict } from "@/hooks/useIssues";
+import { toast } from "@/lib/toast";
 import { t } from "@/i18n/t";
+
+/** M5-SHARE: the reporter changes "show my name" / "show my photos" later. Not optimistic; 409 refetches. */
+// Here, not in hooks/useIssues.js: that file loads with the shell, this only with the ticket page.
+function useSharing(ticketId) {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api(`/api/issues/${ticketId}/sharing`, { method: "PATCH", body }),
+    onSuccess: (issue) => {
+      toast.success(t("issues.sharing.saved"));
+      queryClient.setQueryData(detailKey(ticketId), issue);
+    },
+    onError: (error) =>
+      onConflict(error, () => queryClient.invalidateQueries({ queryKey: detailKey(ticketId) })),
+  });
+}
 
 /** The ticket's sharing choices, the same two switches as when reporting (M5-SHARE). Saves on each change. */
 export function IssueSharing({ issue }) {

@@ -15,6 +15,8 @@ const INCOMING = "c_limit,w_1600,h_1600";
 
 /** Where report photos live; the photo check refuses anything outside it. */
 export const reportsFolder = () => `nivaran/${config.NODE_ENV}/reports`;
+/** Blog covers (M5-COVER): their own folder, so a cover can never stand in for a report photo or back. */
+export const blogFolder = () => `nivaran/${config.NODE_ENV}/blog`;
 
 /** Signed into every upload, so discarding a photo can check who uploaded it (the browser can't change it). */
 export const uploaderTag = (userId) => `u_${userId}`;
@@ -31,14 +33,14 @@ export function cloudinarySignature(params, secret) {
 }
 
 /** Everything the browser needs for one signed upload. Valid for about an hour (Cloudinary's rule). */
-export function signUpload(actor) {
+export function signUpload(actor, folder = reportsFolder()) {
   const { CLOUDINARY_CLOUD_NAME: cloudName, CLOUDINARY_API_KEY: apiKey } = config;
   if (!cloudName || !config.CLOUDINARY_API_SECRET) {
     throw new AppError("UPLOADS_NOT_CONFIGURED", 503, "Photo uploads are not available right now.");
   }
   const params = {
     allowed_formats: UPLOAD_RULES.allowedFormats.join(","),
-    folder: reportsFolder(),
+    folder,
     tags: uploaderTag(actor.id),
     timestamp: Math.floor(clock.now().getTime() / 1000),
     transformation: INCOMING,
