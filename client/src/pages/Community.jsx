@@ -1,5 +1,5 @@
 import { PenLineIcon } from "@/components/system/icons/PenLineIcon";
-import { UsersIcon } from "@/components/system/icons/UsersIcon";
+import { EmptyFeed } from "@/components/system/illustrations";
 import { useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { useState } from "react";
@@ -64,7 +64,7 @@ function Feed({ pincode }) {
   if (posts.length === 0) {
     return (
       <EmptyState
-        icon={UsersIcon}
+        illustration={<EmptyFeed />}
         title={t("community.feed.emptyTitle", { pincode })}
         hint={t("community.feed.emptyHint")}
       />

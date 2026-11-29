@@ -31,5 +31,10 @@
   "issues.photos.afterPending": "Added when the work is done",
   "issues.mine.count.one": "{count} issue",
   "issues.mine.count.other": "{count} issues",
-  "issues.mine.countMore": "{count}+ issues"
+  "issues.mine.countMore": "{count}+ issues",
+  "issues.filter.label": "Show",
+  "issues.filter.open": "Open",
+  "issues.filter.fixed": "Fixed",
+  "issues.filter.all": "All",
+  "issues.filter.none": "Nothing here. Try another filter."
 }

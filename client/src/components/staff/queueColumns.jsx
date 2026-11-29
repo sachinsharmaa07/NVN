@@ -2,6 +2,8 @@ import { IssueSla } from "@/components/issues/IssueCard";
 import { categoryLabel, OPEN_STATUSES } from "@/components/issues/issueRules";
 import { focusRing } from "@/components/nav/navStyles";
 import { formatDuration } from "@/components/system/slaState";
+import { categoryOf } from "@/components/report/categories";
+import { IconTile } from "@/components/system/IconTile";
 import { StatusBadge } from "@/components/system/StatusBadge";
 import { t } from "@/i18n/t";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -42,10 +44,18 @@ export function queueColumns(onOpen) {
         <button
           type="button"
           onClick={(e) => onOpen(issue, e.currentTarget)}
-          className={cn("flex min-h-11 flex-col items-start rounded-md text-left", focusRing)}
+          className={cn("flex min-h-11 items-center gap-3 rounded-chip text-left", focusRing)}
         >
-          <span className="font-medium text-foreground">{issue.title}</span>
-          <span className="text-sm text-muted-foreground tabular-nums">{issue.ticketId}</span>
+          {/* Tile S (spec §9.13): the category at a glance; the Category column keeps the word. */}
+          <IconTile
+            icon={categoryOf(issue.category).Icon}
+            tone={categoryOf(issue.category).tone}
+            size="sm"
+          />
+          <span className="flex flex-col">
+            <span className="font-medium text-foreground">{issue.title}</span>
+            <span className="text-sm text-muted-foreground tabular-nums">{issue.ticketId}</span>
+          </span>
         </button>
       ),
     },

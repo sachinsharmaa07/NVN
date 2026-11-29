@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { HeartIcon } from "@/components/system/icons/HeartIcon";
-import { CATEGORIES } from "@/components/report/categories";
+import { categoryOf } from "@/components/report/categories";
 import { IconTile } from "@/components/system/IconTile";
 import { StatusBadge } from "@/components/system/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,7 @@ export function NearbyPanel({ lat, lng, category, onSupported }) {
   });
   const items = nearby.data?.items ?? [];
   if (items.length === 0) return null;
-  const { Icon, tone } = CATEGORIES.find((c) => c.value === category) ?? CATEGORIES.at(-1);
+  const { Icon, tone } = categoryOf(category);
   return (
     <section
       aria-labelledby="nearby-title"

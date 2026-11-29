@@ -7,7 +7,9 @@ import { IssueSla } from "@/components/issues/IssueCard";
 import { OPEN_STATUSES } from "@/components/issues/issueRules";
 import { BeforeAfter } from "@/components/issues/BeforeAfter";
 import { ResolveCard } from "@/components/issues/ResolvePrompt";
-import { CATEGORIES } from "@/components/report/categories";
+import { Tracker } from "@/components/issues/Tracker";
+import { categoryOf } from "@/components/report/categories";
+import { IconTile } from "@/components/system/IconTile";
 import { EmptyState } from "@/components/system/EmptyState";
 import { ErrorState } from "@/components/system/ErrorState";
 import { useDelayedFlag } from "@/hooks/useDelayedFlag";
@@ -37,11 +39,6 @@ const stepsOf = (timeline) =>
     note: entry.note,
     state: index === timeline.length - 1 ? "current" : "done",
   }));
-
-const categoryName = (value) => {
-  const found = CATEGORIES.find((c) => c.value === value);
-  return found ? t(found.label) : null;
-};
 
 function NotFound() {
   return (
@@ -84,7 +81,7 @@ function Ticket() {
 
   const issue = query.data;
   const open = OPEN_STATUSES.includes(issue.status);
-  const category = categoryName(issue.category);
+  const category = categoryOf(issue.category);
   return (
     // fade-in: the ticket takes the skeleton's place in the same box.
     <div className="fade-in flex flex-col gap-6">
@@ -96,14 +93,18 @@ function Ticket() {
           <>
             <StatusBadge status={issue.status} />
             <IssueSla issue={issue} />
-            {category && <span>{category}</span>}
+            <span>{t(category.label)}</span>
           </>
         }
       />
 
-      {/* The counterfoil again, as the ticket's stub: a dashed edge and the ID in full. */}
-      <div className="flex flex-col gap-4 rounded-lg border border-dashed p-4">
-        <TicketId id={issue.ticketId} size="md" transitionName={`ticket-${issue.ticketId}`} />
+      {/* Header card (spec §9.5): the category tile, the stamped ID, where it went, and how far along it is. */}
+      <div className="flex flex-col gap-5 panel p-5">
+        <div className="flex items-center gap-4">
+          <IconTile icon={category.Icon} tone={category.tone} size="lg" />
+          <TicketId id={issue.ticketId} size="md" transitionName={`ticket-${issue.ticketId}`} />
+        </div>
+        <Tracker status={issue.status} />
         <dl className="grid grid-cols-2 gap-4 text-sm">
           <div className="flex flex-col gap-1">
             <dt className="text-muted-foreground">{t("report.done.department")}</dt>
@@ -153,8 +154,8 @@ function TicketSkeleton() {
       <Skeleton className="h-5 w-24" />
       <Skeleton className="h-10 w-3/4" />
       <Skeleton className="h-6 w-48" />
-      <Skeleton className="h-28 w-full rounded-lg" />
-      <Skeleton className="h-64 w-full rounded-lg" />
+      <Skeleton className="h-44 w-full rounded-card" />
+      <Skeleton className="h-64 w-full rounded-card" />
     </div>
   );
 }

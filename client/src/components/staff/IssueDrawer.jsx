@@ -2,6 +2,8 @@ import { useState } from "react";
 import { IssueSla } from "@/components/issues/IssueCard";
 import { categoryLabel, nextStatuses, OPEN_STATUSES } from "@/components/issues/issueRules";
 import { PhotoGrid } from "@/components/issues/PhotoGrid";
+import { categoryOf } from "@/components/report/categories";
+import { IconTile } from "@/components/system/IconTile";
 import { StatusBadge } from "@/components/system/StatusBadge";
 import { TicketId } from "@/components/system/TicketId";
 import { Button } from "@/components/ui/button";
@@ -49,7 +51,14 @@ export function IssueDrawer({ issue, open, onOpenChange, onCloseAutoFocus }) {
   const meta = issue && (
     <div className="flex flex-col gap-2">
       {/* Small, so the issue's title above stays the first thing read. */}
-      <TicketId id={issue.ticketId} size="sm" />
+      <div className="flex items-center gap-3">
+        <IconTile
+          icon={categoryOf(issue.category).Icon}
+          tone={categoryOf(issue.category).tone}
+          size="sm"
+        />
+        <TicketId id={issue.ticketId} size="sm" />
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={issue.status} />
         <IssueSla issue={issue} />

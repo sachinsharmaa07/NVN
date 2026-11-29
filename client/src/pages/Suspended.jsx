@@ -23,6 +23,7 @@ export function Suspended() {
     <div className="mx-auto flex w-full max-w-6xl flex-col px-4 py-12 *:max-w-160 md:px-6 lg:px-8">
       <EmptyState
         icon={BanIcon}
+        tone="rose"
         titleAs="h1"
         title={t("auth.suspended.title")}
         hint={

@@ -92,6 +92,7 @@ export function ResolvePrompt({ issue }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         {!reopening && (
           <Button
+            variant="celebrate"
             onClick={() => send("confirm")}
             loading={mutation.isPending}
             disabled={mutation.isPending}
@@ -100,7 +101,7 @@ export function ResolvePrompt({ issue }) {
           </Button>
         )}
         <Button
-          variant="outline"
+          variant="secondary"
           onClick={() => (reopening ? send("reopen") : setReopening(true))}
           loading={reopening && mutation.isPending}
           disabled={mutation.isPending}

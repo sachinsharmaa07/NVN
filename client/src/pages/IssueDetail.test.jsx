@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { authState, fakeFetch, renderWithAuth } from "@/test/renderWithAuth";
 import { IssueDetail } from "./IssueDetail";
@@ -65,7 +65,14 @@ describe("Ticket page", () => {
   it("Confirm sends the version and shows the server's closed ticket", async () => {
     const spy = setup({ "/confirm": [200, { ...resolved, status: "closed", version: 4 }] });
     fireEvent.click(await screen.findByRole("button", { name: "Yes, it's fixed" }));
-    await waitFor(() => expect(screen.getAllByText("Closed").length).toBeGreaterThan(0));
+    // The tracker always lists a "Closed" stop; the current one only moves there once the server answers.
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole("list", { name: "Progress" })).getByRole("listitem", {
+          current: "step",
+        }),
+      ).toHaveTextContent("Closed"),
+    );
     expect(bodyOf(spy, "/confirm")).toEqual({ version: 3 });
     expectPromptFoldsAway();
   });

@@ -1,4 +1,6 @@
 import { Link } from "react-router";
+import { categoryOf } from "@/components/report/categories";
+import { IconTile } from "@/components/system/IconTile";
 import { SlaBadge } from "@/components/system/SlaBadge";
 import { StatusBadge } from "@/components/system/StatusBadge";
 import { TicketId } from "@/components/system/TicketId";
@@ -26,24 +28,24 @@ export function IssueCard({ issue }) {
   const to = `/issues/${issue.ticketId}`;
   const intent = useNavIntent(to);
   const open = OPEN_STATUSES.includes(issue.status);
+  const { Icon, tone } = categoryOf(issue.category);
   return (
     <Link
       to={to}
       {...intent}
       className={cn(
-        // before: a dashed rule inside the left edge, the counterfoil's stub line (as on the receipt and ticket).
-        "@container relative block panel p-4 pl-5 transition-colors duration-fast ease-standard hover:bg-accent/40",
-        "before:absolute before:inset-y-3 before:left-2 before:border-l-2 before:border-dashed before:border-border",
+        "@container flex items-start gap-4 panel p-4 transition-[background-color,box-shadow] duration-fast ease-standard hover:shadow-lift",
         focusRing,
       )}
     >
-      <div className="flex flex-col gap-2 @md:flex-row @md:items-start @md:justify-between @md:gap-4">
+      <IconTile icon={Icon} tone={tone} />
+      <div className="flex min-w-0 flex-1 flex-col gap-2 @md:flex-row @md:items-start @md:justify-between @md:gap-4">
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={issue.status} />
             <IssueSla issue={issue} />
           </div>
-          <p className="font-medium text-foreground">{issue.title}</p>
+          <p className="font-display text-h3 text-foreground">{issue.title}</p>
           {/* No Copy button here: the whole card is a link, and a button can't sit inside one. */}
           <TicketId
             id={issue.ticketId}

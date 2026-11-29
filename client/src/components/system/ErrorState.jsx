@@ -1,3 +1,4 @@
+import { Offline } from "@/components/system/illustrations";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n/t";
 import { cn } from "@/lib/utils";
@@ -27,10 +28,11 @@ export function ErrorState({
         className,
       )}
     >
-      <Title className="font-display text-h3 font-semibold text-foreground">{title}</Title>
+      {page && <Offline />}
+      <Title className="text-h3 text-foreground">{title}</Title>
       <p className="max-w-prose text-muted-foreground">{body}</p>
       {onRetry && (
-        <Button variant="outline" loading={retrying} onClick={onRetry}>
+        <Button variant="secondary" loading={retrying} onClick={onRetry}>
           {retrying ? t("system.error.retrying") : t("system.error.retry")}
         </Button>
       )}

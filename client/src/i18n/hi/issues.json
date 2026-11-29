@@ -31,5 +31,10 @@
   "issues.photos.afterPending": "काम पूरा होने पर जोड़ी जाएगी",
   "issues.mine.count.one": "{count} समस्या",
   "issues.mine.count.other": "{count} समस्याएँ",
-  "issues.mine.countMore": "{count}+ समस्याएँ"
+  "issues.mine.countMore": "{count}+ समस्याएँ",
+  "issues.filter.label": "दिखाएं",
+  "issues.filter.open": "खुली",
+  "issues.filter.fixed": "ठीक हुईं",
+  "issues.filter.all": "सभी",
+  "issues.filter.none": "यहाँ कुछ नहीं है। कोई और फ़िल्टर चुनें।"
 }

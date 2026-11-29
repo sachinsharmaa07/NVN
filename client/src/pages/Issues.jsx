@@ -1,4 +1,4 @@
-import { ClipboardListIcon } from "@/components/system/icons/ClipboardListIcon";
+import { EmptyIssues } from "@/components/system/illustrations";
 import { useState } from "react";
 import { Link } from "react-router";
 import { RequireAuth } from "@/components/auth/RequireAuth";
@@ -8,12 +8,24 @@ import { ErrorState } from "@/components/system/ErrorState";
 import { PageHeader } from "@/components/system/PageHeader";
 import { SkeletonList } from "@/components/system/SkeletonList";
 import { Button } from "@/components/ui/button";
+import { focusRing } from "@/components/nav/navStyles";
+import { cn } from "@/lib/utils";
+import { OPEN_STATUSES } from "@/components/issues/issueRules";
 import { useMyIssues } from "@/hooks/useIssues";
 import { t } from "@/i18n/t";
 import { plural } from "@/lib/plural";
 import { useClaimPagePrimary } from "@/hooks/usePagePrimary";
 
+// Open / Fixed / All (spec §9.4). shortcut: filters the pages already loaded, not the server; add a status
+// query to GET /api/issues/mine if people with more than 20 reports miss older ones.
+const FILTERS = {
+  open: (i) => OPEN_STATUSES.includes(i.status),
+  fixed: (i) => !OPEN_STATUSES.includes(i.status),
+  all: () => true,
+};
+
 function MyIssues() {
+  const [filter, setFilter] = useState("all");
   const query = useMyIssues();
   const [announcement, setAnnouncement] = useState("");
   const issues = query.data?.pages.flatMap((p) => p.items) ?? [];
@@ -32,7 +44,7 @@ function MyIssues() {
     body = (
       <SkeletonList
         count={4}
-        itemClassName="h-32 rounded-lg"
+        itemClassName="h-32 rounded-card"
         className="grid gap-3 md:grid-cols-2"
       />
     );
@@ -48,7 +60,7 @@ function MyIssues() {
   } else if (issues.length === 0) {
     body = (
       <EmptyState
-        icon={ClipboardListIcon}
+        illustration={<EmptyIssues />}
         title={t("shell.issues.emptyTitle")}
         hint={t("shell.issues.emptyHint")}
         action={
@@ -59,15 +71,44 @@ function MyIssues() {
       />
     );
   } else {
+    const shown = issues.filter(FILTERS[filter]);
     body = (
-      // fade-in: the cards take the skeleton's place in the same box, so nothing moves.
-      <ul className="fade-in grid gap-3 md:grid-cols-2">
-        {issues.map((issue) => (
-          <li key={issue.ticketId}>
-            <IssueCard issue={issue} />
-          </li>
-        ))}
-      </ul>
+      <div className="flex flex-col gap-4">
+        {/* A filter, not tabs (nothing to control): toggle buttons in the segmented style. */}
+        <div
+          role="group"
+          aria-label={t("issues.filter.label")}
+          className="inline-flex w-fit gap-1 rounded-full bg-secondary p-1"
+        >
+          {Object.keys(FILTERS).map((key) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={filter === key}
+              onClick={() => setFilter(key)}
+              className={cn(
+                "min-h-10 rounded-full px-4 font-semibold text-muted-foreground transition-colors duration-fast",
+                "aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-lift",
+                focusRing,
+              )}
+            >
+              {t(`issues.filter.${key}`)}
+            </button>
+          ))}
+        </div>
+        {shown.length === 0 ? (
+          <p className="text-muted-foreground">{t("issues.filter.none")}</p>
+        ) : (
+          // fade-in: the cards take the skeleton's place in the same box, so nothing moves.
+          <ul className="fade-in grid gap-3 md:grid-cols-2">
+            {shown.map((issue) => (
+              <li key={issue.ticketId}>
+                <IssueCard issue={issue} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     );
   }
 
@@ -90,7 +131,7 @@ function MyIssues() {
       {body}
       {query.hasNextPage && (
         <div className="flex justify-center">
-          <Button variant="outline" onClick={loadMore} loading={query.isFetchingNextPage}>
+          <Button variant="secondary" onClick={loadMore} loading={query.isFetchingNextPage}>
             {t("issues.mine.loadMore")}
           </Button>
         </div>

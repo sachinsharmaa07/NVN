@@ -19,3 +19,6 @@ export const CATEGORIES = [
   { value: "drainage", Icon: WavesIcon, label: "report.category.drainage", tone: "teal" },
   { value: "other", Icon: CircleHelpIcon, label: "report.category.other", tone: "violet" },
 ];
+
+/** The category for a stored value; anything unknown shows as "Something else". */
+export const categoryOf = (value) => CATEGORIES.find((c) => c.value === value) ?? CATEGORIES.at(-1);

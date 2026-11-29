@@ -3,9 +3,10 @@ import { ArrowLeftIcon } from "@/components/system/icons/ArrowLeftIcon";
 import { CheckIcon } from "@/components/system/icons/CheckIcon";
 import { HeartIcon } from "@/components/system/icons/HeartIcon";
 import { UserRoundIcon } from "@/components/system/icons/UserRoundIcon";
-import { CATEGORIES } from "@/components/report/categories";
+import { categoryOf } from "@/components/report/categories";
 import { ErrorState } from "@/components/system/ErrorState";
 import { IconTile } from "@/components/system/IconTile";
+import { Tracker } from "@/components/issues/Tracker";
 import { SlaBadge } from "@/components/system/SlaBadge";
 import { StatusBadge } from "@/components/system/StatusBadge";
 import { STATUS_META } from "@/components/system/statusMeta";
@@ -17,43 +18,6 @@ import { usePublicIssue } from "@/hooks/usePublicIssues";
 import { useSignInPrompt } from "@/hooks/useSignInPrompt";
 import { t } from "@/i18n/t";
 import { formatDate } from "@/lib/format";
-import { cn } from "@/lib/utils";
-
-const categoryOf = (value) => CATEGORIES.find((c) => c.value === value) ?? CATEGORIES.at(-1);
-// The five stops of the tracker (spec §9.5); reopened counts as working again.
-const STOPS = ["submitted", "assigned", "in_progress", "resolved", "closed"];
-const stageOf = (status) => (status === "reopened" ? 2 : Math.max(0, STOPS.indexOf(status)));
-
-function Tracker({ status }) {
-  const stage = stageOf(status);
-  return (
-    <ol className="grid grid-cols-5 gap-1" aria-label={t("landing.track.progress")}>
-      {STOPS.map((s, i) => (
-        <li
-          key={s}
-          aria-current={i === stage ? "step" : undefined}
-          className={cn(
-            "flex flex-col items-center gap-1 text-center text-xs font-semibold",
-            i <= stage ? "text-foreground" : "text-muted-foreground",
-          )}
-        >
-          <span
-            aria-hidden="true"
-            className={cn(
-              "h-1.5 w-full rounded-full",
-              i < stage || (i === stage && status !== "in_progress" && i > 0)
-                ? "bg-cat-garbage"
-                : i === stage
-                  ? "bg-cat-water"
-                  : "bg-secondary",
-            )}
-          />
-          {t(`landing.track.stop.${s === "in_progress" ? "inProgress" : s}`)}
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 function SupportButton({ issue }) {
   const api = useApi();

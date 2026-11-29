@@ -60,7 +60,13 @@ export function ChatPanel({ signedIn = true }) {
         {messages.length === 0 && (
           <div className="flex flex-wrap gap-2">
             {SUGGESTIONS.filter((key) => signedIn || key !== "chat.suggestMine").map((key) => (
-              <Button key={key} variant="secondary" size="sm" onClick={() => send(t(key))}>
+              <Button
+                key={key}
+                variant="tonal"
+                size="sm"
+                className="rounded-full"
+                onClick={() => send(t(key))}
+              >
                 {t(key)}
               </Button>
             ))}
@@ -71,10 +77,10 @@ export function ChatPanel({ signedIn = true }) {
             key={i}
             className={cn(
               // Messages-style bubbles: yours in the accent on the right, Nivaran's in grey on the left.
-              "max-w-[85%] rounded-[18px] px-3.5 py-2 fade-in-fast",
+              "max-w-5/6 rounded-card px-4 py-2.5 fade-in-fast",
               m.from === "you"
-                ? "self-end rounded-br-[6px] bg-primary text-primary-foreground"
-                : "self-start rounded-bl-[6px] bg-secondary",
+                ? "self-end rounded-br-chip bg-primary text-primary-foreground"
+                : "self-start rounded-bl-chip bg-secondary",
             )}
           >
             <span className="sr-only">{t(m.from === "you" ? "chat.you" : "chat.bot")}: </span>
@@ -86,8 +92,17 @@ export function ChatPanel({ signedIn = true }) {
           </div>
         ))}
         {ask.isPending && (
-          <p className="self-start text-sm text-muted-foreground motion-safe:animate-pulse">
-            {t("chat.thinking")}
+          // Three dots in a Nivaran bubble (spec §9.12); the words stay for screen readers.
+          <p className="flex gap-1 self-start rounded-card rounded-bl-chip bg-secondary px-4 py-3.5">
+            <span className="sr-only">{t("chat.thinking")}</span>
+            {[0, 1, 2].map((i) => (
+              <span
+                key={i}
+                aria-hidden="true"
+                style={{ animationDelay: `${i * 150}ms` }}
+                className="size-2 rounded-full bg-muted-foreground motion-safe:animate-bounce"
+              />
+            ))}
           </p>
         )}
         <div ref={endRef} />
@@ -114,11 +129,12 @@ export function ChatPanel({ signedIn = true }) {
                 send(text);
               }
             }}
-            className="min-h-11 resize-none"
+            className="min-h-13 resize-none"
           />
           <Button
             type="submit"
             size="icon"
+            variant={text.trim() ? "default" : "tonal"}
             aria-label={t("chat.send")}
             disabled={!text.trim() || ask.isPending}
           >

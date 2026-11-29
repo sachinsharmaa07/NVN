@@ -1,4 +1,4 @@
-import { SearchXIcon } from "@/components/system/icons/SearchXIcon";
+import { NotFoundArt } from "@/components/system/illustrations";
 import { Link } from "react-router";
 import { EmptyState } from "@/components/system/EmptyState";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ export function NotFound() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 *:max-w-160 md:px-6 md:py-12 lg:px-8">
       <EmptyState
-        icon={SearchXIcon}
+        illustration={<NotFoundArt />}
         titleAs="h1"
         title={t("shell.notFound.emptyTitle")}
         hint={t("shell.notFound.emptyHint")}

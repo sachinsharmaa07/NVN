@@ -1,3 +1,4 @@
+import { IconTile } from "@/components/system/IconTile";
 import { cn } from "@/lib/utils";
 
 /**
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 export function EmptyState({
   variant = "page",
   icon: Icon,
+  tone = "slate",
   illustration,
   title,
   hint,
@@ -38,14 +40,9 @@ export function EmptyState({
         className,
       )}
     >
-      {illustration ??
-        (Icon && (
-          <span className="flex size-12 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-            <Icon aria-hidden="true" className="size-6" />
-          </span>
-        ))}
+      {illustration ?? (Icon && <IconTile icon={Icon} tone={tone} size="lg" />)}
       <div className="flex flex-col gap-2">
-        <Title className="font-display text-xl font-semibold text-foreground">{title}</Title>
+        <Title className="text-h2 text-foreground">{title}</Title>
         {hint && <p className="text-muted-foreground">{hint}</p>}
       </div>
       {action && <div className="flex flex-wrap justify-center gap-2">{action}</div>}

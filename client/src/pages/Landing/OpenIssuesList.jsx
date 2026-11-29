@@ -1,4 +1,4 @@
-import { CATEGORIES } from "@/components/report/categories";
+import { categoryOf } from "@/components/report/categories";
 import { ErrorState } from "@/components/system/ErrorState";
 import { IconTile } from "@/components/system/IconTile";
 import { SkeletonList } from "@/components/system/SkeletonList";
@@ -7,8 +7,6 @@ import { Button } from "@/components/ui/button";
 import { t } from "@/i18n/t";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-
-const categoryOf = (value) => CATEGORIES.find((c) => c.value === value) ?? CATEGORIES.at(-1);
 
 /** One open issue as a card (spec §7.4); choosing it opens the track view and moves the map. */
 function Row({ issue, pin, onSelect }) {

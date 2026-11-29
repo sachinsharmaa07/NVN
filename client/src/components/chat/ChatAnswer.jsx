@@ -9,7 +9,7 @@ const CLOSED = ["resolved", "closed", "rejected"];
 /** A ticket answered from the database: badge, title, department and the date it is due. */
 function TicketCard({ ticket, linkable }) {
   return (
-    <li className="flex flex-col gap-1.5 rounded-md border bg-card p-3">
+    <li className="flex flex-col gap-1.5 rounded-input border bg-card p-3">
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={ticket.status} />
         <span className="font-stamp text-sm tracking-wide tabular-nums">{ticket.ticketId}</span>

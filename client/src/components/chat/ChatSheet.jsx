@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "react-router";
+import { IconTile } from "@/components/system/IconTile";
+import { SparklesIcon } from "@/components/system/icons/SparklesIcon";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -32,20 +34,23 @@ export default function ChatSheet({ trigger, defaultOpen }) {
       {/* Bottom sheet on phones (no Vaul drawer yet), side panel on desktop. */}
       <SheetContent
         side={isDesktop ? "right" : "bottom"}
-        // Desktop: a floating window above the bubble, like a Mac popover; phones: a bottom sheet.
+        // Spec §9.12. Desktop: a 400x600 floating panel above the button (capped to the screen); phones: full screen.
         className={cn(
           "flex flex-col gap-0 overflow-hidden",
           isDesktop
-            ? "inset-y-auto top-auto right-5 bottom-20 h-[min(40rem,calc(100dvh-7rem))] w-[24rem] rounded-xl border-0 sm:max-w-[24rem]"
-            : "h-[85dvh] rounded-t-xl",
+            ? "inset-y-auto top-auto right-5 bottom-24 h-150 max-h-[calc(100dvh-8rem)] w-100 rounded-sheet border-0 shadow-float sm:max-w-100"
+            : "h-dvh rounded-none",
         )}
         style={isDesktop ? undefined : { paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <SheetHeader className="mb-3 border-b pr-12 vibrancy-bar">
-          <SheetTitle className="text-base">{t("chat.title")}</SheetTitle>
-          <SheetDescription className="max-w-prose text-sm">
-            {t(signedIn ? "chat.intro" : "chat.introGuest")}
-          </SheetDescription>
+        <SheetHeader className="mb-3 flex-row items-center gap-3 border-b pr-12">
+          <IconTile icon={SparklesIcon} tone="violet" size="sm" />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <SheetTitle className="text-h3">{t("chat.title")}</SheetTitle>
+            <SheetDescription className="max-w-prose text-sm">
+              {t(signedIn ? "chat.intro" : "chat.introGuest")}
+            </SheetDescription>
+          </div>
         </SheetHeader>
         {/* Everyone can ask general questions (POST /api/help); tickets need sign-in. */}
         <ChatPanel signedIn={signedIn} />

@@ -1,4 +1,4 @@
-import { ShieldAlertIcon } from "@/components/system/icons/ShieldAlertIcon";
+import { LockIcon } from "@/components/system/icons/LockIcon";
 import { useEffect } from "react";
 import { Link } from "react-router";
 import { EmptyState } from "@/components/system/EmptyState";
@@ -14,7 +14,8 @@ export function ForbiddenView() {
   return (
     <div className="mx-auto flex w-full max-w-160 flex-col px-4 py-12 md:px-6 lg:px-8">
       <EmptyState
-        icon={ShieldAlertIcon}
+        icon={LockIcon}
+        tone="amber"
         titleAs="h1"
         title={t("auth.forbidden.title")}
         hint={t("auth.forbidden.hint")}
