@@ -30,13 +30,26 @@ export async function listMine(actor, { cursor, limit }) {
  * { pincode, status, createdAt, _id }. Without: GET /api/open-issues, the whole country, index
  * { status, createdAt, _id }, so Home's map has pins before anyone types a pincode.
  */
-export async function listOpenByPincode(pincode, { cursor, limit, category }) {
+export async function listOpenByPincode(pincode, { cursor, limit, category, bbox }) {
   if (pincode && !(await Pincode.exists({ pin: pincode }))) {
     throw new AppError("PINCODE_NOT_FOUND", 404, "We don't know this pincode.");
   }
   const filter = { status: trusted({ $in: OPEN_STATUSES }), publicHidden: trusted({ $ne: true }) };
   if (pincode) filter.pincode = pincode;
   if (category) filter.category = category;
+  if (bbox) {
+    const [w, s, e, n] = bbox;
+    const ring = [
+      [w, s],
+      [e, s],
+      [e, n],
+      [w, n],
+      [w, s],
+    ];
+    filter.location = trusted({
+      $geoWithin: { $geometry: { type: "Polygon", coordinates: [ring] } },
+    });
+  }
   if (cursor) Object.assign(filter, olderThan(decodeCursor(cursor)));
   const rows = await Issue.find(filter)
     .sort({ createdAt: -1, _id: -1 })

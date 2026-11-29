@@ -1,14 +1,16 @@
 // Public pincode routes (no sign-in): the report wizard looks up and checks a pin before the user signs in.
 import { Router } from "express";
 import { validate } from "../middleware/validate.js";
+import { none } from "../validators/me.js";
 import { ipRateLimit } from "../middleware/userRateLimit.js";
 import {
   checkPoint,
+  locate,
   lookup,
   openIssues,
   openIssuesNational,
 } from "../controllers/pincodeController.js";
-import { publicIssuesQuery } from "../validators/issues.js";
+import { openIssuesQuery, publicIssuesQuery } from "../validators/issues.js";
 import { checkPointBody, lookupParams, pinParams } from "../validators/pincodes.js";
 
 export const pincodeRoutes = Router();
@@ -19,6 +21,9 @@ export const openIssueRoutes = Router();
 const checkLimit = ipRateLimit({ windowMs: 60_000, limit: 60 });
 // One lookup per typed pincode; 30 per minute stops someone walking the whole directory quickly.
 const lookupLimit = ipRateLimit({ windowMs: 60_000, limit: 30 });
+
+// m5 step 09: POST so coordinates never sit in a URL or an access log. Before "/:pin".
+pincodeRoutes.post("/locate", checkLimit, validate({ body: checkPointBody, query: none }), locate);
 
 pincodeRoutes.get("/:pin", lookupLimit, validate({ params: lookupParams }), lookup);
 
@@ -37,4 +42,4 @@ pincodeRoutes.post(
   checkPoint,
 );
 
-openIssueRoutes.get("/", checkLimit, validate({ query: publicIssuesQuery }), openIssuesNational);
+openIssueRoutes.get("/", checkLimit, validate({ query: openIssuesQuery }), openIssuesNational);

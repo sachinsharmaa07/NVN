@@ -137,6 +137,7 @@ describe("route inventory", () => {
   // Public POSTs that only read (a body carries the input, nothing is written). Each one is named here on purpose.
   const PUBLIC_READ_POSTS = [
     "POST /api/pincodes/:pin/check-point",
+    "POST /api/pincodes/locate", // a spot to a pincode; stores and logs nothing (m5 step 09)
     "POST /api/help", // asks Gemini, stores nothing
   ];
   // Public writes, each IP rate-limited and idempotent. Named here on purpose.

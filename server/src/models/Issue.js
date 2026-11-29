@@ -119,6 +119,7 @@ issueSchema.index({ location: "2dsphere" });
 issueSchema.index({ reporterId: 1, createdAt: -1 }); // "my issues"
 issueSchema.index({ pincode: 1, status: 1, createdAt: -1, _id: -1 }); // public open issues (M4-PUB)
 issueSchema.index({ status: 1, createdAt: -1, _id: -1 }); // public open issues, national (M4-PUB)
+issueSchema.index({ location: "2dsphere", status: 1 }); // public open issues in the map's box (m5 step 09)
 issueSchema.index({ cityId: 1, queue: 1, status: 1, createdAt: -1 }); // staff queues (M1)
 // M2 staff queue, sorted by due date: by department (staff, dept_head) or by city (city_admin).
 issueSchema.index({ departmentId: 1, expectedBy: 1, createdAt: 1, _id: 1 });

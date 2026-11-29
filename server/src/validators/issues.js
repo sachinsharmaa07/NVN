@@ -44,6 +44,25 @@ export const publicIssuesQuery = z
   .object({ ...page, category: z.enum(CATEGORIES).optional() })
   .strict();
 
+// GET /api/open-issues: optionally only the map's visible box, "minLng,minLat,maxLng,maxLat" (m5 step 09).
+const bbox = z
+  .string()
+  .max(120)
+  .transform((v) => v.split(",").map(Number))
+  .refine(
+    ([w, s, e, n, ...rest]) =>
+      rest.length === 0 &&
+      [w, s, e, n].every(Number.isFinite) &&
+      w >= -180 &&
+      e <= 180 &&
+      s >= -90 &&
+      n <= 90 &&
+      w < e &&
+      s < n,
+    "bbox is minLng,minLat,maxLng,maxLat",
+  );
+export const openIssuesQuery = publicIssuesQuery.extend({ bbox: bbox.optional() }).strict();
+
 // GET /api/staff/issues
 export const staffQueueQuery = z
   .object({

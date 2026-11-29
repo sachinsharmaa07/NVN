@@ -1,5 +1,5 @@
 import { listOpenByPincode } from "../services/issueQueryService.js";
-import { checkPoint as check, lookupPincode } from "../services/pincodeService.js";
+import { checkPoint as check, locateByPoint, lookupPincode } from "../services/pincodeService.js";
 
 export async function checkPoint(req, res) {
   res.json(await check(req.valid.params.pin, req.valid.body));
@@ -24,4 +24,9 @@ export async function openIssuesNational(req, res) {
   const page = await listOpenByPincode(null, req.valid.query);
   res.set("Cache-Control", "public, max-age=60");
   res.json(page);
+}
+
+export async function locate(req, res) {
+  res.set("Cache-Control", "no-store"); // coordinates in, never cached anywhere
+  res.json(await locateByPoint(req.valid.body));
 }

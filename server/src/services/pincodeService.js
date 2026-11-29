@@ -72,3 +72,40 @@ export async function lookupPincode(pin) {
     served: servesReports(row.isServed, row.cityId),
   };
 }
+
+/**
+ * POST /api/pincodes/locate { lat, lng } (m5 step 09, location-first reporting): which pincode is this spot in?
+ * A polygon that contains it wins; else the nearest centroid whose radius covers it (rule M1-7); else 404.
+ * The coordinates are never stored or logged.
+ */
+export async function locateByPoint({ lat, lng }) {
+  const geometry = { type: "Point", coordinates: [lng, lat] };
+  const fields = "pin district state cityId isServed centroid radiusM";
+  let row = await Pincode.findOne({
+    boundary: mongoose.trusted({ $geoIntersects: { $geometry: geometry } }),
+  })
+    .select(fields)
+    .populate("cityId", "status")
+    .lean();
+  let precision = "exact";
+  if (!row) {
+    precision = "approx";
+    const near = await Pincode.find({
+      centroid: mongoose.trusted({ $nearSphere: { $geometry: geometry, $maxDistance: 25000 } }),
+    })
+      .select(fields)
+      .populate("cityId", "status")
+      .limit(5)
+      .lean();
+    row = near.find((p) => distanceM(p.centroid.coordinates, [lng, lat]) <= p.radiusM);
+  }
+  if (!row)
+    throw new AppError("PINCODE_NOT_FOUND", 404, "We don't have a pincode for this spot yet.");
+  return {
+    pin: row.pin,
+    served: servesReports(row.isServed, row.cityId),
+    district: row.district,
+    state: row.state,
+    precision,
+  };
+}
