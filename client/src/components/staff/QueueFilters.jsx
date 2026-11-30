@@ -6,7 +6,8 @@ import { t } from "@/i18n/t";
 import { QUEUE_FILTER_KEYS } from "./queueFilterKeys";
 
 /**
- * Status, SLA, category and (for people who assign work: dept_head and up) Department / Triage queue.
+ * Status, SLA, category, owner (M6-ASSIGNEE: Assigned to me / Unassigned) and (for people who assign
+ * work: dept_head and up) Department / Triage queue.
  * Values live in the URL; the page passes them in (`filters`) and gets `onChange(patch)` back.
  */
 export function QueueFilters({ filters, onChange }) {
@@ -29,6 +30,15 @@ export function QueueFilters({ filters, onChange }) {
       label: t("staff.filter.category"),
       allLabel: t("staff.filter.any"),
       options: CATEGORIES.map((c) => [c.value, t(c.label)]),
+    },
+    can("issue:update_status") && {
+      key: "assignee",
+      label: t("staff.filter.owner"),
+      allLabel: t("staff.filter.anyone"),
+      options: [
+        ["me", t("staff.filter.ownerMe")],
+        ["none", t("staff.filter.ownerNone")],
+      ],
     },
     can("issue:assign") && {
       key: "queue",

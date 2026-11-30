@@ -23,7 +23,16 @@ import { t } from "@/i18n/t";
  * Each sends the issue's `version`, waits for the server (never optimistic), then calls onDone.
  * A 409 is toasted and the queue refetched by useStaffAction; the message also stays here, announced.
  */
-function Panel({ title, onBack, onSubmit, canSubmit, pending, submitLabel, error, children }) {
+export function Panel({
+  title,
+  onBack,
+  onSubmit,
+  canSubmit,
+  pending,
+  submitLabel,
+  error,
+  children,
+}) {
   return (
     <form
       className="flex flex-col gap-4"

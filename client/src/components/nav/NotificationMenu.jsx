@@ -17,8 +17,9 @@ const textOf = (n) =>
     ticket: n.ticketId,
     status: STATUS_META[n.status] ? t(STATUS_META[n.status].labelKey) : "",
   });
-// SLA alerts go to staff, who work from the queue; the rest are about a resident's own ticket.
-const linkOf = (n) => (n.type.startsWith("sla_") ? "/staff" : `/issues/${n.ticketId}`);
+// SLA alerts and "you own this" go to staff, who work from the queue; the rest are a resident's own ticket.
+const toQueue = (type) => type.startsWith("sla_") || type === "issue_assigned_to_you";
+const linkOf = (n) => (toQueue(n.type) ? "/staff" : `/issues/${n.ticketId}`);
 
 /** The notifications menu, loaded lazily by NotificationBell (components/system/LazyMenu.jsx). */
 export default function NotificationMenu({ trigger, defaultOpen }) {

@@ -33,6 +33,12 @@ export function DrawerSections({ issue, onPanel }) {
             <dd className="tabular-nums">{formatDateTime(issue.expectedBy)}</dd>
             <dt className="text-muted-foreground">{t("staff.detail.pincode")}</dt>
             <dd className="tabular-nums">{issue.pincode}</dd>
+            {issue.queue === "department" && (
+              <>
+                <dt className="text-muted-foreground">{t("staff.col.owner")}</dt>
+                <dd>{issue.assignee?.name ?? t("staff.owner.none")}</dd>
+              </>
+            )}
             {issue.onHold && (
               <>
                 <dt className="text-muted-foreground">{t("issues.detail.paused")}</dt>
@@ -71,11 +77,16 @@ function Actions({ issue, onPanel }) {
   const { user } = useAuth();
   const can = useCan();
   const resume = useStaffSubmit(issue, () => {});
+  const take = useStaffSubmit(issue, () => {});
   const isHead = canHoldIssues(user);
   const options = can("issue:update_status") ? nextStatuses(issue, user.role) : [];
   const next = options.find((s) => s !== "rejected");
   const canAssign = can("issue:assign") && issue.queue === "triage" && !issue.onHold;
   const canHold = isHead && !issue.onHold && OPEN_STATUSES.includes(issue.status);
+  // M6-ASSIGNEE: department issues that aren't finished can have an owner.
+  const ownable = issue.queue === "department" && !["closed", "rejected"].includes(issue.status);
+  const canTake = ownable && user.role === "staff" && !issue.assignee;
+  const canSetOwner = ownable && can("issue:assign");
 
   return (
     <div className="flex flex-col gap-3 border-t pt-4">
@@ -93,6 +104,21 @@ function Actions({ issue, onPanel }) {
         {canAssign && (
           <Button variant={next ? "secondary" : "default"} onClick={() => onPanel("assign")}>
             {t("staff.action.assign")}
+          </Button>
+        )}
+        {canTake && (
+          <Button
+            variant="secondary"
+            loading={take.pending}
+            disabled={take.pending}
+            onClick={() => take.submit("assignee", { assigneeId: user.id }, t("staff.owner.taken"))}
+          >
+            {t("staff.owner.take")}
+          </Button>
+        )}
+        {canSetOwner && (
+          <Button variant="secondary" onClick={() => onPanel("owner")}>
+            {t(issue.assignee ? "staff.owner.change" : "staff.owner.set")}
           </Button>
         )}
         {canHold && (
@@ -117,7 +143,7 @@ function Actions({ issue, onPanel }) {
         )}
       </div>
       <p role="status" aria-live="polite" className="text-sm text-destructive empty:hidden">
-        {resume.error}
+        {resume.error || take.error}
       </p>
     </div>
   );

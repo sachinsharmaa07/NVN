@@ -3,6 +3,7 @@ import {
   keepPreviousData,
   useInfiniteQuery,
   useMutation,
+  useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
 import { useState } from "react";
@@ -14,9 +15,12 @@ import { t } from "@/i18n/t";
 export const STAFF_KEY = ["staff", "issues"];
 
 /** Staff queue query options, shared by the hook and the nav prefetch (default filters there). */
-export const staffQueueQuery = (api, { status = "", sla = "", category = "", queue = "" } = {}) =>
+export const staffQueueQuery = (
+  api,
+  { status = "", sla = "", category = "", queue = "", assignee = "" } = {},
+) =>
   infiniteQueryOptions({
-    queryKey: [...STAFF_KEY, { status, sla, category, queue }],
+    queryKey: [...STAFF_KEY, { status, sla, category, queue, assignee }],
     initialPageParam: "",
     queryFn: ({ pageParam, signal }) => {
       const params = new URLSearchParams({ limit: "25" });
@@ -24,6 +28,7 @@ export const staffQueueQuery = (api, { status = "", sla = "", category = "", que
       if (sla) params.set("sla", sla);
       if (category) params.set("category", category);
       if (queue) params.set("queue", queue);
+      if (assignee) params.set("assignee", assignee);
       if (pageParam) params.set("cursor", pageParam);
       return api(`/api/staff/issues?${params}`, { signal });
     },
@@ -41,7 +46,8 @@ export function useStaffIssues(filters) {
 }
 
 /**
- * One staff write on an issue: { ticketId, action: "status" | "assign" | "hold" | "resume", body }.
+ * One staff write on an issue: { ticketId, action: "status" | "assign" | "assignee" | "hold" | "resume",
+ * body }.
  * `body` already carries the issue's `version`. Never optimistic: success toasts `done` and refetches the
  * queue; a 409 says someone else got there first and refetches too, so the drawer shows the new version.
  */
@@ -52,7 +58,7 @@ export function useStaffAction() {
   return useMutation({
     mutationFn: ({ ticketId, action, body }) =>
       api(`/api/issues/${ticketId}/${action}`, {
-        method: action === "status" || action === "assign" ? "PATCH" : "POST",
+        method: ["status", "assign", "assignee"].includes(action) ? "PATCH" : "POST",
         body,
       }),
     onSuccess: (_issue, { done }) => {
@@ -82,4 +88,16 @@ export function useStaffSubmit(issue, onDone) {
     }
   }
   return { submit, error, pending: mutation.isPending };
+}
+
+/** The owner picker (M6-ASSIGNEE): active staff and dept heads of the issue's department. */
+export function useStaffMembers(departmentId) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ["staff", "members", departmentId],
+    enabled: Boolean(departmentId),
+    staleTime: 5 * 60_000,
+    queryFn: async ({ signal }) =>
+      (await api(`/api/staff/members?departmentId=${departmentId}`, { signal })).items,
+  });
 }

@@ -35,6 +35,11 @@ export function QueueCard({ issue, selected, onOpen }) {
         <TicketId id={issue.ticketId} size="sm" copyable={false} />
         <span>{issue.pincode}</span>
       </span>
+      {issue.assignee && (
+        <span className="text-sm text-muted-foreground">
+          {t("staff.owner.label", { name: issue.assignee.name })}
+        </span>
+      )}
       <span className="flex w-full flex-col text-sm @sm:flex-row @sm:justify-between">
         <span className="tabular-nums">
           {t("issues.expectedBy", { date: formatDateTime(issue.expectedBy) })}

@@ -1,4 +1,4 @@
-// The staff queue as a ledger (UI.md §5.1): six columns on a laptop, cards on a phone, filters that never
+// The staff queue as a ledger (UI.md §5.1): seven columns on a laptop, cards on a phone, filters that never
 // blank the list, and a drawer that gives focus back to the row it came from.
 import { STAFF_ME, STAFF_ROW, expect, test } from "./fixtures.js";
 
@@ -8,13 +8,14 @@ test.beforeEach(({ api }) => {
 
 const rowButton = (page) => page.getByRole("button", { name: new RegExp(STAFF_ROW.title) }).first();
 
-test("at 1440 the queue is a table with six columns", async ({ page }) => {
+test("at 1440 the queue is a table with seven columns", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/staff");
   await expect(page.getByRole("columnheader")).toHaveText([
     "Issue",
     "Status",
     "Category",
+    "Owner",
     "Pincode",
     "SLA due",
     "Reported",
@@ -95,4 +96,41 @@ test("J and K move between rows and Enter opens the focused one", async ({ page,
   await expect(rows.nth(0)).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: STAFF_ROW.title })).toBeVisible();
+});
+
+test("staff take an issue, then Assigned to me asks the server for their own (M6-ASSIGNEE)", async ({
+  page,
+  api,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const owned = {
+    ...STAFF_ROW,
+    version: STAFF_ROW.version + 1,
+    assignee: { id: STAFF_ME.id, name: STAFF_ME.name },
+  };
+  api.answers.writes.assignee = [200, owned];
+  await page.goto("/staff");
+  await rowButton(page).click();
+  const drawer = page.getByRole("dialog", { name: STAFF_ROW.title });
+  await expect(drawer.getByText("Nobody yet")).toBeVisible();
+
+  api.answers.staffIssues = [200, { items: [owned], nextCursor: null }];
+  await drawer.getByRole("button", { name: "Take this" }).click();
+  await expect(page.getByText("It's yours now.")).toBeVisible();
+  const sent = api.requests.findLast((r) => r.method === "PATCH" && r.url.endsWith("/assignee"));
+  expect(JSON.parse(sent.body)).toEqual({ assigneeId: STAFF_ME.id, version: STAFF_ROW.version });
+  await expect(drawer.getByRole("button", { name: "Take this" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("combobox", { name: "Owner" }).click();
+  await page.getByRole("option", { name: "Assigned to me" }).click();
+  await expect(page).toHaveURL(/assignee=me/);
+  await expect
+    .poll(() =>
+      api.requests.some(
+        (r) => r.url.includes("/api/staff/issues?") && r.url.includes("assignee=me"),
+      ),
+    )
+    .toBe(true);
+  await expect(page.getByRole("cell", { name: STAFF_ME.name })).toBeVisible();
 });

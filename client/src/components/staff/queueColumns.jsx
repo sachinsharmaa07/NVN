@@ -24,6 +24,15 @@ export function dueIn(issue, now = Date.now()) {
   return left >= 0 ? t("staff.due.in", { span }) : t("staff.due.overdue", { span });
 }
 
+/** The owner's name, or a muted "Nobody yet" (M6-ASSIGNEE). */
+function ownerCell(issue) {
+  return issue.assignee ? (
+    issue.assignee.name
+  ) : (
+    <span className="text-muted-foreground">{t("staff.owner.none")}</span>
+  );
+}
+
 // A plain function, not a component: this file exports only functions (see above).
 function dueCell(issue) {
   const rel = dueIn(issue);
@@ -71,6 +80,7 @@ export function queueColumns(onOpen) {
       ),
     },
     { key: "category", header: t("staff.col.category"), cell: (i) => categoryLabel(i.category) },
+    { key: "owner", header: t("staff.col.owner"), cell: ownerCell },
     {
       key: "pincode",
       header: t("staff.col.pincode"),

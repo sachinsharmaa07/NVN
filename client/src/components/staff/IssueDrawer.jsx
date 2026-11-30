@@ -21,6 +21,7 @@ import {
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { AssignPanel, HoldPanel, StatusPanel, VisibilityPanel } from "./ActionPanels";
 import { DrawerSections } from "./DrawerSections";
+import { OwnerPanel } from "./OwnerPanel";
 
 /*
  * Issue quick view for staff (UI.md 6): a Sheet from the right on desktop, a bottom Drawer on phones.
@@ -69,6 +70,7 @@ export function IssueDrawer({ issue, open, onOpenChange, onCloseAutoFocus }) {
       {panel === "assign" && <AssignPanel issue={issue} onDone={back} />}
       {panel === "hold" && <HoldPanel issue={issue} onDone={back} />}
       {panel === "visibility" && <VisibilityPanel issue={issue} onDone={back} />}
+      {panel === "owner" && <OwnerPanel issue={issue} onDone={back} />}
     </div>
   );
 

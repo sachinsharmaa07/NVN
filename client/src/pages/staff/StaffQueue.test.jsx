@@ -83,4 +83,61 @@ describe("Staff queue", () => {
       ),
     );
   });
+
+  it("staff take an unowned issue: the write sends their id and the version", async () => {
+    const spy = setup({ "/assignee": [200, { ...row, version: 3 }] });
+    fireEvent.click(await screen.findByRole("button", { name: /Deep pothole/ }));
+    expect(screen.getByText("Nobody yet")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Set owner" })).toBeNull(); // staff can't pick others
+    fireEvent.click(screen.getByRole("button", { name: "Take this" }));
+    await waitFor(() => {
+      const call = spy.mock.calls.find(([u]) => String(u).includes("/assignee"));
+      expect(call[1].method).toBe("PATCH");
+      expect(JSON.parse(call[1].body)).toEqual({ assigneeId: "u9", version: 2 });
+    });
+  });
+
+  it("an owned issue shows its owner on the card and in the drawer, and no Take this", async () => {
+    setup({
+      "/api/staff/issues": [
+        200,
+        { items: [{ ...row, assignee: { id: "u7", name: "Asha Rao" } }], nextCursor: null },
+      ],
+    });
+    expect(await screen.findByText("Owner: Asha Rao")).toBeInTheDocument(); // the phone card
+    fireEvent.click(screen.getByRole("button", { name: /Deep pothole/ }));
+    expect(await screen.findByText("Asha Rao", { selector: "dd" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Take this" })).toBeNull();
+  });
+
+  it("a dept head changes the owner from the department's people", async () => {
+    const head = { ...staff, id: "u5", role: "dept_head" };
+    const fetchSpy = fakeFetch({
+      "/api/staff/issues": [200, { items: [row], nextCursor: null }],
+      "/api/staff/members": [200, { items: [{ id: "u9", name: "Dev Singh", role: "staff" }] }],
+      "/assignee": [200, { ...row, version: 3 }],
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    renderWithAuth(<StaffQueue />, {
+      auth: authState("verified", { user: head, level: 4 }),
+      path: "/staff",
+      routePath: "/staff",
+    });
+    fireEvent.click(await screen.findByRole("button", { name: /Deep pothole/ }));
+    expect(screen.queryByRole("button", { name: "Take this" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Set owner" }));
+    const pick = await screen.findByLabelText("Owner");
+    await waitFor(() =>
+      expect(
+        fetchSpy.mock.calls.some(([u]) => String(u).includes("/api/staff/members?departmentId=d1")),
+      ).toBe(true),
+    );
+    fireEvent.keyDown(pick, { key: "Enter" });
+    fireEvent.click(await screen.findByRole("option", { name: "Dev Singh (Staff)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save owner" }));
+    await waitFor(() => {
+      const call = fetchSpy.mock.calls.find(([u]) => String(u).includes("/assignee"));
+      expect(JSON.parse(call[1].body)).toEqual({ assigneeId: "u9", version: 2 });
+    });
+  });
 });
