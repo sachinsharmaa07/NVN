@@ -15,6 +15,7 @@ import { inviteRoutes } from "./inviteRoutes.js";
 import { issueRoutes } from "./issueRoutes.js";
 import { meRoutes } from "./meRoutes.js";
 import { notificationRoutes } from "./notificationRoutes.js";
+import { overviewRoutes } from "./overviewRoutes.js";
 import { openIssueRoutes, pincodeRoutes } from "./pincodeRoutes.js";
 import { staffRoutes } from "./staffRoutes.js";
 import { statsRoutes } from "./statsRoutes.js";
@@ -32,6 +33,7 @@ apiRoutes.use("/admin/cities", cityAdminRoutes);
 apiRoutes.use("/admin/departments", departmentAdminRoutes);
 apiRoutes.use("/admin/waitlist", adminWaitlistRoutes);
 apiRoutes.use("/admin/invites", inviteRoutes); // M6-INVITE
+apiRoutes.use("/admin/overview", overviewRoutes); // M6-HOME
 apiRoutes.use("/pincodes", pincodeRoutes); // public
 apiRoutes.use("/open-issues", openIssueRoutes); // public
 apiRoutes.use("/waitlist", waitlistRoutes); // public

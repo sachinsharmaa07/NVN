@@ -52,6 +52,7 @@ const { adminWaitlistRoutes, cityAdminRoutes } =
   await import("../../src/routes/cityAdminRoutes.js");
 const { departmentAdminRoutes } = await import("../../src/routes/departmentAdminRoutes.js");
 const { inviteRoutes } = await import("../../src/routes/inviteRoutes.js");
+const { overviewRoutes } = await import("../../src/routes/overviewRoutes.js");
 const { blogRoutes, blogAdminRoutes } = await import("../../src/routes/blogRoutes.js");
 const { authenticate } = await import("../../src/middleware/auth.js");
 const { loadUser, requireActive, requireVerifiedEmail } =
@@ -84,6 +85,7 @@ const MOUNTS = [
   { prefix: "/admin/cities", router: cityAdminRoutes },
   { prefix: "/admin/departments", router: departmentAdminRoutes },
   { prefix: "/admin/invites", router: inviteRoutes },
+  { prefix: "/admin/overview", router: overviewRoutes },
   { prefix: "/admin/waitlist", router: adminWaitlistRoutes },
   { prefix: "/blog", router: blogRoutes, isPublic: true },
   { prefix: "/admin/blog", router: blogAdminRoutes },
