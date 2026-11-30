@@ -4,7 +4,7 @@ import { CityPicker } from "@/components/admin/CityPicker";
 import { DepartmentsSection } from "@/components/admin/DepartmentsSection";
 import { EmptyState } from "@/components/system/EmptyState";
 import { ErrorState } from "@/components/system/ErrorState";
-import { PageHeader } from "@/components/system/PageHeader";
+import { ManagePage } from "@/components/admin/ManagePage";
 import { SkeletonList } from "@/components/system/SkeletonList";
 import { MapPinIcon } from "@/components/system/icons/MapPinIcon";
 import { useAuth } from "@/hooks/useAuth";
@@ -24,15 +24,14 @@ function Departments() {
   const city = query.data?.city;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 md:px-6 md:py-12 lg:px-8">
-      <PageHeader
-        title={t("admin.departments.title")}
-        description={
-          city
-            ? t("admin.departments.description", { city: city.name })
-            : t("admin.departments.descriptionNoCity")
-        }
-      />
+    <ManagePage
+      title={t("admin.departments.title")}
+      description={
+        city
+          ? t("admin.departments.description", { city: city.name })
+          : t("admin.departments.descriptionNoCity")
+      }
+    >
       {isRoot && <CityPicker value={cityId} onChange={setCityId} />}
       {isRoot && !cityId && (
         <EmptyState
@@ -58,7 +57,7 @@ function Departments() {
         />
       )}
       {city && <DepartmentsSection key={city.id} cityId={city.id} sendCityId={isRoot} />}
-    </div>
+    </ManagePage>
   );
 }
 

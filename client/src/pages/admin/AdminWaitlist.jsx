@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router";
 import { WaitlistTable } from "@/components/admin/WaitlistTable";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { EmptyState } from "@/components/system/EmptyState";
-import { PageHeader } from "@/components/system/PageHeader";
+import { ManagePage } from "@/components/admin/ManagePage";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -24,8 +24,7 @@ function WaitlistContent() {
   const rows = query.data?.items ?? [];
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 md:px-6 md:py-12 lg:px-8">
-      <PageHeader title={t("admin.waitlist.title")} description={t("admin.waitlist.description")} />
+    <ManagePage title={t("admin.waitlist.title")} description={t("admin.waitlist.description")}>
       <div className="grid gap-2 sm:w-48">
         <Label htmlFor="waitlist-limit">{t("admin.waitlist.limit")}</Label>
         <Select
@@ -53,7 +52,7 @@ function WaitlistContent() {
         onRetry={() => query.refetch()}
         empty={<EmptyState icon={ListOrderedIcon} title={t("admin.waitlist.empty")} />}
       />
-    </div>
+    </ManagePage>
   );
 }
 

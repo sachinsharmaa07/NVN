@@ -40,5 +40,6 @@
   "shell.routeError.home": "होम पर जाएँ",
   "shell.nav.blog": "ब्लॉग",
   "shell.manage.blog": "ब्लॉग पोस्ट",
-  "shell.theme.switchTo": "{theme} मोड पर जाएँ"
+  "shell.theme.switchTo": "{theme} मोड पर जाएँ",
+  "shell.manage.overview": "सारांश"
 }

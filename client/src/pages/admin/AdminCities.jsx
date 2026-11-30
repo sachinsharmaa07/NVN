@@ -10,7 +10,7 @@ import { CityStatusDialog } from "@/components/admin/CityStatusDialog";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { EmptyState } from "@/components/system/EmptyState";
 import { FilterBar } from "@/components/system/FilterBar";
-import { PageHeader } from "@/components/system/PageHeader";
+import { ManagePage } from "@/components/admin/ManagePage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -80,17 +80,16 @@ function CitiesContent() {
 
   const filtered = Boolean(q || stateCode);
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 md:px-6 md:py-12 lg:px-8">
-      <PageHeader
-        title={t("admin.cities.title")}
-        description={t("admin.cities.description")}
-        actions={
-          <Button onClick={() => setAdding(true)}>
-            <PlusIcon aria-hidden="true" />
-            {t("admin.cities.add")}
-          </Button>
-        }
-      />
+    <ManagePage
+      title={t("admin.cities.title")}
+      description={t("admin.cities.description")}
+      actions={
+        <Button onClick={() => setAdding(true)}>
+          <PlusIcon aria-hidden="true" />
+          {t("admin.cities.add")}
+        </Button>
+      }
+    >
       <Tabs
         value={status}
         onValueChange={(next) => setParam({ status: next === "active" ? "" : next })}
@@ -170,7 +169,7 @@ function CitiesContent() {
         onOpenChange={setAdding}
         onCreated={() => setParam({ status: "onboarding" })}
       />
-    </div>
+    </ManagePage>
   );
 }
 

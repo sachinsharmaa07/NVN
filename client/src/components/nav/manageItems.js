@@ -7,6 +7,15 @@
  */
 export const manageItems = [
   {
+    // M6-HOME: dept heads and up (staff hold issue:read_scope too, but work from the queue).
+    to: "/admin",
+    tone: "blue",
+    labelKey: "shell.manage.overview",
+    permission: "issue:read_scope",
+    minLevel: 4,
+    ready: true,
+  },
+  {
     to: "/moderation",
     tone: "green",
     labelKey: "shell.manage.moderation",

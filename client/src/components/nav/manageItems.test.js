@@ -19,6 +19,7 @@ describe("manageItemsFor", () => {
 
   it("gives a city admin Users, City settings and Audit log, plus Moderation (city admins moderate too)", () => {
     expect(itemsFor("city_admin")).toEqual([
+      "/admin",
       "/moderation",
       "/admin/users",
       "/admin/city-settings",
@@ -34,5 +35,10 @@ describe("manageItemsFor", () => {
     );
     expect(itemsFor("city_admin")).not.toContain("/admin/cities");
     expect(itemsFor("city_admin")).not.toContain("/admin/waitlist");
+  });
+
+  it("gives a dept head the Overview only, and staff no Manage group (M6-HOME)", () => {
+    expect(itemsFor("dept_head")).toEqual(["/admin"]);
+    expect(itemsFor("staff")).toEqual([]);
   });
 });

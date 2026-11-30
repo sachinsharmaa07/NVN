@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CategorySettingRow } from "@/components/admin/CategorySettingRow";
 import { CityPicker } from "@/components/admin/CityPicker";
 import { ErrorState } from "@/components/system/ErrorState";
-import { PageHeader } from "@/components/system/PageHeader";
+import { ManagePage } from "@/components/admin/ManagePage";
 import { SkeletonList } from "@/components/system/SkeletonList";
 import { useAuth } from "@/hooks/useAuth";
 import { picksAnyCity } from "@/lib/roles";
@@ -21,15 +21,14 @@ function Settings() {
   const data = query.data;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 md:px-6 md:py-12 lg:px-8">
-      <PageHeader
-        title={t("citySettings.title")}
-        description={
-          data
-            ? t("citySettings.description", { city: data.city.name })
-            : t("citySettings.descriptionNoCity")
-        }
-      />
+    <ManagePage
+      title={t("citySettings.title")}
+      description={
+        data
+          ? t("citySettings.description", { city: data.city.name })
+          : t("citySettings.descriptionNoCity")
+      }
+    >
       {isRoot && <CityPicker value={cityId} onChange={setCityId} />}
       {/* Super admin before choosing: say what this page is for instead of an empty screen. */}
       {isRoot && !cityId && (
@@ -68,7 +67,7 @@ function Settings() {
           ))}
         </div>
       )}
-    </div>
+    </ManagePage>
   );
 }
 

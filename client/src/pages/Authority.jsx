@@ -10,6 +10,7 @@ import { EMAIL_CONNECTION, GOOGLE_CONNECTION } from "@/lib/authConfig";
 
 /** Where an authority lands after sign-in. Role comes from GET /api/me (MongoDB), never the token. */
 function workspaceFor(can) {
+  if (can("user:promote")) return "/admin"; // city_admin, super_admin: the overview (M6-HOME, M4-AUTH)
   if (can("user:read_scope")) return "/admin/users";
   if (can("issue:read_scope")) return "/staff";
   if (can("post:moderate")) return "/moderation";

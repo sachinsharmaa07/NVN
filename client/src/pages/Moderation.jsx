@@ -6,7 +6,7 @@ import { RequireAuth } from "@/components/auth/RequireAuth";
 import { ModerationItem } from "@/components/community/ModerationItem";
 import { EmptyState } from "@/components/system/EmptyState";
 import { ErrorState } from "@/components/system/ErrorState";
-import { PageHeader } from "@/components/system/PageHeader";
+import { ManagePage } from "@/components/admin/ManagePage";
 import { Button } from "@/components/ui/button";
 import { SkeletonList } from "@/components/system/SkeletonList";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -90,8 +90,7 @@ function Queue() {
   const type = params.get("type") === "comment" ? "comment" : "post";
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 md:px-6 md:py-12 lg:px-8">
-      <PageHeader title={t("moderation.title")} description={t("moderation.description")} />
+    <ManagePage title={t("moderation.title")} description={t("moderation.description")}>
       <Tabs
         value={type}
         onValueChange={(value) => setParams(value === "post" ? {} : { type: value })}
@@ -110,7 +109,7 @@ function Queue() {
           </TabsContent>
         ))}
       </Tabs>
-    </div>
+    </ManagePage>
   );
 }
 

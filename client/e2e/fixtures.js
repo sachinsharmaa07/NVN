@@ -190,6 +190,10 @@ export const ADMIN_ME = {
     "user:suspend",
     "audit:read",
     "blog:write",
+    // As the server's matrix: a city admin reads and assigns their city's queue (M6-HOME needs read_scope).
+    "issue:read_scope",
+    "issue:assign",
+    "issue:update_status",
   ],
 };
 // The super admin (level 7): onboards cities and reads the waitlist (city:onboard). Shapes from API.md.
@@ -329,6 +333,32 @@ export const AUDIT_PAGE_2 = {
   ],
   nextCursor: null,
 };
+// M6-HOME shapes, from docs/API.md.
+const counts = (open, atRisk, breached, onHold, fixed30d, medianHours) => ({
+  open,
+  atRisk,
+  breached,
+  onHold,
+  fixed30d,
+  medianHours,
+});
+export const OVERVIEW_CITY = {
+  scope: { kind: "city", cityId: MOD_ME.cityId, cityName: "Kapurthala" },
+  totals: { open: 14, atRisk: 3, breached: 2, onHold: 1, triage: 2, fixed30d: 9 },
+  pendingInvites: 1,
+  departments: [
+    { id: "6750e2e0e2e0e2e0e2e0d001", name: "Roads", ...counts(9, 2, 2, 1, 6, 41.5), staff: 4 },
+    { id: "6750e2e0e2e0e2e0e2e0d002", name: "Water", ...counts(3, 1, 0, 0, 3, 18), staff: 2 },
+  ],
+};
+export const OVERVIEW_NATIONAL = {
+  scope: { kind: "national" },
+  totals: { open: 61, atRisk: 9, breached: 5, onHold: 2, triage: null, fixed30d: 40 },
+  cities: [
+    { id: "6750e2e0e2e0e2e0e2e0c001", name: "Pune", ...counts(40, 6, 4, 1, 22, 30) },
+    { id: MOD_ME.cityId, name: "Kapurthala", ...counts(14, 3, 2, 1, 9, 41.5) },
+  ],
+};
 export const CITY_SETTINGS = {
   city: { id: MOD_ME.cityId, name: "Kapurthala" },
   departments: [
@@ -453,6 +483,11 @@ export const test = base.extend({
           200,
           { departmentId: req.url().split("/").at(-2), ...JSON.parse(req.postData()), moved: [] },
         ],
+        // M6-HOME: a city's overview; a super admin without cityId gets the national list.
+        overview: (req) =>
+          new URL(req.url()).searchParams.get("cityId") || answers.me.role !== "super_admin"
+            ? [200, OVERVIEW_CITY]
+            : [200, OVERVIEW_NATIONAL],
         // M6-INVITE: pending invites; POST echoes the body as a pending invite.
         invites: [200, { items: [], nextCursor: null }],
         createInvite: (req) => [
@@ -581,6 +616,7 @@ export const test = base.extend({
           route.request().method() === "POST" ? answers.createDepartment : answers.renameDepartment,
         ),
       );
+      await page.route(/\/api\/admin\/overview(\?.*)?$/, (route) => reply(route, answers.overview));
       await page.route(/\/api\/admin\/invites(\/\w+)?(\?.*)?$/, (route) => {
         const method = route.request().method();
         if (method === "POST") return reply(route, answers.createInvite);

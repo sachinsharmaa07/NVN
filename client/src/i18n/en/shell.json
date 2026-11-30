@@ -40,5 +40,6 @@
   "shell.routeError.home": "Go to home",
   "shell.nav.blog": "Blog",
   "shell.manage.blog": "Blog posts",
-  "shell.theme.switchTo": "Switch to {theme} mode"
+  "shell.theme.switchTo": "Switch to {theme} mode",
+  "shell.manage.overview": "Overview"
 }

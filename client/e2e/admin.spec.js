@@ -348,3 +348,30 @@ test("a city admin invites staff from a department card, then withdraws it from 
     api.requests.some((r) => r.method === "DELETE" && r.url.includes("/api/admin/invites/")),
   ).toBe(true);
 });
+
+test("the overview: a city admin's departments, and a super admin opens a city and comes back", async ({
+  page,
+  api,
+}) => {
+  api.answers.me = ADMIN_ME;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
+  await expect(page.getByText("Open work and fixes in Kapurthala, by department.")).toBeVisible();
+  await expect(page.getByText("Waiting in triage")).toBeVisible();
+  await expect(page.getByText("1 invite waiting to be accepted.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Roads" })).toHaveAttribute(
+    "href",
+    "/admin/departments",
+  );
+  await expect(page.getByRole("cell", { name: "41.5 h" })).toBeVisible();
+
+  api.answers.me = SUPER_ME;
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { name: "By city" })).toBeVisible();
+  await page.getByRole("button", { name: "Kapurthala" }).click();
+  await expect(page.getByRole("heading", { name: "By department" })).toBeVisible();
+  expect(api.requests.some((r) => r.url.includes("/api/admin/overview?cityId="))).toBe(true);
+  await page.getByRole("button", { name: "All cities" }).click();
+  await expect(page.getByRole("heading", { name: "By city" })).toBeVisible();
+});

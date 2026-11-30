@@ -72,6 +72,8 @@ export const ROUTES = [
     },
   },
   { name: "moderation", path: "/moderation", setup: (api) => (api.answers.me = MOD_ME) },
+  { name: "admin-overview", path: "/admin", setup: (api) => (api.answers.me = ADMIN_ME) },
+  { name: "admin-overview-india", path: "/admin", setup: (api) => (api.answers.me = SUPER_ME) },
   { name: "admin-users", path: "/admin/users", setup: (api) => (api.answers.me = ADMIN_ME) },
   {
     name: "admin-invite",
