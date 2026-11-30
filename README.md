@@ -339,8 +339,8 @@ npm run test:e2e                                 # phone (360 px) and laptop (12
 - **43 end-to-end flows** run against the production bundle with a fake backend (`client/e2e/fixtures.js`), so
   they need no accounts or internet. The `VITE_E2E` sign-in shortcut refuses to build outside e2e mode.
 - **A route-inventory test** walks every route and fails if one lacks the guard chain.
-- **CI** (`.github/workflows/ci.yml`) runs `check`, the e2e suite and a Docker build-and-smoke job on every
-  push and pull request.
+- **CI** (`.github/workflows/ci.yml`) runs four chained stages on every push and pull request, each only
+  after the one before passes: verify (lint, format) -> unit tests and build -> e2e -> Docker build and smoke.
 
 ## Run with Docker
 

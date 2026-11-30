@@ -1,5 +1,5 @@
-# Lint, format check, unit tests and a client build on every push and pull request, then the e2e suite
-# and the Docker images with a smoke test.
+# Four stages, each gated on the one before, so a cheap failure stops the expensive ones:
+#   1 verify (lint, format) -> 2 test (unit tests, client build) -> 3 e2e (browser) -> 4 docker (images, smoke)
 name: CI
 
 # Pushes to main and every pull request. Feature branches are checked through their PR, which also
@@ -19,9 +19,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  # Stage 1: static checks only. Fast, no secrets, catches most mistakes in about a minute.
+  verify:
+    name: "1 · Verify code"
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -39,6 +41,24 @@ jobs:
 
       - run: npm run format:check
 
+  # Stage 2: unit and API tests, then the production client build (with its bundle budget).
+  test:
+    name: "2 · Unit tests and build"
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
       # Server DB tests use MONGODB_URI_TEST from the repo secret. On forks or when the secret
       # is not set it is empty, and those tests are skipped with a message (the rest still run).
       - run: npm test
@@ -48,9 +68,10 @@ jobs:
 
       - run: npm run build
 
-  # Browser tests of the report flow (ADR 0003). Fully mocked network: no secrets, no database.
+  # Stage 3: browser tests of the report flow (ADR 0003). Fully mocked network: no secrets, no database.
   e2e:
-    needs: check
+    name: "3 · End-to-end tests"
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -79,12 +100,13 @@ jobs:
           path: client/playwright-report/
           retention-days: 7
 
-  # Docker images (ADR 0004): built with the GitHub Actions layer cache, never pushed, then smoke-tested.
+  # Stage 4: Docker images (ADR 0004): built with the GitHub Actions layer cache, never pushed, then smoke-tested.
   # The API refuses to start without MongoDB, so the smoke run uses compose's local-db profile (mongo:8 as a
   # one-node replica set) and checks the real /api/health (200 only with the database up) through nginx.
   # Every other setting is a dummy value that passes the production checks; no secret is used.
   docker:
-    needs: check
+    name: "4 · Docker build and smoke"
+    needs: e2e
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
