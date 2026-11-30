@@ -1,0 +1,206 @@
+[
+  {
+    "key": "pothole_bengaluru",
+    "kind": "issue",
+    "category": "pothole",
+    "title": "Potholes in Bengaluru road.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/3/36/Potholes_in_Bengaluru_road.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Potholes_in_Bengaluru_road.jpg",
+    "author": "Mallikarjunasj",
+    "license": "CC0"
+  },
+  {
+    "key": "pothole_kyiv",
+    "kind": "issue",
+    "category": "pothole",
+    "title": "A pothole in Dilova Street in Kyiv.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ad/A_pothole_in_Dilova_Street_in_Kyiv.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:A_pothole_in_Dilova_Street_in_Kyiv.jpg",
+    "author": "Роман Рябенко",
+    "license": "CC0"
+  },
+  {
+    "key": "pothole_monaghan",
+    "kind": "issue",
+    "category": "pothole",
+    "title": "Pothole on local Road in County Monaghan.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/3/35/Pothole_on_local_Road_in_County_Monaghan.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Pothole_on_local_Road_in_County_Monaghan.jpg",
+    "author": "Computerfan0",
+    "license": "CC0"
+  },
+  {
+    "key": "garbage_hamburg_bin",
+    "kind": "issue",
+    "category": "garbage",
+    "title": "Overflowing Hamburg street garbage bin.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Overflowing_Hamburg_street_garbage_bin.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Overflowing_Hamburg_street_garbage_bin.jpg",
+    "author": "Unknown",
+    "license": "Public domain"
+  },
+  {
+    "key": "streetlight_water_inside",
+    "kind": "issue",
+    "category": "streetlight",
+    "title": "Water inside streetlamp.JPG",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/9/98/Water_inside_streetlamp.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Water_inside_streetlamp.JPG",
+    "author": "Dmitry G",
+    "license": "Public domain"
+  },
+  {
+    "key": "streetlight_snow_night",
+    "kind": "issue",
+    "category": "streetlight",
+    "title": "Street light near Plantskoleområdet in spring 2008-1.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/4/42/Street_light_near_Plantskoleomr%C3%A5det_in_spring_2008-1.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Street_light_near_Plantskoleomr%C3%A5det_in_spring_2008-1.jpg",
+    "author": "Leo Johannes",
+    "license": "Public domain"
+  },
+  {
+    "key": "streetlight_sodium",
+    "kind": "issue",
+    "category": "streetlight",
+    "title": "High Pressure Sodium Lamps.JPG",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c9/High_Pressure_Sodium_Lamps.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:High_Pressure_Sodium_Lamps.JPG",
+    "author": "Swisstack",
+    "license": "Public domain"
+  },
+  {
+    "key": "water_leak_pipe_06",
+    "kind": "issue",
+    "category": "water_leak",
+    "title": "BCA pipe burst 06.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/9/95/BCA_pipe_burst_06.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:BCA_pipe_burst_06.jpg",
+    "author": "Sarang",
+    "license": "Public domain"
+  },
+  {
+    "key": "water_leak_turey",
+    "kind": "issue",
+    "category": "water_leak",
+    "title": "BCA pipe burst 11 in Turey.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c3/BCA_pipe_burst_11_in_Turey.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:BCA_pipe_burst_11_in_Turey.jpg",
+    "author": "Sarang",
+    "license": "Public domain"
+  },
+  {
+    "key": "water_leak_pipe_07",
+    "kind": "issue",
+    "category": "water_leak",
+    "title": "BCA pipe burst 07.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/2/24/BCA_pipe_burst_07.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:BCA_pipe_burst_07.jpg",
+    "author": "Sarang",
+    "license": "Public domain"
+  },
+  {
+    "key": "drainage_grate_india",
+    "kind": "issue",
+    "category": "drainage",
+    "title": "Storm drain, General Foundries India - Cambridge, MA.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/3/36/Storm_drain%2C_General_Foundries_India_-_Cambridge%2C_MA.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Storm_drain,_General_Foundries_India_-_Cambridge,_MA.jpg",
+    "author": "Daderot",
+    "license": "CC0"
+  },
+  {
+    "key": "drainage_roadside",
+    "kind": "issue",
+    "category": "drainage",
+    "title": "Drain-Santa-Elena-Entrance-Right.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/9/91/Drain-Santa-Elena-Entrance-Right.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Drain-Santa-Elena-Entrance-Right.jpg",
+    "author": "Irvias",
+    "license": "CC0"
+  },
+  {
+    "key": "drainage_grate_qwp",
+    "kind": "issue",
+    "category": "drainage",
+    "title": "Q.W.P. 24\" Grate - Cambridge, MA.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Q.W.P._24%22_Grate_-_Cambridge%2C_MA.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Q.W.P._24%22_Grate_-_Cambridge,_MA.jpg",
+    "author": "Daderot",
+    "license": "CC0"
+  },
+  {
+    "key": "other_fallen_tree",
+    "kind": "issue",
+    "category": "other",
+    "title": "Fallen tree Hupisaaret Oulu 20190623.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Fallen_tree_Hupisaaret_Oulu_20190623.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Fallen_tree_Hupisaaret_Oulu_20190623.jpg",
+    "author": "Estormiz",
+    "license": "CC0"
+  },
+  {
+    "key": "other_broken_pavement",
+    "kind": "issue",
+    "category": "other",
+    "title": "Broken Bricks of Sideway Pavement at Sanmin Road, Taipei 20161120.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Broken_Bricks_of_Sideway_Pavement_at_Sanmin_Road%2C_Taipei_20161120.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Broken_Bricks_of_Sideway_Pavement_at_Sanmin_Road,_Taipei_20161120.jpg",
+    "author": "玄史生",
+    "license": "CC0"
+  },
+  {
+    "key": "cover_report_well",
+    "kind": "cover",
+    "title": "Anushaktinagar + Monsoon = Awesome.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Anushaktinagar_%2B_Monsoon_%3D_Awesome.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Anushaktinagar_%2B_Monsoon_%3D_Awesome.jpg",
+    "author": "S.J.Saravanan",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "key": "cover_deadline",
+    "kind": "cover",
+    "title": "Monsoon clouds on Eastern Freeway.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Monsoon_clouds_on_Eastern_Freeway.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Monsoon_clouds_on_Eastern_Freeway.jpg",
+    "author": "Sayyed Tabrez",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "key": "cover_punjab_drains",
+    "kind": "cover",
+    "title": "Drain-Santa-Elena-Entrance-Right.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/9/91/Drain-Santa-Elena-Entrance-Right.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Drain-Santa-Elena-Entrance-Right.jpg",
+    "author": "Irvias",
+    "license": "CC0"
+  },
+  {
+    "key": "cover_maharashtra_potholes",
+    "kind": "cover",
+    "title": "Marmalade Sky in Mumbai.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/5/57/Marmalade_Sky_in_Mumbai.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Marmalade_Sky_in_Mumbai.jpg",
+    "author": "Madhavan Dakshinamurthy",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "key": "cover_kerala_waste",
+    "kind": "cover",
+    "title": "Kochi - Eraveli Canal - 1.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/3/35/Kochi_-_Eraveli_Canal_-_1.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Kochi_-_Eraveli_Canal_-_1.jpg",
+    "author": "Ingo Mehling",
+    "license": "CC BY-SA 4.0"
+  },
+  {
+    "key": "cover_pincode",
+    "kind": "cover",
+    "title": "Monsoon clouds in Bengal India.jpg",
+    "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Monsoon_clouds_in_Bengal_India.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Monsoon_clouds_in_Bengal_India.jpg",
+    "author": "Rajarshi MITRA from Mumbai, India",
+    "license": "CC BY 2.0"
+  }
+]
