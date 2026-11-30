@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { BLOG_SCOPES, BLOG_STATUSES, SLUG_RE } from "../models/BlogPost.js";
+import { BLOG_SCOPES, BLOG_STATUSES, BLOG_TAGS, MAX_TAGS, SLUG_RE } from "../models/BlogPost.js";
+import { USERNAME_RE } from "../utils/username.js";
 import { INDIA_STATE_CODES, PINCODE_RE } from "../utils/india.js";
 
 const objectId = z.string().regex(/^[a-f0-9]{24}$/);
@@ -13,6 +14,11 @@ const fields = {
   body: z.string().trim().min(20).max(20000),
   status: z.enum(BLOG_STATUSES).default("draft"),
 };
+// M7-BLOG: up to 3 topics, no repeats.
+const tags = z
+  .array(z.enum(BLOG_TAGS))
+  .max(MAX_TAGS)
+  .refine((t) => new Set(t).size === t.length, "Pick each topic once.");
 
 // M5-COVER: a cover always comes with alt text; null removes it.
 const cover = {
@@ -25,13 +31,19 @@ const altWithCover = [
 ];
 
 export const blogListQuery = z.object(page).strict();
+export const authorQuery = blogListQuery; // M7-BLOG: an author's page
 // Public list: a pincode shows India + its state + that pincode; a state shows India + that state.
 export const publicBlogQuery = z
   .object({
     ...page,
     pincode: z.string().regex(PINCODE_RE).optional(),
     state: z.enum(INDIA_STATE_CODES).optional(),
+    tag: z.enum(BLOG_TAGS).optional(), // M7-BLOG
   })
+  .strict();
+// GET /api/blog/authors/:username (M7-BLOG). Lowercased: handles are stored that way.
+export const authorParams = z
+  .object({ username: z.string().toLowerCase().regex(USERNAME_RE) })
   .strict();
 export const slugParams = z.object({ slug: z.string().regex(SLUG_RE).max(90) }).strict();
 export const blogIdParams = z.object({ id: objectId }).strict();
@@ -41,6 +53,7 @@ export const createBlogBody = z
     scope: z.enum(BLOG_SCOPES).default("india"),
     stateCode: z.enum(INDIA_STATE_CODES).optional(),
     pincode: z.string().regex(PINCODE_RE).optional(),
+    tags: tags.default([]),
     ...cover,
   })
   .strict()
@@ -51,6 +64,7 @@ export const updateBlogBody = z
     excerpt: z.string().trim().max(280).optional(),
     body: fields.body.optional(),
     status: z.enum(BLOG_STATUSES).optional(),
+    tags: tags.optional(),
     ...cover,
   })
   .strict()

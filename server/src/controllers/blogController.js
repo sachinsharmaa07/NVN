@@ -1,3 +1,4 @@
+import { listByAuthor } from "../services/blogAuthorService.js";
 import * as blog from "../services/blogService.js";
 
 const ctx = (req) => ({ ip: req.ip, requestId: req.id });
@@ -5,6 +6,12 @@ const ctx = (req) => ({ ip: req.ip, requestId: req.id });
 export async function list(req, res) {
   res.set("Cache-Control", "public, max-age=60");
   res.json(await blog.listPublished(req.valid.query));
+}
+
+export async function byAuthor(req, res) {
+  const answer = await listByAuthor(req.valid.params.username, req.valid.query);
+  res.set("Cache-Control", "public, max-age=60");
+  res.json(answer);
 }
 
 export async function one(req, res) {

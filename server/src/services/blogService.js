@@ -5,6 +5,7 @@ import { BlogPost } from "../models/BlogPost.js";
 import { Pincode } from "../models/Pincode.js";
 import { User } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
+import { countEmbeds, MAX_EMBEDS, readingMinutes } from "../utils/blogText.js";
 import { stateCodeFor, stateNameFor } from "../utils/india.js";
 import { decodeCursor, pageOf } from "../utils/cursor.js";
 import { record } from "./auditService.js";
@@ -40,6 +41,8 @@ const summary = (p, author) => ({
   stateName: p.stateCode ? stateNameFor(p.stateCode) : null,
   pincode: p.pincode ?? null,
   cover: p.coverPublicId ? { url: photoUrl(p.coverPublicId), alt: p.coverAlt } : null,
+  tags: p.tags ?? [], // M7-BLOG
+  readingMinutes: readingMinutes(p.body),
 });
 
 // M5-COVER: a new cover must be ours, in the blog folder, and a usable image (before the transaction:
@@ -66,7 +69,7 @@ const olderThan = ({ createdAt, _id }) => ({
   $or: [{ createdAt: trusted({ $lt: createdAt }) }, { createdAt, _id: trusted({ $lt: _id }) }],
 });
 
-async function page(filter, { cursor, limit }) {
+export async function page(filter, { cursor, limit }) {
   // $and: the area filter is an $or of its own, which the cursor's $or must not overwrite.
   const where = cursor ? { $and: [filter, olderThan(decodeCursor(cursor))] } : filter;
   const rows = await BlogPost.find(where)
@@ -80,23 +83,26 @@ async function page(filter, { cursor, limit }) {
 
 /**
  * GET /api/blog: published only, newest first. `pincode`: India + that pincode's state + that pincode;
- * `state`: India + that state; neither: everything.
+ * `state`: India + that state; neither: everything. `tag` (M7-BLOG) narrows every branch.
  */
-export async function listPublished({ pincode, state, ...q }) {
+export async function listPublished({ pincode, state, tag, ...q }) {
+  // shortcut: with an area, the tag is matched after each branch's area index, fine below ~10k posts;
+  // add { status, scope, tags, ... } indexes per branch then.
+  const withTag = tag ? { tags: tag } : {};
   let stateCode = state;
   if (pincode) {
     const pin = await Pincode.findOne({ pin: pincode }, "state").lean();
     if (!pin) throw new AppError("PINCODE_NOT_FOUND", 404, "We don't know this pincode.");
     stateCode = stateCodeFor(pin.state);
   }
-  if (!pincode && !state) return page({ status: "published" }, q);
+  if (!pincode && !state) return page({ status: "published", ...withTag }, q);
   // One branch per audience, each served by its own { status, scope, ..., createdAt } index.
   return page(
     {
       $or: [
-        { status: "published", scope: "india" },
-        ...(stateCode ? [{ status: "published", scope: "state", stateCode }] : []),
-        ...(pincode ? [{ status: "published", scope: "pincode", pincode }] : []),
+        { status: "published", scope: "india", ...withTag },
+        ...(stateCode ? [{ status: "published", scope: "state", stateCode, ...withTag }] : []),
+        ...(pincode ? [{ status: "published", scope: "pincode", pincode, ...withTag }] : []),
       ],
     },
     q,
@@ -165,12 +171,24 @@ const audit = (actor, ctx, action, post, after, session) =>
     { session },
   );
 
+/** M7-EMBED: a post may hold at most MAX_EMBEDS live ticket cards. */
+function checkEmbeds(body) {
+  if (body !== undefined && countEmbeds(body) > MAX_EMBEDS) {
+    throw new AppError(
+      "TOO_MANY_EMBEDS",
+      422,
+      `A post can show at most ${MAX_EMBEDS} ticket cards. Remove some ticket IDs.`,
+    );
+  }
+}
+
 /** POST /api/blog */
 export async function createPost(
   actor,
   { scope, stateCode, pincode, coverPublicId, coverAlt, ...input },
   ctx = {},
 ) {
+  checkEmbeds(input.body);
   const where = await scopeFor(actor, { scope, stateCode, pincode });
   Object.assign(input, await coverFields({ coverPublicId, coverAlt }));
   return inTransaction(async (session) => {
@@ -193,6 +211,7 @@ export async function createPost(
 
 /** PATCH /api/blog/:id. The slug never changes, so shared links keep working. */
 export async function updatePost(actor, id, { coverPublicId, coverAlt, ...changes }, ctx = {}) {
+  checkEmbeds(changes.body);
   Object.assign(changes, await coverFields({ coverPublicId, coverAlt }));
   return inTransaction(async (session) => {
     const p = await BlogPost.findOne({ _id: id, ...ownScope(actor) }).session(session);

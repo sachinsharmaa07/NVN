@@ -1,5 +1,6 @@
 // A blog post by an authority (M4-BLOG). Body is markdown-lite text; the client renders it, never as HTML.
 import mongoose from "mongoose";
+import { CATEGORIES } from "../utils/categories.js";
 import { INDIA_STATE_CODES, PINCODE_RE } from "../utils/india.js";
 
 const { ObjectId } = mongoose.Schema.Types;
@@ -7,6 +8,15 @@ export const BLOG_STATUSES = Object.freeze(["draft", "published"]);
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Who a post is for (M4-BLOG): everyone, one state, or one pincode (which also records its state).
 export const BLOG_SCOPES = Object.freeze(["india", "state", "pincode"]);
+// M7-BLOG: topics a reader filters by. The issue categories (not "other") plus kinds of post.
+export const BLOG_TAGS = Object.freeze([
+  ...CATEGORIES.filter((c) => c !== "other"),
+  "announcement",
+  "guide",
+  "update",
+  "fixed",
+]);
+export const MAX_TAGS = 3;
 
 const blogPostSchema = new mongoose.Schema(
   {
@@ -22,6 +32,14 @@ const blogPostSchema = new mongoose.Schema(
     scope: { type: String, enum: BLOG_SCOPES, default: "india", immutable: true },
     stateCode: { type: String, enum: INDIA_STATE_CODES, immutable: true }, // state and pincode posts
     pincode: { type: String, match: PINCODE_RE, immutable: true }, // pincode posts only
+    tags: {
+      type: [{ type: String, enum: BLOG_TAGS }],
+      default: [],
+      validate: {
+        validator: (v) => v.length <= MAX_TAGS && new Set(v).size === v.length,
+        message: `tags: at most ${MAX_TAGS}, no repeats`,
+      },
+    },
   },
   { timestamps: true },
 );
@@ -32,6 +50,7 @@ blogPostSchema.index({ status: 1, createdAt: -1, _id: -1 }); // public list, no 
 blogPostSchema.index({ status: 1, scope: 1, createdAt: -1, _id: -1 });
 blogPostSchema.index({ status: 1, scope: 1, stateCode: 1, createdAt: -1, _id: -1 });
 blogPostSchema.index({ status: 1, scope: 1, pincode: 1, createdAt: -1, _id: -1 });
-blogPostSchema.index({ authorId: 1, createdAt: -1, _id: -1 }); // "my posts"
+blogPostSchema.index({ authorId: 1, createdAt: -1, _id: -1 }); // "my posts", an author's page (M7-BLOG)
+blogPostSchema.index({ status: 1, tags: 1, createdAt: -1, _id: -1 }); // the tag filter (M7-BLOG)
 
 export const BlogPost = mongoose.model("BlogPost", blogPostSchema);

@@ -17,6 +17,12 @@ export const blogRoutes = Router();
 export const blogAdminRoutes = Router();
 
 blogRoutes.get("/", validate({ query: v.publicBlogQuery }), c.list);
+// M7-BLOG: an author's page. Two segments, so it never collides with /:slug.
+blogRoutes.get(
+  "/authors/:username",
+  validate({ params: v.authorParams, query: v.authorQuery }),
+  c.byAuthor,
+);
 blogRoutes.get("/:slug", validate({ params: v.slugParams, query: none }), c.one);
 
 const noStore = (req, res, next) => {
