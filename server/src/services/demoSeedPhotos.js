@@ -1,21 +1,63 @@
-// seed:demo photos (M6-SEED): Cloudinary fetches each approved Commons file by URL into our own folders,
-// signed like a browser upload (same incoming transformation, so EXIF is dropped and size capped at
-// 1600 px). public_id `demo_<key>` with overwrite=false makes a rerun return the stored asset. Every
-// asset carries the `nivaran_demo` tag, which is how --remove finds them. No keys: no photos.
+// seed:demo photos (M6-SEED): we download each approved Commons file (a 1280 px standard thumbnail, with our
+// own User-Agent and backoff: Wikimedia answers Cloudinary's shared fetcher with 429) and send the bytes to
+// Cloudinary, signed like a browser upload (same incoming transformation, so EXIF is dropped and size
+// capped at 1600 px). public_id `demo_<key>` with overwrite=false makes a rerun return the stored asset.
+// Every asset carries the `nivaran_demo` tag, which is how --remove finds them. No keys: no photos.
 import { config } from "../config/env.js";
 import { clock } from "../utils/clock.js";
 import { blogFolder, cloudinarySignature, INCOMING, reportsFolder } from "./uploadService.js";
 
 export const DEMO_TAG = "nivaran_demo";
-const TIMEOUT_MS = 60_000; // Cloudinary downloads the original from Commons first
+const TIMEOUT_MS = 60_000;
+const USER_AGENT = "NivaranDemoSeed/0.1 (civic app demo data)"; // Wikimedia asks scripts to name themselves
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** A request that retries a timeout or a dropped connection (twice, after a pause); `step` names it in the error. */
+async function call(fetchImpl, url, init, step, pauseMs) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await fetchImpl(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    } catch (err) {
+      if (attempt >= 2) throw new Error(`${step} failed: ${err.message}`, { cause: err });
+      await wait(pauseMs * 3);
+    }
+  }
+}
 
 export const photosEnabled = () =>
   Boolean(
     config.CLOUDINARY_CLOUD_NAME && config.CLOUDINARY_API_KEY && config.CLOUDINARY_API_SECRET,
   );
 
-/** One image: { key, kind } -> { publicId, width, height }. Throws with Cloudinary's message on failure. */
-async function upload(image, fetchImpl) {
+/** ".../commons/a/ab/Name.jpg" -> ".../commons/thumb/a/ab/Name.jpg/1280px-Name.jpg" (a standard width). */
+export const thumbUrl = (fileUrl) =>
+  fileUrl.replace(/\/commons\/(\w\/\w\w)\/([^/]+)$/, "/commons/thumb/$1/$2/1280px-$2");
+
+/** The image as a data URI: the thumbnail, else the original. A 429 waits 5, 10, 20, 40 pauses. */
+async function download(fileUrl, fetchImpl, pauseMs) {
+  for (const url of [thumbUrl(fileUrl), fileUrl]) {
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const res = await call(
+        fetchImpl,
+        url,
+        { headers: { "User-Agent": USER_AGENT } },
+        `Downloading ${url}`,
+        pauseMs,
+      );
+      if (res.status === 429) {
+        await wait(pauseMs * 5 * 2 ** attempt);
+        continue;
+      }
+      if (!res.ok) break; // e.g. no thumbnail for a small original: try the original
+      const type = res.headers.get("content-type") ?? "image/jpeg";
+      return `data:${type};base64,${Buffer.from(await res.arrayBuffer()).toString("base64")}`;
+    }
+  }
+  throw new Error(`Couldn't download ${fileUrl} from Wikimedia Commons; try again later.`);
+}
+
+/** One image: { key, kind, fileUrl } -> { publicId, width, height }. Throws with Cloudinary's message. */
+async function upload(image, fetchImpl, pauseMs) {
   const params = {
     folder: image.kind === "cover" ? blogFolder() : reportsFolder(),
     overwrite: "false",
@@ -26,13 +68,16 @@ async function upload(image, fetchImpl) {
   };
   const body = new URLSearchParams({
     ...params,
-    file: image.fileUrl,
+    file: await download(image.fileUrl, fetchImpl, pauseMs),
     api_key: config.CLOUDINARY_API_KEY,
     signature: cloudinarySignature(params, config.CLOUDINARY_API_SECRET),
   });
-  const res = await fetchImpl(
+  const res = await call(
+    fetchImpl,
     `https://api.cloudinary.com/v1_1/${config.CLOUDINARY_CLOUD_NAME}/image/upload`,
-    { method: "POST", body, signal: AbortSignal.timeout(TIMEOUT_MS) },
+    { method: "POST", body },
+    `Uploading ${image.key} to Cloudinary`,
+    pauseMs,
   );
   const data = await res.json().catch(() => ({}));
   if (!res.ok)
@@ -43,13 +88,14 @@ async function upload(image, fetchImpl) {
 /** All images, one at a time (Commons and Cloudinary both rate-limit). Returns Map key -> photo. */
 export async function uploadDemoPhotos(
   images,
-  { fetchImpl = globalThis.fetch, log = console.log } = {},
+  { fetchImpl = globalThis.fetch, log = console.log, pauseMs = 1000 } = {},
 ) {
   const photos = new Map();
   if (!photosEnabled()) return photos;
   for (const image of images) {
-    photos.set(image.key, await upload(image, fetchImpl));
+    photos.set(image.key, await upload(image, fetchImpl, pauseMs));
     log(`photo ${image.key}`);
+    await wait(pauseMs); // about one file a second keeps us well inside Wikimedia's limits
   }
   return photos;
 }

@@ -24,18 +24,32 @@ const images = JSON.parse(readFileSync(new URL("../../scripts/seed/images.json",
 const PLACES = content.PLACES.filter((p) => ["110001", "400001"].includes(p.pin)); // Delhi (flagged post), Mumbai (area)
 const NOW = new Date("2026-11-30T06:30:00Z");
 
-/** Cloudinary: an upload answers its public_id; the tag delete answers what it removed. */
-const cloudinary = () =>
-  vi.fn(async (url, init) => {
+/** Commons answers a thumbnail (429 once, to exercise the backoff); Cloudinary answers its public_id. */
+const cloudinary = () => {
+  let limited = false;
+  return vi.fn(async (url, init = {}) => {
+    if (String(url).startsWith("https://upload.wikimedia.org/")) {
+      expect(url).toMatch(/\/thumb\/.+\/1280px-/);
+      expect(init.headers["User-Agent"]).toMatch(/^NivaranDemoSeed/);
+      if (!limited) {
+        limited = true;
+        return new Response("slow down", { status: 429 });
+      }
+      return new Response(new Uint8Array([0xff, 0xd8, 0xff]), {
+        headers: { "content-type": "image/jpeg" },
+      });
+    }
     if (init.method === "DELETE") {
       return new Response(JSON.stringify({ deleted: { a: "deleted", b: "deleted" } }));
     }
     const body = new URLSearchParams(init.body);
+    expect(body.get("file")).toBe("data:image/jpeg;base64,/9j/");
     expect(body.get("overwrite")).toBe("false");
     expect(body.get("tags")).toBe("nivaran_demo");
     const publicId = `${body.get("folder")}/${body.get("public_id")}`;
     return new Response(JSON.stringify({ public_id: publicId, width: 1200, height: 900 }));
   });
+};
 
 const run = (over = {}) =>
   seedDemo({
@@ -45,6 +59,7 @@ const run = (over = {}) =>
     content,
     now: NOW,
     fetchImpl: cloudinary(),
+    pauseMs: 0, // no real waiting between photos in tests
     ...over,
   });
 

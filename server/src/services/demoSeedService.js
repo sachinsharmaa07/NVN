@@ -113,7 +113,11 @@ export async function seedDemo(ctx) {
   };
   if (!apply) return { ...report, applied: false };
 
-  const uploaded = await uploadDemoPhotos(images, { fetchImpl: ctx.fetchImpl, log });
+  const uploaded = await uploadDemoPhotos(images, {
+    fetchImpl: ctx.fetchImpl,
+    log,
+    pauseMs: ctx.pauseMs,
+  });
   const byCategory = new Map();
   for (const img of images.filter((x) => x.kind === "issue" && uploaded.has(x.key))) {
     byCategory.set(img.category, [...(byCategory.get(img.category) ?? []), uploaded.get(img.key)]);
