@@ -7,6 +7,7 @@ import { User } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
 import { clock } from "../utils/clock.js";
 import { levelOf, MFA_MIN_LEVEL, permissionsOf } from "../utils/permissions.js";
+import { suggestUsername } from "../utils/username.js";
 import { lookupGeoNames } from "./geoNames.js";
 import { linkByVerifiedEmail } from "./identityLinkService.js";
 import { claimPendingInvite } from "./inviteClaimService.js";
@@ -16,6 +17,7 @@ const log = logger.child({ component: "userService" });
 // Custom claims our Auth0 post-login Action puts in the access token (docs/AUTH0_SETUP.md).
 export const CLAIM_NAMESPACE = "https://nivaran.in/";
 
+const USERNAME_TRIES = 3; // generated handles tried on a first sign-in before giving up
 const REFRESH_AFTER_MS = 15 * 60 * 1000; // lastLoginAt/email/avatar are refreshed at most this often
 
 /** Reads our claims from a verified token payload. Only `=== true` counts for email_verified and mfa. */
@@ -107,6 +109,7 @@ async function createOnFirstSight(claims, email, now) {
     email,
     emailVerified: claims.emailVerified,
     name: cleanName(claims.name),
+    username: suggestUsername(claims.name, email),
     avatarUrl: cleanAvatar(claims.picture),
     role: "citizen",
     status: "active",
@@ -128,7 +131,9 @@ async function createOnFirstSight(claims, email, now) {
  */
 async function findLinkOrCreate(claims, now, ctx) {
   const email = cleanEmail(claims.email);
-  for (let attempt = 0; ; attempt += 1) {
+  let raced = false;
+  let usernameClashes = 0;
+  for (;;) {
     const found = await User.findOne({ auth0Ids: claims.auth0Id }).lean();
     if (found) return { record: found, fresh: false };
     const linked = await linkByVerifiedEmail(claims, email, ctx);
@@ -143,7 +148,19 @@ async function findLinkOrCreate(claims, now, ctx) {
     try {
       return { record: await createOnFirstSight(claims, email, now), fresh: true };
     } catch (err) {
-      if (err?.code !== 11000 || attempt > 0) throw err;
+      if (err?.code !== 11000) throw err;
+      // A taken generated handle is not a race: try a fresh suggestion, at most USERNAME_TRIES in all.
+      if (err.keyPattern?.username) {
+        usernameClashes += 1;
+        if (usernameClashes >= USERNAME_TRIES) {
+          log.error({ event: "auth.username_exhausted" }, "No free username after retries");
+          throw err;
+        }
+        log.warn({ event: "auth.username_retry" }, "Generated username taken, trying another");
+        continue;
+      }
+      if (raced) throw err;
+      raced = true;
       log.info({ event: "auth.jit_retry" }, "Retrying first sign-in after duplicate key");
     }
   }

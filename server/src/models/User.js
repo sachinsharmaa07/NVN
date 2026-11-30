@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { INDIA_STATE_CODES, PINCODE_RE } from "../utils/india.js";
 import { ROLES, SCOPE_RULES } from "../utils/permissions.js";
+import { USERNAME_RE } from "../utils/username.js";
 
 const { ObjectId } = mongoose.Schema.Types;
 
@@ -10,6 +11,11 @@ export const MAX_SIGN_IN_IDS = 10;
 const avatarOk = {
   validator: (v) => v == null || v === "" || /^https:\/\/\S+$/.test(v),
   message: "avatarUrl must be empty or an https URL",
+};
+// Reserved names are refused by the service that takes user input (M7-USERNAME), not here.
+const usernameOk = {
+  validator: (v) => v == null || USERNAME_RE.test(v),
+  message: "username must be 3 to 20 of a-z, 0-9 and _, starting with a letter",
 };
 const pincodeOk = {
   validator: (v) => v == null || PINCODE_RE.test(v),
@@ -32,6 +38,9 @@ const userSchema = new mongoose.Schema(
     // Mirror of the token claim, refreshed by the login throttle. The token decides on each request.
     emailVerified: { type: Boolean, required: true, default: false },
     name: { type: String, trim: true, maxlength: 100, default: "" },
+    // M7-USERNAME: the public handle. Absent only on rows from before M7 until migrate:m7-indexes fills it.
+    username: { type: String, lowercase: true, trim: true, validate: usernameOk },
+    usernameChangedAt: { type: Date }, // last change by the user (30-day cooldown); unset while generated
     // Only https URLs (or empty), so a `javascript:` or `data:` avatar can never reach the client.
     avatarUrl: { type: String, maxlength: 2048, default: "", validate: avatarOk },
     // Roles live here, not in Auth0, so changing one needs no tenant edit or new token.
@@ -85,6 +94,7 @@ const INSERT_ALLOWED = new Set([
   "email",
   "emailVerified",
   "name",
+  "username",
   "avatarUrl",
   "role",
   "status",
@@ -170,6 +180,11 @@ userSchema.index(
     name: "email_verified_unique",
     partialFilterExpression: { emailVerified: true },
   },
+);
+// One row per handle; partial so rows from before M7 (no username yet) don't collide while the backfill runs.
+userSchema.index(
+  { username: 1 },
+  { unique: true, partialFilterExpression: { username: { $exists: true } } },
 );
 userSchema.index({ email: 1 }); // exact lookup and anchored email-prefix search
 userSchema.index({ cityId: 1, createdAt: -1, _id: -1 }); // city list without a role filter

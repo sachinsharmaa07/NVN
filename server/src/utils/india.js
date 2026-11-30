@@ -44,7 +44,7 @@ export const INDIA_STATE_CODES = Object.freeze([
 ]);
 
 // State or UT names as GeoNames and data.gov.in spell them, normalised by stateKey(), to our codes.
-const STATE_NAMES = {
+export const STATE_NAMES = {
   AN: ["andaman and nicobar islands"],
   AP: ["andhra pradesh"],
   AR: ["arunachal pradesh"],
