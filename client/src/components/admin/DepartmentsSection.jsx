@@ -1,7 +1,6 @@
-import { AnimatePresence } from "motion/react";
-import * as m from "motion/react-m";
 import { PlusIcon } from "@/components/system/icons/PlusIcon";
 import { useState } from "react";
+import { DepartmentCard } from "@/components/admin/DepartmentCard";
 import { DepartmentDialog } from "@/components/admin/DepartmentDialog";
 import { ErrorState } from "@/components/system/ErrorState";
 import { Button } from "@/components/ui/button";
@@ -9,14 +8,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCreateDepartment, useRenameDepartment } from "@/hooks/useDepartmentAdmin";
 import { useDepartments } from "@/hooks/useDepartments";
 import { t } from "@/i18n/t";
-import { durations, easings } from "@/lib/motion";
 import { plural } from "@/lib/plural";
 
-// A department that was just added fades in `fast`; the ones already there don't animate.
-const ARRIVE = { duration: durations.fast, ease: easings.enter };
-
 /**
- * The city's departments under the category table: name and code, "Rename" per row, "Add department".
+ * The city's departments as cards (name, code, areas, Set areas, Rename) and "Add department".
  * `sendCityId`: a super admin names the city in the request; a city admin always writes in their own.
  */
 export function DepartmentsSection({ cityId, sendCityId }) {
@@ -31,7 +26,8 @@ export function DepartmentsSection({ cityId, sendCityId }) {
     <section aria-labelledby="departments-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h2 id="departments-title" className="font-display text-h3 font-semibold">
+          {/* The page h1 already says "Departments"; the heading stays for screen readers and the region name. */}
+          <h2 id="departments-title" className="sr-only">
             {t("admin.department.sectionTitle")}
           </h2>
           {query.data && (
@@ -54,30 +50,16 @@ export function DepartmentsSection({ cityId, sendCityId }) {
         />
       )}
       {query.data && (
-        <ul className="divide-y rounded-lg border">
-          <AnimatePresence initial={false}>
-            {departments.map((d) => (
-              <m.li
-                key={d.id}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={ARRIVE}
-                className="flex items-center justify-between gap-3 px-4 py-2"
-              >
-                <span className="flex flex-col">
-                  <span className="font-medium">{d.name}</span>
-                  <span className="text-sm text-muted-foreground tabular-nums">{d.code}</span>
-                </span>
-                <Button
-                  variant="ghost"
-                  aria-label={t("admin.department.renameLabel", { name: d.name })}
-                  onClick={() => setDialog({ mode: "rename", department: d, seq: Date.now() })}
-                >
-                  {t("admin.department.rename")}
-                </Button>
-              </m.li>
-            ))}
-          </AnimatePresence>
+        <ul className="grid gap-3 md:grid-cols-2">
+          {departments.map((d) => (
+            <DepartmentCard
+              key={d.id}
+              department={d}
+              cityId={cityId}
+              sendCityId={sendCityId}
+              onRename={() => setDialog({ mode: "rename", department: d, seq: Date.now() })}
+            />
+          ))}
         </ul>
       )}
       {dialog && (

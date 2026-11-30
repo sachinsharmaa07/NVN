@@ -1,4 +1,5 @@
 import { Building2Icon } from "@/components/system/icons/Building2Icon";
+import { MapPinIcon } from "@/components/system/icons/MapPinIcon";
 import { ListOrderedIcon } from "@/components/system/icons/ListOrderedIcon";
 import { NewspaperIcon } from "@/components/system/icons/NewspaperIcon";
 import { ScrollTextIcon } from "@/components/system/icons/ScrollTextIcon";
@@ -11,6 +12,7 @@ export const MANAGE_ICONS = {
   "/moderation": ShieldCheckIcon,
   "/admin/users": UsersRoundIcon,
   "/admin/city-settings": Settings2Icon,
+  "/admin/departments": MapPinIcon,
   "/admin/cities": Building2Icon,
   "/admin/waitlist": ListOrderedIcon,
   "/admin/audit": ScrollTextIcon,

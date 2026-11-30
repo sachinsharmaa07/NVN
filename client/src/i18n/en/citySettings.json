@@ -21,5 +21,7 @@
   "citySettings.searchCity": "Search cities",
   "citySettings.pickCityHint": "Choose a city to see its settings.",
   "citySettings.pickTitle": "Pick a city to manage",
-  "citySettings.pickBody": "Search by name or code above. Each city has its own departments, routing and deadlines."
+  "citySettings.pickBody": "Search by name or code above. Each city has its own departments, routing and deadlines.",
+  "citySettings.areaOverrides.one": "Set by area in {count} pincode",
+  "citySettings.areaOverrides.other": "Set by area in {count} pincodes"
 }

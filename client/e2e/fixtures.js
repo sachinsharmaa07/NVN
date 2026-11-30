@@ -447,6 +447,16 @@ export const test = base.extend({
         moderate: [200, { id: POST.id, status: "published", flagCount: 0 }],
         chat: [200, { kind: "list", tickets: [] }],
         citySettings: [200, CITY_SETTINGS],
+        // M6-AREA: a department's areas (GET answers by department id) and the city's pincode picker.
+        coverage: (req) => [200, { departmentId: req.url().split("/").at(-2), areas: [] }],
+        saveCoverage: (req) => [
+          200,
+          { departmentId: req.url().split("/").at(-2), ...JSON.parse(req.postData()), moved: [] },
+        ],
+        cityPincodes: [
+          200,
+          { items: [{ pin: "144601", localities: ["Model Town", "Bus Stand"] }], nextCursor: null },
+        ],
         adminUsers: listOf(ADMIN_USERS),
         // GET filters by the `status` query, as the server does; tests may replace any of these.
         cities: (req) => {
@@ -537,6 +547,10 @@ export const test = base.extend({
             ])
           : reply(route, answers.citySettings),
       );
+      // Registered after city-settings, so it wins for /pincodes (Playwright tries the newest route first).
+      await page.route(/\/api\/admin\/city-settings\/pincodes(\?.*)?$/, (route) =>
+        reply(route, answers.cityPincodes),
+      );
       await page.route(/\/api\/admin\/users(\?.*)?$/, (route) => reply(route, answers.adminUsers));
       await page.route(/\/api\/admin\/cities(\/\w+)?(\?.*)?$/, (route) => {
         const method = route.request().method();
@@ -551,6 +565,9 @@ export const test = base.extend({
           route,
           route.request().method() === "POST" ? answers.createDepartment : answers.renameDepartment,
         ),
+      );
+      await page.route(/\/api\/admin\/departments\/\w+\/coverage$/, (route) =>
+        reply(route, route.request().method() === "PUT" ? answers.saveCoverage : answers.coverage),
       );
       await page.route("**/api/chat", (route) => reply(route, answers.chat));
       await page.route("**/api/community/flags", (route) => reply(route, answers.flags));

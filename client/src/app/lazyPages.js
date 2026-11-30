@@ -20,6 +20,7 @@ export const Suspended = lazy(load.Suspended);
 export const Forbidden = lazy(load.Forbidden);
 export const AdminUsers = lazy(load.AdminUsers);
 export const CitySettings = lazy(load.CitySettings);
+export const AdminDepartments = lazy(load.AdminDepartments);
 export const AdminCities = lazy(load.AdminCities);
 export const AdminWaitlist = lazy(load.AdminWaitlist);
 export const AdminAudit = lazy(load.AdminAudit);

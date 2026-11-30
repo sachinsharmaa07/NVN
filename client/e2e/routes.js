@@ -91,6 +91,18 @@ export const ROUTES = [
     path: "/admin/city-settings",
     setup: (api) => (api.answers.me = ADMIN_ME),
   },
+  {
+    name: "admin-departments",
+    path: "/admin/departments",
+    setup: (api) => (api.answers.me = ADMIN_ME),
+    // The Areas sheet: a side sheet on a laptop, the bottom drawer on a phone.
+    act: async (page) => {
+      const open = page.getByRole("button", { name: "Set areas for Roads" });
+      await expect(open).toBeEnabled();
+      await open.click();
+      await expect(page.getByRole("dialog", { name: "Areas for Roads" })).toBeVisible();
+    },
+  },
 ];
 
 // Error, empty and not-found states (step 12): one shot each at 360 light, where they're tightest.

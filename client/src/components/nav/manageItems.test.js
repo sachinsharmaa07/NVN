@@ -22,6 +22,7 @@ describe("manageItemsFor", () => {
       "/moderation",
       "/admin/users",
       "/admin/city-settings",
+      "/admin/departments",
       "/admin/audit",
       "/admin/blog",
     ]);

@@ -13,7 +13,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Link } from "react-router";
 import { categoryLabel } from "@/hooks/useCitySettings";
+import { plural } from "@/lib/plural";
 import { t } from "@/i18n/t";
 
 const TRIAGE = "triage"; // Select values must be strings; this one stands for departmentId null
@@ -88,6 +90,11 @@ export function CategorySettingRow({ row, departments, save }) {
           <p id={`${id}-other`} className="text-sm text-muted-foreground">
             {t("citySettings.otherNote")}
           </p>
+        )}
+        {row.areaCount > 0 && (
+          <Link to="/admin/departments" className="self-start text-sm text-primary underline">
+            {plural(row.areaCount, "citySettings.areaOverrides")}
+          </Link>
         )}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">

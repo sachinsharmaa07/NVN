@@ -1,5 +1,5 @@
-// Admin screens end to end against the fake backend: Cities and Waitlist (super admin), departments on
-// City settings and the Audit log (city admin).
+// Admin screens end to end against the fake backend: Cities and Waitlist (super admin), Departments with
+// their areas, City settings and the Audit log (city admin).
 import { SMALL_PHOTO } from "./steps.js";
 import {
   ADMIN_ME,
@@ -7,6 +7,7 @@ import {
   AUDIT_PAGE_1,
   CITIES,
   CITY_SETTINGS,
+  DEPARTMENTS,
   ME,
   SUPER_ME,
   WAITLIST,
@@ -119,7 +120,7 @@ test("a city admin adds a department (after a taken code), picks it for a catego
   api.answers.departments = () => [200, { items: departments }];
   api.answers.citySettings = () => [200, { ...CITY_SETTINGS, departments }];
   api.answers.createDepartment = [409, { error: { code: "CONFLICT", message: "Code in use" } }];
-  await page.goto("/admin/city-settings");
+  await page.goto("/admin/departments");
 
   const section = page.getByRole("region", { name: "Departments" });
   await expect(section.getByText("2 departments")).toBeVisible();
@@ -147,11 +148,6 @@ test("a city admin adds a department (after a taken code), picks it for a catego
   });
   await expect(section.getByText("STREETLIGHTS", { exact: true })).toBeVisible();
 
-  // The category selects refetched too, so the new department can take a category.
-  await page.getByRole("combobox", { name: "Department" }).first().click();
-  await expect(page.getByRole("option", { name: "Streetlights" })).toBeVisible();
-  await page.keyboard.press("Escape");
-
   api.answers.renameDepartment = (req) => {
     departments[2].name = JSON.parse(req.postData()).name;
     return [200, departments[2]];
@@ -165,6 +161,58 @@ test("a city admin adds a department (after a taken code), picks it for a catego
   expect(sentBody(api, "PATCH", "/api/admin/departments/6750e2e0e2e0e2e0e2e0d099")).toEqual({
     name: "Street lighting",
   });
+
+  // City settings offers the new department for a category.
+  await page.goto("/admin/city-settings");
+  await page.getByRole("combobox", { name: "Department" }).first().click();
+  await expect(page.getByRole("option", { name: "Street lighting" })).toBeVisible();
+});
+
+test("a city admin sets a department's areas: categories, a searched pincode, and a moved pincode", async ({
+  page,
+  api,
+}) => {
+  api.answers.me = ADMIN_ME;
+  const [roads, water] = DEPARTMENTS; // what GET /api/departments answers
+  api.answers.coverage = (req) =>
+    req.url().includes(water.id)
+      ? [200, { departmentId: water.id, areas: [] }]
+      : [200, { departmentId: roads.id, areas: [{ category: "pothole", pincodes: ["144602"] }] }];
+  api.answers.saveCoverage = (req) => [
+    200,
+    {
+      departmentId: water.id,
+      ...JSON.parse(req.postData()),
+      moved: [{ category: "pothole", pincode: "144601", fromDepartmentId: roads.id }],
+    },
+  ];
+  await page.goto("/admin/departments");
+  await expect(page.getByText("Pothole or broken road in 1 pincode")).toBeVisible();
+
+  const open = page.getByRole("button", { name: "Set areas for Water" });
+  await expect(open).toBeEnabled();
+  await open.click();
+  const sheet = page.getByRole("dialog", { name: "Areas for Water" });
+  await sheet.getByText("Pothole or broken road").click();
+  await sheet.getByText("Garbage").click();
+  await sheet.getByLabel("Find a pincode").fill("1446");
+  await sheet.getByRole("button", { name: "Add 144601" }).click();
+  await expect(sheet.getByRole("button", { name: "Remove 144601" })).toBeVisible();
+  await sheet.getByRole("button", { name: "Save areas" }).click();
+
+  await expect(page.getByText("1 pincode moved here from another department.")).toBeVisible();
+  await expect(sheet).toBeHidden();
+  expect(sentBody(api, "PUT", `/api/admin/departments/${water.id}/coverage`)).toEqual({
+    areas: [
+      { category: "pothole", pincodes: ["144601"] },
+      { category: "garbage", pincodes: ["144601"] },
+    ],
+  });
+  expect(
+    api.requests.some(
+      (r) => r.url.includes("/city-settings/pincodes?") && r.url.includes("q=1446"),
+    ),
+  ).toBe(true);
 });
 
 test("audit log: the filters change the query, and Load more sends the cursor", async ({

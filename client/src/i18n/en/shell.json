@@ -30,6 +30,7 @@
   "shell.manage.moderation": "Moderation",
   "shell.manage.users": "Users",
   "shell.manage.citySettings": "City settings",
+  "shell.manage.departments": "Departments",
   "shell.manage.cities": "Cities",
   "shell.manage.waitlist": "Waitlist",
   "shell.manage.audit": "Audit log",

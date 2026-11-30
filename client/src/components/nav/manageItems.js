@@ -30,6 +30,14 @@ export const manageItems = [
     ready: true,
   },
   {
+    to: "/admin/departments",
+    tone: "teal",
+    labelKey: "shell.manage.departments",
+    permission: "user:promote",
+    minLevel: 2,
+    ready: true,
+  },
+  {
     to: "/admin/cities",
     tone: "amber",
     labelKey: "shell.manage.cities",
