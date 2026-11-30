@@ -27,7 +27,7 @@ const row = (id, name, extra = {}) => ({
 });
 const page1 = {
   items: [
-    row("u10", "Ravi Kumar"),
+    row("u10", "Ravi Kumar", { username: "ravi_3c4d" }),
     row("u11", "Sita Devi", { role: "moderator", status: "suspended", cityName: "Ludhiana" }),
     row("u12", "Locked Admin", { canManage: false }),
     row("u3", "Meera Iyer", { role: "city_admin" }), // the signed-in admin's own row
@@ -67,6 +67,7 @@ describe("Admin Users", () => {
     setup();
     const table = await screen.findByRole("table", { name: "Users in your area" });
     expect(within(table).getByRole("rowheader", { name: /Ravi Kumar/ })).toBeInTheDocument();
+    expect(within(table).getByText("@ravi_3c4d")).toBeInTheDocument(); // M7-USERNAME, under the name
     expect(within(table).getByText("Suspended")).toBeInTheDocument();
     expect(within(table).getByText("Ludhiana")).toBeInTheDocument();
     expect(within(table).getAllByRole("columnheader")).toHaveLength(6);

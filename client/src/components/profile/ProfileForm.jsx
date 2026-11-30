@@ -8,6 +8,7 @@ import { Form } from "@/components/ui/form";
 import { Separator } from "@/components/ui/separator";
 import { useUpdateProfile } from "@/hooks/useUpdateProfile";
 import { t } from "@/i18n/t";
+import { formatDate } from "@/lib/format";
 import { serverFieldErrors } from "@/lib/fieldErrors";
 import { useClaimPagePrimary } from "@/hooks/usePagePrimary";
 import {
@@ -17,9 +18,20 @@ import {
   LanguageSection,
 } from "./ProfileSections";
 
-// Mirrors the server's strict PATCH /api/me schema: these four keys and nothing else.
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Mirrors the server's strict PATCH /api/me schema: these keys and nothing else.
 const schema = z.object({
   name: z.string().trim().min(1, t("profile.form.nameError")).max(100, t("profile.form.nameError")),
+  // M7-USERNAME. Empty only for an account the migration hasn't reached; then nothing is sent.
+  username: z.union([
+    z.literal(""),
+    z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(/^[a-z][a-z0-9_]{2,19}$/, t("profile.form.usernameError")),
+  ]),
   preferredLanguage: z.enum(["en", "hi"]),
   emailNotifications: z.boolean(),
   defaultPincode: z.union([
@@ -30,10 +42,21 @@ const schema = z.object({
 
 const toValues = (user) => ({
   name: user.name ?? "",
+  username: user.username ?? "",
   preferredLanguage: user.preferredLanguage ?? "en",
   defaultPincode: user.defaultPincode ?? "",
   emailNotifications: user.emailNotifications !== false,
 });
+
+// The server refuses a handle before it changes anything else, so these keep the whole form's edits.
+const USERNAME_COPY = {
+  USERNAME_TAKEN: () => t("profile.form.usernameTaken"),
+  USERNAME_RESERVED: () => t("profile.form.usernameReserved"),
+  USERNAME_COOLDOWN: (error) =>
+    t("profile.form.usernameCooldown", {
+      date: formatDate(new Date(Date.now() + (error.details?.retryAfterDays ?? 30) * DAY_MS)),
+    }),
+};
 
 export function ProfileForm({ user }) {
   const save = useUpdateProfile();
@@ -58,6 +81,7 @@ export function ProfileForm({ user }) {
   const FIELD_COPY = {
     name: t("profile.form.nameError"),
     defaultPincode: t("profile.form.pincodeError"),
+    username: t("profile.form.usernameError"),
   };
 
   async function onSubmit(values) {
@@ -68,9 +92,16 @@ export function ProfileForm({ user }) {
         preferredLanguage: values.preferredLanguage,
         defaultPincode: values.defaultPincode || null, // empty box means "no default"
         emailNotifications: values.emailNotifications,
+        // Only a new handle: sending the same one is harmless, but this keeps the request minimal.
+        ...(values.username && values.username !== user.username && { username: values.username }),
       });
       reset(toValues(saved.user)); // the saved values are the new "clean" state
     } catch (error) {
+      if (USERNAME_COPY[error.code]) {
+        setError("username", { message: USERNAME_COPY[error.code](error) });
+        setFocus("username");
+        return;
+      }
       const fields = serverFieldErrors(error).filter(([name]) => name in values);
       if (error.code === "VALIDATION_ERROR" && fields.length) {
         fields.forEach(([name]) =>

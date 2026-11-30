@@ -7,13 +7,16 @@ import { displayName } from "@/components/admin/userText";
 
 // Small pieces shared by the desktop table and the phone cards, so both say the same things.
 
-// Avatar, name and email under it. Long emails wrap instead of widening the layout.
+// Avatar, name, then @username (M7-USERNAME) and email under it. Long values truncate, never widen the layout.
 export function UserIdentity({ user }) {
   return (
     <span className="flex min-w-0 items-center gap-3">
       <AccountAvatar user={user} className="size-10 shrink-0" />
       <span className="flex min-w-0 flex-col">
         <span className="truncate font-medium text-foreground">{displayName(user)}</span>
+        {user.username && (
+          <span className="truncate text-sm text-muted-foreground">@{user.username}</span>
+        )}
         <span className="truncate text-sm text-muted-foreground">{user.email}</span>
       </span>
     </span>

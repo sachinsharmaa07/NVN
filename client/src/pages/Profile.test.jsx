@@ -161,4 +161,68 @@ describe("Profile", () => {
     await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
     expect(sentBody(fetchSpy).emailNotifications).toBe(false);
   });
+
+  describe("username (M7-USERNAME)", () => {
+    const named = { ...me, username: "asha_k7f2" };
+    const usernameInput = () => screen.getByLabelText("Username");
+    const setupNamed = (table) => setup(table, { user: named });
+    const refuse = (status, code, details) => ({
+      "/api/me": [status, { error: { code, message: "server words", details } }],
+    });
+
+    it("shows the current handle and sends a new one lowercased", async () => {
+      const { fetchSpy } = setupNamed({
+        "/api/me": [200, { user: { ...named, username: "asha_rao" } }],
+      });
+      expect(usernameInput()).toHaveValue("asha_k7f2");
+      fireEvent.change(usernameInput(), { target: { value: " Asha_Rao " } });
+      save();
+      await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
+      expect(sentBody(fetchSpy).username).toBe("asha_rao");
+    });
+
+    it("an unchanged handle is not sent", async () => {
+      const { fetchSpy } = setupNamed({ "/api/me": [200, { user: named }] });
+      save();
+      await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
+      expect(sentBody(fetchSpy)).not.toHaveProperty("username");
+    });
+
+    it("a bad format blocks the call and explains", async () => {
+      const { fetchSpy } = setupNamed({});
+      fireEvent.change(usernameInput(), { target: { value: "1asha" } });
+      save();
+      expect(
+        await screen.findByText("Use 3 to 20 letters (a-z), numbers or _, starting with a letter."),
+      ).toBeInTheDocument();
+      expect(usernameInput()).toHaveAttribute("aria-invalid", "true");
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [409, "USERNAME_TAKEN", "Someone already has this username. Try another."],
+      [422, "USERNAME_RESERVED", "This username is reserved. Try another."],
+    ])("%i %s shows our words under the field and keeps the edits", async (status, code, copy) => {
+      setupNamed(refuse(status, code));
+      fireEvent.change(usernameInput(), { target: { value: "punjab_desk" } });
+      save();
+      expect(await screen.findByText(copy)).toBeInTheDocument();
+      expect(usernameInput()).toHaveAttribute("aria-invalid", "true");
+      expect(usernameInput()).toHaveValue("punjab_desk");
+      expect(screen.queryByRole("alert", { name: /server words/ })).not.toBeInTheDocument();
+      expect(screen.queryByText("server words")).not.toBeInTheDocument();
+    });
+
+    it("429 USERNAME_COOLDOWN names the day it can change again", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-01T06:00:00.000Z"));
+      setupNamed(refuse(429, "USERNAME_COOLDOWN", { retryAfterDays: 12 }));
+      fireEvent.change(usernameInput(), { target: { value: "asha_two" } });
+      save();
+      expect(
+        await screen.findByText(/You can change it again on 13 Dec 2026\./),
+      ).toBeInTheDocument();
+      vi.useRealTimers();
+    });
+  });
 });

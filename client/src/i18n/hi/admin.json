@@ -2,7 +2,7 @@
   "admin.users.title": "उपयोगकर्ता",
   "admin.users.description": "आपके क्षेत्र के लोग। भूमिका बदलें या खाता निलंबित करें।",
   "admin.users.search": "उपयोगकर्ता खोजें",
-  "admin.users.searchPlaceholder": "नाम या ईमेल",
+  "admin.users.searchPlaceholder": "नाम, @यूज़रनेम या ईमेल",
   "admin.users.searchHint": "कम से कम 3 अक्षर लिखें। नागरिक तभी दिखते हैं जब आप उनका पूरा ईमेल लिखें।",
   "admin.users.filterRole": "भूमिका",
   "admin.users.filterStatus": "स्थिति",

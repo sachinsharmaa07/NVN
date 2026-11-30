@@ -35,6 +35,7 @@ describe("Community feed", () => {
     const link = await screen.findByRole("link", { name: /Streetlights back on Mall Road/ });
     expect(link).toHaveAttribute("href", "/community/p1");
     expect(within(link).getByText("2 comments")).toBeInTheDocument();
+    expect(within(link).getByText(/^@meera_1a2b, /)).toBeInTheDocument(); // the handle, never a full name
     expect(screen.getByRole("heading", { level: 1, name: "Community" })).toBeInTheDocument();
     // Post titles are h3s under a (visually hidden) h2 for the list.
     expect(within(link).getByRole("heading", { level: 3 })).toBeInTheDocument();

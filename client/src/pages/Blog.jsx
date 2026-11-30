@@ -45,7 +45,7 @@ export function ScopeBadge({ post }) {
   );
 }
 
-/** One line under a title: "Published 3 Dec 2026", then who wrote it. */
+/** One line under a title: "Published 3 Dec 2026", then who wrote it ("Asha Rao, City admin, @asha_k7f2"). */
 export function Byline({ post }) {
   return (
     <p className="text-sm text-muted-foreground">
@@ -53,7 +53,13 @@ export function Byline({ post }) {
       {post.author && (
         <>
           <br />
-          {[post.author.name, roleName(post.author.role)].filter(Boolean).join(", ")}
+          {[
+            post.author.name,
+            roleName(post.author.role),
+            post.author.username && `@${post.author.username}`,
+          ]
+            .filter(Boolean)
+            .join(", ")}
         </>
       )}
     </p>

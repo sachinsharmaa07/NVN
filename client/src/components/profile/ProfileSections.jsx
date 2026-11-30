@@ -3,7 +3,14 @@ import { MailWarningIcon } from "@/components/system/icons/MailWarningIcon";
 import { RoleBadge } from "@/components/auth/RoleBadge";
 import { PincodeField } from "@/components/report/PincodeField";
 import { StateBadge } from "@/components/system/StateBadge";
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -19,7 +26,7 @@ import { areaLabel } from "@/lib/roles";
 // The profile form's three titled parts. ProfileForm owns the form state and submit; each section gets
 // the react-hook-form `control` and renders its own fields.
 
-/** Name (editable) and the read-only facts: email, role, area. */
+/** Name and username (editable) and the read-only facts: email, role, area. */
 export function DetailsSection({ control, user }) {
   const area = areaLabel(user, t("profile.form.areaAll")) || t("profile.form.areaNone");
   return (
@@ -33,6 +40,36 @@ export function DetailsSection({ control, user }) {
             <FormControl>
               <Input autoComplete="name" {...field} />
             </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
+        name="username"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>{t("profile.form.username")}</FormLabel>
+            <div className="relative">
+              {/* The "@" is decoration: the value and what is saved are the bare handle. */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-muted-foreground"
+              >
+                @
+              </span>
+              <FormControl>
+                <Input
+                  className="pl-9"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={20}
+                  {...field}
+                />
+              </FormControl>
+            </div>
+            <FormDescription>{t("profile.form.usernameHint")}</FormDescription>
             <FormMessage />
           </FormItem>
         )}

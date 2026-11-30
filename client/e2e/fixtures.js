@@ -226,6 +226,7 @@ export const ADMIN_USERS = [
   {
     id: "6750e2e0e2e0e2e0e2e0e301",
     name: "Asha Rao",
+    username: "asha_k7f2",
     email: "asha@example.com",
     role: "citizen",
     status: "active",
@@ -236,6 +237,7 @@ export const ADMIN_USERS = [
   {
     id: "6750e2e0e2e0e2e0e2e0e302",
     name: "Dev Singh",
+    username: "dev_9a1c",
     email: "dev@example.com",
     role: "staff",
     status: "active",

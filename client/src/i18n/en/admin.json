@@ -2,7 +2,7 @@
   "admin.users.title": "Users",
   "admin.users.description": "People in your area. Change a role or suspend an account.",
   "admin.users.search": "Search users",
-  "admin.users.searchPlaceholder": "Name or email",
+  "admin.users.searchPlaceholder": "Name, @username or email",
   "admin.users.searchHint": "Type at least 3 characters. Citizens appear when you enter their full email.",
   "admin.users.filterRole": "Role",
   "admin.users.filterStatus": "Status",
