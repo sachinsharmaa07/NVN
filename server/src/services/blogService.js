@@ -32,7 +32,9 @@ const summary = (p, author) => ({
   status: p.status,
   publishedAt: p.publishedAt,
   updatedAt: p.updatedAt,
-  author: author ? { name: author.name || null, role: author.role } : null,
+  author: author
+    ? { name: author.name || null, role: author.role, username: author.username ?? null }
+    : null,
   scope: p.scope ?? "india",
   stateCode: p.stateCode ?? null,
   stateName: p.stateCode ? stateNameFor(p.stateCode) : null,
@@ -54,7 +56,7 @@ const full = (p, author) => ({ ...summary(p, author), body: p.body });
 
 async function authorsOf(rows) {
   const ids = [...new Set(rows.map((r) => String(r.authorId)))];
-  const users = await User.find({ _id: trusted({ $in: ids }) }, "name role").lean();
+  const users = await User.find({ _id: trusted({ $in: ids }) }, "name role username").lean();
   const byId = new Map(users.map((u) => [String(u._id), u]));
   return (r) => byId.get(String(r.authorId));
 }

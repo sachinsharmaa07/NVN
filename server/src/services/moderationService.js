@@ -5,7 +5,7 @@ import { Post } from "../models/Post.js";
 import { decodeCursor, pageOf } from "../utils/cursor.js";
 import { inTransaction, notFound, trusted } from "./adminUserSupport.js";
 import {
-  authorNames,
+  authorHandles,
   commentView,
   MODELS,
   moderates,
@@ -33,11 +33,11 @@ export async function listQueue(actor, { type, status, cursor, limit }) {
     .limit(limit + 1)
     .lean();
   const { items, nextCursor } = pageOf(rows, limit);
-  const names = await authorNames(items);
+  const handles = await authorHandles(items);
   const view = type === "post" ? postView : commentView;
   return {
     items: items.map((row) => ({
-      ...view(row, actor, names),
+      ...view(row, actor, handles),
       flagCount: row.flagCount,
       ...(type === "comment" && { postId: String(row.postId) }), // so the queue can link to the thread
     })),

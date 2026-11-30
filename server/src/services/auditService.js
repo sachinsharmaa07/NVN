@@ -14,6 +14,7 @@ const ALLOWED_KEYS = {
   "user.reactivate": ["status", "suspendedReason"],
   "user.mfa_flag_sync_failed": ["errorCode"],
   "user.identity_linked": ["provider"], // the provider only, never the full sub
+  "user.username": ["username"], // M7-USERNAME: public handles, old and new
   "issue.created": ["ticketId", "category", "queue", "departmentId"], // never the location or text
   // M2: the note or hold reason goes in `reason`, never in before/after.
   "issue.status_change": ["ticketId", "status"],

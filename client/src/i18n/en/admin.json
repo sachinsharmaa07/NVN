@@ -190,6 +190,7 @@
   "admin.audit.action.userBootstrapSuperAdmin": "Super admin set up",
   "admin.audit.action.userMfaFlagSyncFailed": "MFA setting failed to sync",
   "admin.audit.action.userIdentityLinked": "Sign-in method linked",
+  "admin.audit.action.userUsername": "Username changed",
   "admin.audit.action.issueCreated": "Issue reported",
   "admin.audit.action.issueStatusChange": "Issue status changed",
   "admin.audit.action.issueAssign": "Issue assigned",

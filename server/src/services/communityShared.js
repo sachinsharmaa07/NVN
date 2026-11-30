@@ -26,31 +26,35 @@ export function visibleTo(actor, doc) {
   return false;
 }
 
-/** id -> display name for the authors of these rows. Names only: never email or role. */
-export async function authorNames(rows) {
+/**
+ * id -> username for the authors of these rows (M7-USERNAME). Handles only: never the full name, email
+ * or role. null for a user from before M7 whom migrate:m7-indexes has not reached yet.
+ */
+export async function authorHandles(rows) {
   const ids = [...new Set(rows.map((r) => String(r.authorId)))];
   if (!ids.length) return new Map();
-  const users = await User.find({ _id: trusted({ $in: ids }) }, { name: 1 }).lean();
-  return new Map(users.map((u) => [String(u._id), u.name ?? ""]));
+  const users = await User.find({ _id: trusted({ $in: ids }) }, { username: 1 }).lean();
+  return new Map(users.map((u) => [String(u._id), u.username ?? null]));
 }
+const authorOf = (row, handles) => ({ username: handles.get(String(row.authorId)) ?? null });
 
-export const postView = (p, actor, names) => ({
+export const postView = (p, actor, handles) => ({
   id: String(p._id),
   pincode: p.pincode,
   title: p.title,
   body: p.body,
-  author: names.get(String(p.authorId)) ?? "",
+  author: authorOf(p, handles),
   mine: sameId(p.authorId, actor.id),
   status: p.status,
   commentCount: p.commentCount,
   createdAt: p.createdAt,
 });
 
-export const commentView = (c, actor, names) => ({
+export const commentView = (c, actor, handles) => ({
   id: String(c._id),
   parentId: c.parentId ? String(c.parentId) : null,
   body: c.body,
-  author: names.get(String(c.authorId)) ?? "",
+  author: authorOf(c, handles),
   mine: sameId(c.authorId, actor.id),
   status: c.status,
   createdAt: c.createdAt,

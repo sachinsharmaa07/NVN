@@ -1,12 +1,13 @@
 import { t } from "@/i18n/t";
 import { formatDateTime } from "@/lib/format";
 
-/** "Asha, 26 Nov, 5:00 PM" (no middle dots, UI.md §1). An empty name reads "A resident". */
+/** "@asha_k7f2" (M7-USERNAME); an author without a handle yet reads "A resident". */
+export const handleOf = (item) =>
+  item.author?.username ? `@${item.author.username}` : t("community.post.anonymous");
+
+/** "@asha_k7f2, 26 Nov, 5:00 PM" (no middle dots, UI.md §1). */
 export const bylineOf = (item) =>
-  t("community.post.byline", {
-    author: item.author || t("community.post.anonymous"),
-    date: formatDateTime(item.createdAt),
-  });
+  t("community.post.byline", { author: handleOf(item), date: formatDateTime(item.createdAt) });
 
 export function commentCountLabel(count) {
   if (count === 0) return t("community.post.noComments");

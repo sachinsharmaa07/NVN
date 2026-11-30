@@ -5,7 +5,7 @@ import { Post } from "../models/Post.js";
 import { AppError } from "../utils/AppError.js";
 import { decodeCursor, pageOf } from "../utils/cursor.js";
 import { inTransaction, notFound, sameId, trusted } from "./adminUserSupport.js";
-import { authorNames, commentView, loadVisible, moveContent } from "./communityShared.js";
+import { authorHandles, commentView, loadVisible, moveContent } from "./communityShared.js";
 
 /** GET /api/community/posts/:id/comments: published comments of a post the actor can see. */
 export async function listComments(actor, postId, { cursor, limit }) {
@@ -23,8 +23,8 @@ export async function listComments(actor, postId, { cursor, limit }) {
     .limit(limit + 1)
     .lean();
   const { items, nextCursor } = pageOf(rows, limit);
-  const names = await authorNames(items);
-  return { items: items.map((c) => commentView(c, actor, names)), nextCursor };
+  const handles = await authorHandles(items);
+  return { items: items.map((c) => commentView(c, actor, handles)), nextCursor };
 }
 
 /** POST /api/community/posts/:id/comments: on a published post; a reply's parent must be top level. */
@@ -47,7 +47,7 @@ export async function addComment(actor, postId, { body, parentId }) {
       { session },
     );
     await Post.updateOne({ _id: postId }, { $inc: { commentCount: 1 } }, { session });
-    return commentView(comment, actor, new Map([[actor.id, actor.name]]));
+    return commentView(comment, actor, new Map([[actor.id, actor.username]]));
   });
 }
 

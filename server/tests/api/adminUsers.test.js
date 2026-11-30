@@ -947,6 +947,18 @@ describe("list: scope, shape, pagination, search (A30, A31, A32)", () => {
     expect(byPrefix.body.items.map((u) => u.id)).not.toContain(String(c.citizen._id));
   });
 
+  it("M7-USERNAME rows carry the handle; q matches a handle prefix; @ searches handles only", async () => {
+    const c = await cast();
+    await rawUpdate(c.modA, { username: "meera_1a2b" });
+    await rawUpdate(c.citizen, { username: "meera_9f9f" }); // a citizen: no city, so not in a city list
+    const byPrefix = await list(c.adminA, "?q=meera_");
+    expect(byPrefix.body.items.map((u) => u.id)).toEqual([String(c.modA._id)]);
+    expect(byPrefix.body.items[0].username).toBe("meera_1a2b");
+    // "@" is a handle search, never the exact-email path that lets a city_admin find a citizen.
+    const byAt = await list(c.adminA, `?q=${encodeURIComponent("@MEERA")}`);
+    expect(byAt.body.items.map((u) => u.id)).toEqual([String(c.modA._id)]);
+  });
+
   it("A30 filters: role, status", async () => {
     const c = await cast();
     await patchStatus(c.adminA, String(c.modA._id), {

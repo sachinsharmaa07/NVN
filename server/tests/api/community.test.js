@@ -39,7 +39,11 @@ beforeEach(async () => {
     centroid: { type: "Point", coordinates: [75.38, 31.38] },
     radiusM: 4000,
   });
-  resident = await seedUser("citizen", {}, { defaultPincode: PIN, name: "Asha" });
+  resident = await seedUser(
+    "citizen",
+    {},
+    { defaultPincode: PIN, name: "Asha Rao", username: "asha_k7f2" },
+  );
   neighbours = await Promise.all(
     [1, 2, 3].map(() => seedUser("citizen", {}, { defaultPincode: PIN })),
   );
@@ -54,10 +58,11 @@ describe("posts", () => {
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({
       pincode: PIN,
-      author: "Asha",
+      author: { username: "asha_k7f2" }, // M7-USERNAME: the handle, never the full name
       mine: true,
       status: "published",
     });
+    expect(JSON.stringify(res.body)).not.toContain("Asha Rao");
     const feed = await as(app, w.citizen).get(`/api/community/posts?pincode=${PIN}`);
     expect(feed.body.items.map((p) => p.id)).toEqual([res.body.id]);
     expect(feed.body.items[0].mine).toBe(false);
@@ -119,6 +124,9 @@ describe("comments", () => {
     expect(deep.status).toBe(400);
     const list = await as(app, w.citizen).get(`/api/community/posts/${p.id}/comments`);
     expect(list.body.items.map((c) => c.body)).toEqual(["Same here", "Reported it"]);
+    // M7-USERNAME: the reply's byline is the handle, both in the 201 and in the thread.
+    expect(reply.body.author).toEqual({ username: "asha_k7f2" });
+    expect(list.body.items[1].author).toEqual({ username: "asha_k7f2" });
     await as(app, resident).delete(`/api/community/comments/${reply.body.id}`);
     expect((await Post.findById(p.id)).commentCount).toBe(1);
   });
@@ -188,6 +196,7 @@ describe("moderation", () => {
     expect(q.body.items).toEqual([
       expect.objectContaining({ id: c.body.id, postId: p.id, status: "hidden", flagCount: 3 }),
     ]);
+    expect(JSON.stringify(q.body)).not.toContain(w.citizen.name); // moderators see handles, not names
   });
 
   it("restores with flags cleared, deletes with a reason, and audits both", async () => {

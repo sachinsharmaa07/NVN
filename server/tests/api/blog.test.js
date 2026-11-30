@@ -63,7 +63,11 @@ describe("blog", () => {
     expect(list.headers["cache-control"]).toBe("public, max-age=60");
     expect(list.body.items).toHaveLength(1);
     expect(list.body.items[0]).not.toHaveProperty("body");
-    expect(list.body.items[0].author).toEqual({ name: w.admin.name, role: "city_admin" });
+    expect(list.body.items[0].author).toEqual({
+      name: w.admin.name,
+      role: "city_admin",
+      username: null, // seeded before M7: no handle yet
+    });
     const read = await request(app).get(`/api/blog/${made.body.slug}`);
     expect(read.body.body).toContain("What changed");
 

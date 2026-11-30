@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { t } from "@/i18n/t";
 import { CommentForm } from "./CommentForm";
 import { ContentMenu } from "./ContentMenu";
-import { bylineOf, threadOf } from "./communityText";
+import { bylineOf, handleOf, threadOf } from "./communityText";
 
 // A comment you just sent appears at once (optimistic) and fades in `fast`; the server's copy that
 // replaces it has no fade, so the swap is invisible.
@@ -64,7 +64,7 @@ export function CommentThread({ comments, postId, onReply }) {
                 <CommentForm
                   focusOnMount
                   label={t("community.comments.replyLabel", {
-                    author: comment.author || t("community.post.anonymous"),
+                    author: handleOf(comment),
                   })}
                   submitLabel={t("community.comments.replySubmit")}
                   onCancel={() => setReplyTo(null)}

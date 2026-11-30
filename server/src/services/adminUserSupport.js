@@ -72,6 +72,7 @@ export function serializeAdminUser(record, actor, names) {
     id: String(record._id),
     email: record.email,
     name: record.name ?? "",
+    username: record.username ?? null,
     avatarUrl: record.avatarUrl ?? "",
     role: record.role,
     level: levelOf(record.role),

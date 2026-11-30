@@ -12,6 +12,7 @@ export const AUDIT_ACTIONS = [
   "user.bootstrap_super_admin",
   "user.mfa_flag_sync_failed",
   "user.identity_linked",
+  "user.username",
   "issue.created",
   "issue.status_change",
   "issue.assign",

@@ -18,7 +18,7 @@ import { t } from "@/i18n/t";
 function Comments({ post }) {
   const { user } = useMe();
   const query = useComments(post.id);
-  const add = useAddComment(post.id, user?.name ?? "");
+  const add = useAddComment(post.id, { username: user?.username ?? null });
   const comments = query.data?.pages.flatMap((p) => p.items) ?? [];
   const open = post.status === "published";
 

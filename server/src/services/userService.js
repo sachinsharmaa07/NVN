@@ -47,6 +47,7 @@ export function toRequestUser(record, claims) {
     auth0Id: claims.auth0Id, // the sign-in id used for this request
     email: record.email,
     name: record.name ?? "",
+    username: record.username ?? null,
     avatarUrl: record.avatarUrl ?? "",
     role: record.role,
     level: levelOf(record.role),
@@ -80,6 +81,7 @@ export function toPublicUser(user) {
     id: user.id,
     email: user.email,
     name: user.name,
+    username: user.username,
     avatarUrl: user.avatarUrl,
     role: user.role,
     level: levelOf(user.role),
@@ -241,7 +243,7 @@ export async function resolveRequestUser(claims, ctx = {}) {
   return toRequestUser(current, claims);
 }
 
-/** PATCH /api/me. Only these three fields can change; null for the pincode clears it. */
+/** PATCH /api/me (the username goes through usernameService). Only these fields can change; null for the pincode clears it. */
 export async function updateOwnProfile(
   userId,
   { name, preferredLanguage, defaultPincode, emailNotifications },

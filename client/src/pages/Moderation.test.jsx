@@ -11,7 +11,7 @@ const hidden = {
   pincode: "144601",
   title: "Call this number for cheap repairs",
   body: "Ring 98xxxxxx for anything.",
-  author: "Spammer",
+  author: { username: "spammer_9f9f" },
   mine: false,
   status: "hidden",
   commentCount: 0,

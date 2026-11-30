@@ -190,6 +190,7 @@
   "admin.audit.action.userBootstrapSuperAdmin": "सुपर एडमिन बनाया गया",
   "admin.audit.action.userMfaFlagSyncFailed": "MFA सेटिंग सिंक नहीं हुई",
   "admin.audit.action.userIdentityLinked": "साइन-इन तरीका जुड़ा",
+  "admin.audit.action.userUsername": "यूज़रनेम बदला",
   "admin.audit.action.issueCreated": "शिकायत दर्ज",
   "admin.audit.action.issueStatusChange": "शिकायत की स्थिति बदली",
   "admin.audit.action.issueAssign": "शिकायत सौंपी गई",
