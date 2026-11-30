@@ -2,6 +2,8 @@ import { SearchXIcon } from "@/components/system/icons/SearchXIcon";
 import { UsersIcon } from "@/components/system/icons/UsersIcon";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
+import { InviteDialog } from "@/components/admin/InviteDialog";
+import { InvitesList } from "@/components/admin/InvitesList";
 import { RoleChangeDialog } from "@/components/admin/RoleChangeDialog";
 import { StatusDialog } from "@/components/admin/StatusDialog";
 import { UserFilters } from "@/components/admin/UserFilters";
@@ -10,12 +12,16 @@ import { RequireAuth } from "@/components/auth/RequireAuth";
 import { EmptyState } from "@/components/system/EmptyState";
 import { PageHeader } from "@/components/system/PageHeader";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useCan } from "@/hooks/useCan";
 import { useAdminUsers } from "@/hooks/useAdminUsers";
 import { useAuth } from "@/hooks/useAuth";
 import { t } from "@/i18n/t";
 
 function AdminUsersContent() {
   const { user: actor } = useAuth();
+  const can = useCan();
+  const canInvite = can("user:promote"); // a state officer reads the list but can't invite
   const [params, setParams] = useSearchParams();
   const filters = {
     q: params.get("q") ?? "",
@@ -85,9 +91,8 @@ function AdminUsersContent() {
     onGone: () => query.refetch(),
     returnFocusRef: returnFocus,
   };
-  return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 md:px-6 md:py-12 lg:px-8">
-      <PageHeader title={t("admin.users.title")} description={t("admin.users.description")} />
+  const people = (
+    <>
       <UserFilters filters={filters} onChange={setFilters} />
       <UsersTable
         users={users}
@@ -103,10 +108,50 @@ function AdminUsersContent() {
         onLoadMore={loadMore}
         loadingMore={query.isFetchingNextPage}
       />
+    </>
+  );
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 md:px-6 md:py-12 lg:px-8">
+      <PageHeader
+        title={t("admin.users.title")}
+        description={t("admin.users.description")}
+        actions={
+          canInvite && (
+            <Button onClick={(e) => openDialog("invite", null, e.currentTarget)}>
+              {t("admin.invite.open")}
+            </Button>
+          )
+        }
+      />
+      {canInvite ? (
+        <Tabs defaultValue="people" className="gap-6">
+          <TabsList aria-label={t("admin.users.tabs")}>
+            <TabsTrigger value="people">{t("admin.users.tabPeople")}</TabsTrigger>
+            <TabsTrigger value="invites">{t("admin.users.tabInvites")}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="people" className="flex flex-col gap-6">
+            {people}
+          </TabsContent>
+          <TabsContent value="invites" className="flex flex-col gap-4">
+            <InvitesList />
+          </TabsContent>
+        </Tabs>
+      ) : (
+        people
+      )}
       {/* Announces new rows to screen readers; focus stays on the Load more button. */}
       <p role="status" className="sr-only">
         {announcement}
       </p>
+      {dialog?.kind === "invite" && (
+        <InviteDialog
+          key={`invite-${dialog.seq}`}
+          actor={actor}
+          open={dialog.open}
+          onOpenChange={setOpen}
+          returnFocusRef={returnFocus}
+        />
+      )}
       {dialog?.kind === "role" && (
         <RoleChangeDialog key={`role-${dialog.seq}`} actor={actor} {...dialogProps} />
       )}

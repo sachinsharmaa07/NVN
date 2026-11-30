@@ -174,6 +174,7 @@ userSchema.index(
 userSchema.index({ email: 1 }); // exact lookup and anchored email-prefix search
 userSchema.index({ cityId: 1, createdAt: -1, _id: -1 }); // city list without a role filter
 userSchema.index({ cityId: 1, role: 1, createdAt: -1, _id: -1 }); // city list with a role filter
+userSchema.index({ departmentId: 1, createdAt: -1, _id: -1 }); // a department's people (M6)
 // State officers' direct stateCode rows (partial: most users have none). No department list in Phase 1.
 userSchema.index(
   { stateCode: 1, createdAt: -1, _id: -1 },

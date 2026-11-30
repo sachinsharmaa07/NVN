@@ -279,10 +279,13 @@ describe("User field validators reject empty-string drift", () => {
 
 describe("User indexes", () => {
   const keys = User.schema.indexes().map(([k]) => Object.keys(k).join(","));
-  it("has the city, state and role indexes and no department index", () => {
+  it("has the city, state and role indexes, and one department index for a department's people", () => {
     expect(keys).toContain("cityId,createdAt,_id");
     expect(keys).toContain("cityId,role,createdAt,_id");
     expect(keys).toContain("stateCode,createdAt,_id");
-    expect(keys.some((k) => k.startsWith("departmentId"))).toBe(false);
+    // M6 step 05: GET /api/admin/users?departmentId= is the only department-led query.
+    expect(keys.filter((k) => k.startsWith("departmentId"))).toEqual([
+      "departmentId,createdAt,_id",
+    ]);
   });
 });

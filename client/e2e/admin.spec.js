@@ -305,3 +305,46 @@ test("a super admin is never offered reporting, My issues or posting, and those 
   await expect(page.getByRole("heading", { level: 1, name: "Community" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Write a post" })).toHaveCount(0);
 });
+
+test("a city admin invites staff from a department card, then withdraws it from Pending invites", async ({
+  page,
+  api,
+}) => {
+  api.answers.me = ADMIN_ME;
+  const [roads] = DEPARTMENTS;
+  await page.goto("/admin/departments");
+  await page.getByRole("button", { name: "People in Roads" }).click();
+  await page.getByRole("button", { name: "Invite to this department" }).click();
+  const dialog = page.getByRole("dialog", { name: "Invite someone" });
+  await expect(dialog.getByLabel("New role")).toHaveText("Staff");
+  await dialog.getByLabel("Email address").fill("ravi@example.com");
+  await dialog.getByRole("button", { name: "Send invite" }).click();
+  await expect(page.getByText("Invite sent to ravi@example.com.")).toBeVisible();
+  expect(sentBody(api, "POST", "/api/admin/invites")).toEqual({
+    email: "ravi@example.com",
+    role: "staff",
+    cityId: ADMIN_ME.cityId,
+    departmentId: roads.id,
+  });
+
+  api.answers.invites = [
+    200,
+    {
+      items: [
+        api.answers.createInvite({
+          postData: () => JSON.stringify({ email: "ravi@example.com", role: "staff" }),
+        })[1],
+      ],
+      nextCursor: null,
+    },
+  ];
+  await page.goto("/admin/users");
+  await page.getByRole("tab", { name: "Pending invites" }).click();
+  await expect(page.getByText("Staff, Roads, Kapurthala")).toBeVisible();
+  await page.getByRole("button", { name: "Withdraw the invite to ravi@example.com" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Withdraw" }).click();
+  await expect(page.getByText("Invite to ravi@example.com withdrawn.")).toBeVisible();
+  expect(
+    api.requests.some((r) => r.method === "DELETE" && r.url.includes("/api/admin/invites/")),
+  ).toBe(true);
+});

@@ -453,6 +453,21 @@ export const test = base.extend({
           200,
           { departmentId: req.url().split("/").at(-2), ...JSON.parse(req.postData()), moved: [] },
         ],
+        // M6-INVITE: pending invites; POST echoes the body as a pending invite.
+        invites: [200, { items: [], nextCursor: null }],
+        createInvite: (req) => [
+          201,
+          {
+            id: "6750e2e0e2e0e2e0e2e0f001",
+            ...JSON.parse(req.postData()),
+            cityName: "Kapurthala",
+            departmentName: "Roads",
+            status: "pending",
+            expiresAt: "2026-12-14T08:00:00.000Z",
+            createdAt: "2026-11-30T08:00:00.000Z",
+          },
+        ],
+        revokeInvite: [204, null],
         cityPincodes: [
           200,
           { items: [{ pin: "144601", localities: ["Model Town", "Bus Stand"] }], nextCursor: null },
@@ -566,6 +581,12 @@ export const test = base.extend({
           route.request().method() === "POST" ? answers.createDepartment : answers.renameDepartment,
         ),
       );
+      await page.route(/\/api\/admin\/invites(\/\w+)?(\?.*)?$/, (route) => {
+        const method = route.request().method();
+        if (method === "POST") return reply(route, answers.createInvite);
+        if (method === "DELETE") return reply(route, answers.revokeInvite);
+        return reply(route, answers.invites);
+      });
       await page.route(/\/api\/admin\/departments\/\w+\/coverage$/, (route) =>
         reply(route, route.request().method() === "PUT" ? answers.saveCoverage : answers.coverage),
       );

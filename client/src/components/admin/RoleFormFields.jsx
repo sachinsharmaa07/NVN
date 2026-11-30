@@ -14,7 +14,7 @@ import { t } from "@/i18n/t";
 import { roleName } from "@/lib/roles";
 
 // The fields of the role dialog: new role, the scope it needs, the reason, the MFA note.
-// All state lives in RoleChangeDialog; this only draws it.
+// All state lives in RoleChangeDialog (or InviteDialog, which has no reason); this only draws it.
 export function RoleFormFields({
   name,
   options,
@@ -29,6 +29,7 @@ export function RoleFormFields({
   cityFixed,
   fieldErrors,
   roleRef,
+  withReason = true,
 }) {
   const needed = [
     needs.city && t("admin.role.city"),
@@ -75,13 +76,15 @@ export function RoleFormFields({
       {needs.department && departments.data?.length === 0 && (
         <p className="text-sm text-muted-foreground">{t("admin.role.noDepartments")}</p>
       )}
-      <ReasonField
-        id="role-reason"
-        label={t("admin.role.reason")}
-        value={form.reason}
-        onChange={(reason) => set({ reason })}
-        error={fieldErrors.reason && t("admin.role.reasonError")}
-      />
+      {withReason && (
+        <ReasonField
+          id="role-reason"
+          label={t("admin.role.reason")}
+          value={form.reason}
+          onChange={(reason) => set({ reason })}
+          error={fieldErrors.reason && t("admin.role.reasonError")}
+        />
+      )}
       {needsMfa && (
         <p className="flex items-start gap-2 text-sm text-muted-foreground">
           <InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

@@ -15,12 +15,21 @@ const coverage = {
   d2: { departmentId: "d2", areas: [] },
 };
 
+const people = [
+  { id: "u1", name: "Ravi Kumar", email: "ravi@example.com", role: "staff", status: "active" },
+  { id: "u2", name: "Asha Rao", email: "asha@example.com", role: "dept_head", status: "active" },
+];
+
 function setup(put = [200, { departmentId: "d2", areas: [], moved: [] }]) {
   const spy = fakeFetch({
     "/api/admin/city-settings": [200, settings],
     "/api/departments?cityId=c1": [200, { items: departments }],
     "/coverage": (url, init) =>
       init?.method === "PUT" ? put : [200, coverage[String(url).split("/").at(-2)]],
+    "/api/admin/users": (url) =>
+      String(url).includes("departmentId=d1")
+        ? [200, { items: people, nextCursor: null }]
+        : [200, { items: [], nextCursor: null }],
     "/pincodes": [
       200,
       { items: [{ pin: "144601", localities: ["Model Town", "Bus Stand"] }], nextCursor: null },
@@ -81,5 +90,17 @@ describe("Departments", () => {
     const sheet = await openSheet("Roads");
     fireEvent.click(within(sheet).getByRole("button", { name: "Save areas" }));
     expect(await within(sheet).findByText(/isn't served in this city/)).toBeInTheDocument();
+  });
+
+  it("shows each department's people and opens the invite form pre-filled for it", async () => {
+    setup();
+    expect(await screen.findByText("2 people")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "People in Roads" }));
+    const dialog = await screen.findByRole("dialog", { name: "People in Roads" });
+    expect(within(dialog).getByText("Ravi Kumar")).toBeInTheDocument();
+    expect(within(dialog).getByText("Department head")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Invite to this department" }));
+    const invite = await screen.findByRole("dialog", { name: "Invite someone" });
+    expect(within(invite).getByLabelText("New role")).toHaveTextContent("Staff");
   });
 });

@@ -278,3 +278,83 @@ describe("Admin Users", () => {
     });
   });
 });
+
+describe("Invites (M6-INVITE)", () => {
+  const invite = {
+    id: "i1",
+    email: "asha@example.com",
+    role: "moderator",
+    cityId: "c1",
+    departmentId: null,
+    cityName: "Ludhiana",
+    departmentName: null,
+    status: "pending",
+    expiresAt: "2026-12-14T08:00:00Z",
+    createdAt: "2026-11-30T08:00:00Z",
+  };
+  const openInvite = async () => {
+    fireEvent.click(await screen.findByRole("button", { name: "Invite someone" }));
+    return screen.findByRole("dialog", { name: "Invite someone" });
+  };
+  const pickModerator = async (dialog) => {
+    fireEvent.change(within(dialog).getByLabelText("Email address"), {
+      target: { value: "Asha@Example.com " },
+    });
+    fireEvent.keyDown(within(dialog).getByLabelText("New role"), { key: "Enter" });
+    const options = (await screen.findAllByRole("option")).map((o) => o.textContent);
+    expect(options).toEqual(["Moderator", "Staff", "Department head"]); // invite roles below city admin
+    fireEvent.click(screen.getByRole("option", { name: "Moderator" }));
+  };
+
+  it("sends an invite with the email, role and the admin's own city, and no reason field", async () => {
+    const { fetchSpy } = setup({
+      "/api/admin/invites": (url, init) =>
+        init?.method === "POST" ? [201, invite] : [200, { items: [], nextCursor: null }],
+    });
+    const dialog = await openInvite();
+    expect(within(dialog).queryByLabelText(/reason/i)).not.toBeInTheDocument();
+    await pickModerator(dialog);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Send invite" }));
+    await waitFor(() => {
+      const call = fetchSpy.mock.calls.find(([, i]) => i?.method === "POST");
+      expect(JSON.parse(call[1].body)).toEqual({
+        email: "Asha@Example.com",
+        role: "moderator",
+        cityId: "c1",
+      });
+    });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("says so when the person already has an account", async () => {
+    setup({
+      "/api/admin/invites": [409, { error: { code: "USER_EXISTS", message: "x" } }],
+    });
+    const dialog = await openInvite();
+    await pickModerator(dialog);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Send invite" }));
+    expect(await within(dialog).findByText(/already has an account/)).toBeInTheDocument();
+  });
+
+  it("lists pending invites and withdraws one after confirming", async () => {
+    const { fetchSpy } = setup({
+      "/api/admin/invites": (url, init) =>
+        init?.method === "DELETE" ? [204, null] : [200, { items: [invite], nextCursor: null }],
+    });
+    fireEvent.mouseDown(await screen.findByRole("tab", { name: "Pending invites" }));
+    expect(await screen.findByText("asha@example.com")).toBeInTheDocument();
+    expect(screen.getByText("Moderator, Ludhiana")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Withdraw the invite to asha@example.com" }),
+    );
+    const confirm = await screen.findByRole("alertdialog");
+    fireEvent.click(within(confirm).getByRole("button", { name: "Withdraw" }));
+    await waitFor(() =>
+      expect(
+        fetchSpy.mock.calls.some(
+          ([u, i]) => i?.method === "DELETE" && String(u).endsWith("/api/admin/invites/i1"),
+        ),
+      ).toBe(true),
+    );
+  });
+});

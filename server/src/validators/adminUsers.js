@@ -15,6 +15,7 @@ export const listQuery = z
     q: z.string().trim().min(3).max(64).optional(),
     role: z.enum(ROLES).optional(),
     status: z.enum(["active", "suspended"]).optional(),
+    departmentId: objectId.optional(), // M6: a department's people (still inside the actor's scope)
   })
   .strict();
 

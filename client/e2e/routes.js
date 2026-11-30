@@ -73,6 +73,16 @@ export const ROUTES = [
   },
   { name: "moderation", path: "/moderation", setup: (api) => (api.answers.me = MOD_ME) },
   { name: "admin-users", path: "/admin/users", setup: (api) => (api.answers.me = ADMIN_ME) },
+  {
+    name: "admin-invite",
+    path: "/admin/users",
+    setup: (api) => (api.answers.me = ADMIN_ME),
+    // The Invite form (M6-INVITE): a Dialog on a laptop, the Drawer on a phone.
+    act: async (page) => {
+      await page.getByRole("button", { name: "Invite someone" }).click();
+      await expect(page.getByRole("dialog", { name: "Invite someone" })).toBeVisible();
+    },
+  },
   { name: "admin-cities", path: "/admin/cities", setup: (api) => (api.answers.me = SUPER_ME) },
   {
     name: "admin-city-add",

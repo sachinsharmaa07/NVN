@@ -24,7 +24,7 @@ async function listScope(actor) {
 
 /** GET /api/admin/users. Cursor pagination on (createdAt, _id), one extra row to detect a next page. */
 export async function listUsers(actor, query, ctx = {}) {
-  const { limit = 20, cursor, q, role, status } = query;
+  const { limit = 20, cursor, q, role, status, departmentId } = query;
   const text = q?.toLowerCase();
   const exactEmail = Boolean(text?.includes("@"));
   let scope = await listScope(actor);
@@ -46,6 +46,8 @@ export async function listUsers(actor, query, ctx = {}) {
   }
   if (role) clauses.push({ role });
   if (status) clauses.push({ status });
+  // The scope clause still applies, so another city's department simply lists nobody.
+  if (departmentId) clauses.push({ departmentId });
   if (cursor) {
     const c = decodeCursor(cursor);
     clauses.push({
