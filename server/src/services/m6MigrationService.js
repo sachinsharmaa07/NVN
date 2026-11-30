@@ -1,12 +1,17 @@
 // migrate:m6-indexes (M6): builds the M6 indexes, then drops the ones they replace. Dry run by default.
 // createIndexes, never syncIndexes, so nothing we did not name is dropped.
 import { CategoryMapping } from "../models/CategoryMapping.js";
+import { Pincode } from "../models/Pincode.js";
 import { dropIndexIfPresent, hasIndex, indexName } from "./migrationService.js";
 
-const MODELS = [CategoryMapping];
+const MODELS = [CategoryMapping, Pincode];
 // M6-AREA: one row per city and category became one per city, category and pincode; the old unique index
 // would refuse every area row.
-const STALE = [[CategoryMapping, "cityId_1_category_1"]];
+// The Pincode index is a prefix of { cityId, isServed, pin }, which serves every query it did.
+const STALE = [
+  [CategoryMapping, "cityId_1_category_1"],
+  [Pincode, "cityId_1_isServed_1"],
+];
 
 export async function migrateM6Indexes({ apply = false } = {}) {
   const report = { applied: false, missingIndexes: {}, staleIndexes: [] };

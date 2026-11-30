@@ -25,7 +25,7 @@ describe("migrateM1Indexes", () => {
     const dry = await migrateM1Indexes();
     expect(dry.applied).toBe(false);
     expect(dry.missingIndexes.Pincode).toEqual(
-      expect.arrayContaining(["pin_1", "boundary_2dsphere", "cityId_1_isServed_1"]),
+      expect.arrayContaining(["pin_1", "boundary_2dsphere", "cityId_1_isServed_1_pin_1"]),
     );
     expect(dry.missingIndexes.Waitlist).toEqual(["pin_1_emailHash_1"]);
     expect(dry.citiesWithoutStatus).toBe(1);
@@ -33,7 +33,7 @@ describe("migrateM1Indexes", () => {
 
     expect(await migrateM1Indexes({ apply: true })).toMatchObject({ applied: true });
     expect(await names(Pincode)).toEqual(
-      expect.arrayContaining(["pin_1", "boundary_2dsphere", "cityId_1_isServed_1"]),
+      expect.arrayContaining(["pin_1", "boundary_2dsphere", "cityId_1_isServed_1_pin_1"]),
     );
     expect((await City.findOne({ code: "PHG" }).lean()).status).toBe("onboarding");
 

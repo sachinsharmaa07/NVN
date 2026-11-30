@@ -44,6 +44,7 @@ describe("GET /api/admin/city-settings", () => {
       respondHours: 24,
       resolveHours: 168,
       hoursFrom: "national",
+      areaCount: 0,
     });
     expect(res.body.categories).toHaveLength(6);
   });

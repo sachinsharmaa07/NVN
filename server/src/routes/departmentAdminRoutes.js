@@ -9,10 +9,16 @@ import {
   requirePermission,
   requireVerifiedEmail,
 } from "../middleware/access.js";
-import { adminWriteLimit } from "../middleware/userRateLimit.js";
-import { create, update } from "../controllers/departmentAdminController.js";
+import { adminReadLimit, adminWriteLimit } from "../middleware/userRateLimit.js";
+import {
+  coverage,
+  create,
+  replaceCoverage,
+  update,
+} from "../controllers/departmentAdminController.js";
 import { none } from "../validators/me.js";
 import {
+  coverageBody,
   createDepartmentBody,
   departmentIdParams,
   updateDepartmentBody,
@@ -25,14 +31,14 @@ departmentAdminRoutes.use((req, res, next) => {
   next();
 });
 
-const who = [
+const guard = [
   authenticate,
   loadUser,
   requireActive,
   requireVerifiedEmail,
   requirePermission("user:promote"),
-  adminWriteLimit,
 ];
+const who = [...guard, adminWriteLimit];
 
 departmentAdminRoutes.post(
   "/",
@@ -45,4 +51,19 @@ departmentAdminRoutes.patch(
   ...who,
   validate({ params: departmentIdParams, body: updateDepartmentBody, query: none }),
   update,
+);
+
+// M6-AREA: a department's areas, read and replaced as one set.
+departmentAdminRoutes.get(
+  "/:id/coverage",
+  ...guard,
+  adminReadLimit,
+  validate({ params: departmentIdParams, query: none, body: none }),
+  coverage,
+);
+departmentAdminRoutes.put(
+  "/:id/coverage",
+  ...who,
+  validate({ params: departmentIdParams, body: coverageBody, query: none }),
+  replaceCoverage,
 );

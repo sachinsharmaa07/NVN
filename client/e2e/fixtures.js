@@ -342,6 +342,7 @@ export const CITY_SETTINGS = {
       respondHours: 24,
       resolveHours: 72,
       hoursFrom: "national",
+      areaCount: 0,
     }),
   ),
 };

@@ -3,12 +3,14 @@
 // Changes apply to new reports only; issues already filed keep their expected-by date.
 import { CategoryMapping } from "../models/CategoryMapping.js";
 import { City } from "../models/City.js";
+import { Pincode } from "../models/Pincode.js";
 import { Department } from "../models/Department.js";
 import { SlaPolicy } from "../models/SlaPolicy.js";
 import { AppError } from "../utils/AppError.js";
 import { CATEGORIES, DEFAULT_SLA_HOURS } from "../utils/categories.js";
 import { record } from "./auditService.js";
 import { assertActorScope, inTransaction, notFound, sameId, trusted } from "./adminUserSupport.js";
+import { escapeRegex } from "./adminUserList.js";
 
 /** The city this actor may configure: their own, or (super_admin) the one asked for. */
 async function cityFor(actor, cityId) {
@@ -23,10 +25,15 @@ async function cityFor(actor, cityId) {
 /** GET /api/admin/city-settings: one row per category, with where its hours come from. */
 export async function getCitySettings(actor, { cityId }) {
   const city = await cityFor(actor, cityId);
-  const [departments, mappings, policies] = await Promise.all([
+  const [departments, mappings, policies, areas] = await Promise.all([
     Department.find({ cityId: city._id }, { name: 1 }).sort({ name: 1 }).lean(),
-    CategoryMapping.find({ cityId: city._id, pincode: null }).lean(), // defaults only; areas: M6 step 02
+    CategoryMapping.find({ cityId: city._id, pincode: null }).lean(), // the city defaults
     SlaPolicy.find({ cityId: trusted({ $in: [city._id, null] }) }).lean(),
+    // How many area rows override each default (M6-AREA); aggregate skips sanitizeFilter.
+    CategoryMapping.aggregate([
+      { $match: { cityId: city._id, pincode: { $ne: null } } },
+      { $group: { _id: "$category", n: { $sum: 1 } } },
+    ]),
   ]);
   const categories = CATEGORIES.map((category) => {
     const m = mappings.find((r) => r.category === category);
@@ -39,6 +46,7 @@ export async function getCitySettings(actor, { cityId }) {
       respondHours: hours.respondHours,
       resolveHours: hours.resolveHours,
       hoursFrom: own ? "city" : "national",
+      areaCount: areas.find((a) => a._id === category)?.n ?? 0,
     };
   });
   return {
@@ -103,4 +111,27 @@ export async function updateCategory(actor, category, body, ctx = {}) {
       hoursFrom: "city",
     };
   });
+}
+
+/**
+ * GET /api/admin/city-settings/pincodes: the city's served pincodes in pin order, for picking a
+ * department's areas. `q` is a pin prefix (digits) or a locality prefix; the cursor is the last pin.
+ * shortcut: a locality prefix is checked row by row inside the city (at most a few hundred pincodes).
+ */
+export async function listCityPincodes(actor, { cityId, q, cursor, limit = 20 }) {
+  const city = await cityFor(actor, cityId);
+  const filter = { cityId: city._id, isServed: true };
+  const pinConds = cursor ? { $gt: cursor } : {};
+  if (q && /^\d+$/.test(q)) pinConds.$regex = `^${q}`;
+  else if (q) filter.localities = trusted({ $regex: `^${escapeRegex(q)}`, $options: "i" });
+  if (Object.keys(pinConds).length) filter.pin = trusted(pinConds);
+  const rows = await Pincode.find(filter, { pin: 1, localities: 1 })
+    .sort({ pin: 1 })
+    .limit(limit + 1)
+    .lean();
+  const items = rows.slice(0, limit);
+  return {
+    items: items.map((p) => ({ pin: p.pin, localities: p.localities.slice(0, 3) })),
+    nextCursor: rows.length > limit ? items[items.length - 1].pin : null,
+  };
 }

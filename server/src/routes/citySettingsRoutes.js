@@ -10,9 +10,14 @@ import {
   requireVerifiedEmail,
 } from "../middleware/access.js";
 import { adminReadLimit, adminWriteLimit } from "../middleware/userRateLimit.js";
-import { settings, update } from "../controllers/citySettingsController.js";
+import { pincodes, settings, update } from "../controllers/citySettingsController.js";
 import { none } from "../validators/me.js";
-import { categoryBody, categoryParams, settingsQuery } from "../validators/citySettings.js";
+import {
+  categoryBody,
+  categoryParams,
+  pincodesQuery,
+  settingsQuery,
+} from "../validators/citySettings.js";
 
 export const citySettingsRoutes = Router();
 
@@ -35,6 +40,13 @@ citySettingsRoutes.get(
   adminReadLimit,
   validate({ query: settingsQuery, body: none }),
   settings,
+);
+citySettingsRoutes.get(
+  "/pincodes",
+  ...who,
+  adminReadLimit,
+  validate({ query: pincodesQuery, body: none }),
+  pincodes,
 );
 citySettingsRoutes.put(
   "/:category",

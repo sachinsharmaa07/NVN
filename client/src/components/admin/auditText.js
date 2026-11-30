@@ -30,6 +30,7 @@ export const AUDIT_ACTIONS = [
   "city.update",
   "department.create",
   "department.update",
+  "department.coverage",
   "blog.create",
   "blog.update",
   "blog.delete",

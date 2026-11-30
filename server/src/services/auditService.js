@@ -35,6 +35,7 @@ const ALLOWED_KEYS = {
   "city.update": ["name", "status"],
   "department.create": ["name", "code"],
   "department.update": ["name"],
+  "department.coverage": ["areas"], // M6-AREA: { category: [pincode] }
   // M4-BLOG: never the title or body.
   "blog.create": ["slug", "status"],
   "blog.update": ["slug", "status"],

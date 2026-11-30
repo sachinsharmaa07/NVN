@@ -74,6 +74,6 @@ pincodeSchema.pre("validate", function () {
 // `pin` is unique by its option. 2dsphere v2+ skips rows without a boundary, so it is sparse-safe.
 pincodeSchema.index({ boundary: "2dsphere" });
 pincodeSchema.index({ centroid: "2dsphere" }); // locate a spot's pincode (m5 step 09)
-pincodeSchema.index({ cityId: 1, isServed: 1 });
+pincodeSchema.index({ cityId: 1, isServed: 1, pin: 1 }); // also a city's pincode list in pin order (M6-AREA)
 
 export const Pincode = mongoose.model("Pincode", pincodeSchema);
