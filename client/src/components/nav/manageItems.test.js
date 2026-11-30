@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hasPermission, levelOf } from "@/lib/roles";
-import { manageItemsFor } from "./manageItems";
+import { manageItems, manageItemsFor } from "./manageItems";
 
 // Permissions come from the role table (no `permissions` array, which would override it).
 const itemsFor = (role) => {
@@ -40,5 +40,9 @@ describe("manageItemsFor", () => {
   it("gives a dept head the Overview only, and staff no Manage group (M6-HOME)", () => {
     expect(itemsFor("dept_head")).toEqual(["/admin"]);
     expect(itemsFor("staff")).toEqual([]);
+  });
+
+  it("marks Overview active on /admin only, not on the pages under it", () => {
+    expect(manageItems.find((item) => item.to === "/admin").end).toBe(true);
   });
 });

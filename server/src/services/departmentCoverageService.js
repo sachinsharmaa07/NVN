@@ -86,6 +86,17 @@ export async function setCoverage(actor, id, { areas }, ctx = {}) {
   }
   const wanted = new Set(pairs.map((p) => pairKey(p.category, p.pincode)));
 
+  try {
+    return await replace(dept, pairs, pins, wanted, actor, ctx);
+  } catch (err) {
+    // Two departments claiming the same pincode at once: the unique index stops the second.
+    if (err?.code !== 11000) throw err;
+    throw new AppError("CONFLICT", 409, "Someone changed these areas. Reload and try again.");
+  }
+}
+
+/** The transaction: drop this department's areas and the pairs it takes over, insert the new set, audit. */
+function replace(dept, pairs, pins, wanted, actor, ctx) {
   return inTransaction(async (session) => {
     const own = await CategoryMapping.find({ departmentId: dept._id, pincode: AREA })
       .session(session)

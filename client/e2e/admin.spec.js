@@ -188,6 +188,17 @@ test("a city admin sets a department's areas: categories, a searched pincode, an
   ];
   await page.goto("/admin/departments");
   await expect(page.getByText("Pothole or broken road in 1 pincode")).toBeVisible();
+  // Only Departments is the current page in the sidebar, not Overview (/admin) above it.
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    await expect(page.getByRole("link", { name: "Departments" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(page.getByRole("link", { name: "Overview" })).not.toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  }
 
   const open = page.getByRole("button", { name: "Set areas for Water" });
   await expect(open).toBeEnabled();

@@ -14,6 +14,7 @@ import { forbidden, notFound, sameId, trusted } from "./adminUserSupport.js";
 
 const oid = (id) => new mongoose.Types.ObjectId(String(id));
 const DAY = 24 * 3600_000;
+const zero = () => ({ open: 0, atRisk: 0, breached: 0, onHold: 0, fixed30d: 0, medianHours: null });
 const TOP_CITIES = 20;
 const count = (cond) => ({ $sum: { $cond: [cond, 1, 0] } });
 
@@ -90,15 +91,7 @@ async function tally(match, groupBy, now) {
   const row = (id) => {
     const key = id == null ? "null" : String(id);
     if (!rows.has(key)) {
-      rows.set(key, {
-        id,
-        open: 0,
-        atRisk: 0,
-        breached: 0,
-        onHold: 0,
-        fixed30d: 0,
-        medianHours: null,
-      });
+      rows.set(key, { id, ...zero() });
     }
     return rows.get(key);
   };
@@ -189,17 +182,8 @@ export async function getOverview(actor, { cityId } = {}) {
     pendingInvites,
     // Every department, also the quiet ones: an empty row is information too.
     departments: departments.map((d) => {
-      const r = rows.get(String(d._id)) ?? row0();
+      const r = rows.get(String(d._id)) ?? zero();
       return { ...r, id: String(d._id), name: d.name, staff: staff.get(String(d._id)) ?? 0 };
     }),
   };
 }
-
-const row0 = () => ({
-  open: 0,
-  atRisk: 0,
-  breached: 0,
-  onHold: 0,
-  fixed30d: 0,
-  medianHours: null,
-});

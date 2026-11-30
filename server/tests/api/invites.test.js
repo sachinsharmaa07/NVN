@@ -190,6 +190,27 @@ describe("GET and DELETE /api/admin/invites", () => {
 });
 
 describe("claiming an invite on first sign-in", () => {
+  it("never claims for a stored email the token didn't just verify", async () => {
+    // The stored address stays old@ because another account already holds new@ verified.
+    const old = await seedUser("citizen", {}, { email: "old@example.com", lastLoginAt: null });
+    await seedUser("citizen", {}, { email: "new@example.com" });
+    await StaffInvite.create({
+      email: "old@example.com",
+      role: "staff",
+      cityId: w.cityA._id,
+      departmentId: w.deptA1._id,
+      invitedBy: w.admin._id,
+      invitedByRole: "city_admin",
+      expiresAt: new Date(Date.now() + 24 * 3600_000),
+    });
+    const res = await request(app)
+      .get("/api/me")
+      .set(bearer(tokenFor(old, { email: "new@example.com", email_verified: true })));
+    expect(res.status).toBe(200);
+    expect(res.body.user.role).toBe("citizen");
+    expect(await StaffInvite.countDocuments({ status: "pending" })).toBe(1);
+  });
+
   it("a verified first sign-in becomes staff in one transaction, audited as the inviter", async () => {
     const invite = (await as(w.admin).post(staffInvite())).body;
     const res = await firstSignIn("ravi@example.com");

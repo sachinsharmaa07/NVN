@@ -9,6 +9,7 @@ export const manageItems = [
   {
     // M6-HOME: dept heads and up (staff hold issue:read_scope too, but work from the queue).
     to: "/admin",
+    end: true, // only /admin itself, not every /admin/... page below it
     tone: "blue",
     labelKey: "shell.manage.overview",
     permission: "issue:read_scope",

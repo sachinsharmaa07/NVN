@@ -26,6 +26,7 @@ expected-by date, and watch the right department work through it.
 - [What it does](#what-it-does)
 - [Screenshots](#screenshots)
 - [How a report flows](#how-a-report-flows)
+- [Running a city](#running-a-city)
 - [Architecture](#architecture)
 - [Tech stack](#tech-stack)
 - [Quick start](#quick-start)
@@ -96,9 +97,10 @@ flowchart LR
   C --> D["Photos, category, details"]
   D --> E["Ticket ID + department + expected-by date"]
   E --> F{"Category mapped?"}
-  F -- yes --> G["Department queue"]
+  F -- yes --> G["Department queue (by area first)"]
   F -- no --> T["City triage queue"] --> G
-  G --> H["Assigned → In progress → Resolved (after photo)"]
+  G --> O["Owner: dept head assigns, or staff take it"]
+  O --> H["Assigned → In progress → Resolved (after photo)"]
   H --> I{"Resident: fixed?"}
   I -- yes --> J["Closed"]
   I -- no --> K["Reopened with a new deadline"] --> G
@@ -107,7 +109,7 @@ flowchart LR
 
 Each kind of problem has a respond-by and a fix-by time (national default, overridable per city). A background
 job tells the department head when a new ticket isn't assigned by its respond-by time, marks tickets **at risk**
-at 75% of the fix-by time and **overdue** after it, escalates to the city admin 24 hours later, and auto-closes
+at 75% of the fix-by time and **overdue** after it, escalates to the city admin 24 hours later and to the state officers 48 hours after that, and auto-closes
 resolved tickets after 7 days.
 
 | Category | Respond within | Fix within (default) |
@@ -118,6 +120,27 @@ resolved tickets after 7 days.
 | Water leak | 12 h | 48 h |
 | Drain or sewer | 24 h | 72 h |
 | Something else (always triage) | 48 h | 168 h |
+
+## Running a city
+
+How a city admin brings their district online (a super admin does the same for any city, choosing it first):
+
+1. **Departments** (Manage, Departments): the five defaults exist for every city. Add more with **Add department**,
+   for example "Roads North".
+2. **Areas**: on a department, **Set areas** picks categories and pincodes. New reports of those categories in
+   those pincodes go to that department first; everywhere else the city default in **City settings** decides, and
+   "Something else" always goes to the city's triage queue. Reports already filed stay where they are.
+3. **People**: Users, **Invite someone** (or a department's **People**, **Invite to this department**). The person
+   gets the role the first time they sign in with that email, Google or an email code. Pending invites can be
+   withdrawn; they lapse after 14 days. Dept heads and city admins also get MFA on that first sign-in.
+4. **Work**: each department's queue lists its tickets soonest-due first. A dept head sets an owner, or staff press
+   **Take this**; **Assigned to me** shows each person their own. Anyone in the department can still move a ticket.
+5. **Overview** (Manage, Overview): open, at-risk, overdue and triage work per department, fixes in the last 30 days,
+   typical fix time and pending invites. Dept heads see their own department; state officers and super admins see
+   cities and can open one.
+
+New indexes for all of this: `npm run migrate:m6-indexes -w server -- --apply` (dry run without `--apply`).
+Demo data for screenshots and walkthroughs: `seed:demo` under [Scripts](#scripts).
 
 ## Architecture
 
