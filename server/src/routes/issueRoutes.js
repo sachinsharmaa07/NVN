@@ -11,6 +11,7 @@ import {
 import { userRateLimit } from "../middleware/userRateLimit.js";
 import {
   assign,
+  assignee,
   confirm,
   create,
   getOne,
@@ -27,6 +28,7 @@ import {
 import { none } from "../validators/me.js";
 import {
   assignBody,
+  assigneeBody,
   createIssueBody,
   holdBody,
   mineQuery,
@@ -129,6 +131,8 @@ const write = (method, path, permission, body, handler) =>
 
 write("patch", "/:ticketId/status", "issue:update_status", statusBody, status);
 write("patch", "/:ticketId/assign", "issue:assign", assignBody, assign);
+// M6-ASSIGNEE: staff take an unowned issue; dept_head and city_admin set or clear (rules in the service).
+write("patch", "/:ticketId/assignee", "issue:update_status", assigneeBody, assignee);
 // The reporter's own issue: any role that can read its own issues, matched on reporterId in the service.
 write("post", "/:ticketId/confirm", "issue:read_own", versionBody, confirm);
 write("post", "/:ticketId/reopen", "issue:read_own", reopenBody, reopen);

@@ -8,8 +8,8 @@ import {
   requirePermission,
   requireVerifiedEmail,
 } from "../middleware/access.js";
-import { queue } from "../controllers/staffController.js";
-import { staffQueueQuery } from "../validators/issues.js";
+import { members, queue } from "../controllers/staffController.js";
+import { staffMembersQuery, staffQueueQuery } from "../validators/issues.js";
 
 export const staffRoutes = Router();
 
@@ -26,4 +26,20 @@ staffRoutes.get(
   requirePermission("issue:read_scope"),
   validate({ query: staffQueueQuery }),
   queue,
+);
+
+// M6-ASSIGNEE: the owner picker. dept_head: own department; city_admin: a department of their city.
+staffRoutes.get(
+  "/members",
+  (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  },
+  authenticate,
+  loadUser,
+  requireActive,
+  requireVerifiedEmail,
+  requirePermission("issue:assign"),
+  validate({ query: staffMembersQuery }),
+  members,
 );

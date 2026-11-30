@@ -2,6 +2,7 @@
 import { Issue } from "../models/Issue.js";
 import { City } from "../models/City.js";
 import { Pincode } from "../models/Pincode.js";
+import { User } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
 import { decodeCursor, decodeQueueCursor, encodeQueueCursor, pageOf } from "../utils/cursor.js";
 import { OPEN_STATUSES } from "../utils/issueStateMachine.js";
@@ -97,9 +98,31 @@ const laterInQueue = ({ expectedBy, createdAt, _id }) => ({
   ],
 });
 
-/** GET /api/staff/issues: soonest due first. Without `status`, only open issues. */
-export async function listStaffQueue(actor, { cursor, limit, status, sla, category, queue }) {
+/** Owner names for a page of staff rows: one query, names only (M6-ASSIGNEE). */
+async function ownerNames(rows) {
+  const ids = [
+    ...new Set(
+      rows
+        .map((r) => r.assigneeId)
+        .filter(Boolean)
+        .map(String),
+    ),
+  ];
+  if (!ids.length) return new Map();
+  const users = await User.find({ _id: trusted({ $in: ids }) }, "name email").lean();
+  return new Map(users.map((u) => [String(u._id), u.name || u.email]));
+}
+
+/**
+ * GET /api/staff/issues: soonest due first. Without `status`, only open issues. `assignee`: "me" uses the
+ * { assigneeId, expectedBy, createdAt, _id } index; "none" narrows the scope's own index.
+ */
+export async function listStaffQueue(
+  actor,
+  { cursor, limit, status, sla, category, queue, assignee },
+) {
   const filter = { ...(await issueScope(actor, { triage: true })) };
+  if (assignee) filter.assigneeId = assignee === "me" ? actor.id : null;
   filter.status = status ?? trusted({ $in: OPEN_STATUSES });
   if (sla) filter.slaState = sla;
   if (category) filter.category = category;
@@ -112,5 +135,6 @@ export async function listStaffQueue(actor, { cursor, limit, status, sla, catego
     .lean();
   const items = rows.slice(0, limit);
   const nextCursor = rows.length > limit ? encodeQueueCursor(items[items.length - 1]) : null;
-  return { items: items.map(staffItem), nextCursor };
+  const names = await ownerNames(items);
+  return { items: items.map((i) => staffItem(i, names)), nextCursor };
 }

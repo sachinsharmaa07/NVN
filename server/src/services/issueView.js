@@ -30,7 +30,7 @@ const timeline = (history = []) =>
   history.map((h) => ({ status: h.status, at: h.at, role: h.role ?? null, note: h.note ?? null }));
 
 /** Staff queue row: what staff need to find and fix it, still without the reporter's identity. */
-export const staffItem = (issue) => ({
+export const staffItem = (issue, ownerNames = new Map()) => ({
   ...summary(issue),
   description: issue.description,
   departmentId: issue.departmentId ? String(issue.departmentId) : null,
@@ -41,6 +41,13 @@ export const staffItem = (issue) => ({
   publicHidden: issue.publicHidden ?? false,
   supportCount: issue.supportCount ?? 0,
   timeline: timeline(issue.statusHistory), // the drawer's History tab; roles, never people
+  // M6-ASSIGNEE: the owner's name, staff-side only (never in public rows or the reporter's view).
+  assignee: issue.assigneeId
+    ? {
+        id: String(issue.assigneeId),
+        name: ownerNames.get(String(issue.assigneeId)) ?? "",
+      }
+    : null,
 });
 
 // ~110 m: enough to show the street on a map, not the doorstep (M4-PUB).

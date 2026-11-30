@@ -74,6 +74,7 @@ export const staffQueueQuery = z
     sla: z.enum(SLA_STATES).optional(),
     category: z.enum(CATEGORIES).optional(),
     queue: z.enum(QUEUES).optional(),
+    assignee: z.enum(["me", "none"]).optional(), // M6-ASSIGNEE
   })
   .strict();
 
@@ -93,6 +94,24 @@ export const assignBody = z
   .object({ departmentId: z.string().regex(/^[0-9a-f]{24}$/i), version })
   .strict();
 export const versionBody = z.object({ version }).strict(); // confirm, resume
+// M6-ASSIGNEE: null clears the owner.
+export const assigneeBody = z
+  .object({
+    assigneeId: z
+      .string()
+      .regex(/^[0-9a-f]{24}$/i)
+      .nullable(),
+    version,
+  })
+  .strict();
+export const staffMembersQuery = z
+  .object({
+    departmentId: z
+      .string()
+      .regex(/^[0-9a-f]{24}$/i)
+      .optional(),
+  })
+  .strict();
 export const reopenBody = z.object({ note, version }).strict();
 export const holdBody = z.object({ reason: note, version }).strict();
 // M5-SHARE: the reporter's own sharing choices, at least one of them.

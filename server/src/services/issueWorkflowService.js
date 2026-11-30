@@ -39,7 +39,7 @@ function allow(issue, to, actorKind) {
 
 /**
  * The single write. `change`: { set, history?: { status, note? }, audit: { action, before, after, reason? },
- * notifyType? }. A concurrent writer bumped __v first: no match, 409.
+ * notifyType?, notifyInApp?: { userIds, type } }. A concurrent writer bumped __v first: no match, 409.
  */
 export async function commit(actor, issue, version, change, ctx) {
   const now = clock.now();
@@ -73,6 +73,10 @@ export async function commit(actor, issue, version, change, ctx) {
     );
     const toReporter = change.notifyType && String(issue.reporterId) !== String(actor.id);
     if (toReporter) await notify([issue.reporterId], change.notifyType, after, { session });
+    if (change.notifyInApp) {
+      const { userIds, type } = change.notifyInApp;
+      await notify(userIds, type, after, { session, inAppOnly: true });
+    }
     return after;
   });
   if (change.notifyType) drainSoon(); // after the commit: mail never holds the transaction open
@@ -125,7 +129,8 @@ export async function assignIssue(actor, ticketId, { departmentId, version }, ct
   allow(issue, "assigned", actor.role);
   const dept = await Department.findOne({ _id: departmentId, cityId: issue.cityId }, "_id").lean();
   if (!dept) throw notFound();
-  const set = { departmentId: dept._id, queue: "department", status: "assigned" };
+  // M6-ASSIGNEE: a new department starts without an owner (a triage issue has none anyway).
+  const set = { departmentId: dept._id, queue: "department", status: "assigned", assigneeId: null };
   return commit(
     actor,
     issue,

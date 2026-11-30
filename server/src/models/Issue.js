@@ -67,6 +67,8 @@ const issueSchema = new mongoose.Schema(
     category: { type: String, enum: CATEGORIES, required: true },
     departmentId: { type: ObjectId, ref: "Department", default: null },
     queue: { type: String, enum: QUEUES, required: true },
+    // M6-ASSIGNEE: the staff or dept_head of this department who owns it. A pool with an owner, not a lock.
+    assigneeId: { type: ObjectId, ref: "User", default: null },
     title: { type: String, required: true, trim: true, minlength: 5, maxlength: 100 },
     description: { type: String, required: true, trim: true, minlength: 20, maxlength: 1000 },
     photos: {
@@ -127,6 +129,7 @@ issueSchema.index({ cityId: 1, queue: 1, status: 1, createdAt: -1 }); // staff q
 // M2 staff queue, sorted by due date: by department (staff, dept_head) or by city (city_admin).
 issueSchema.index({ departmentId: 1, expectedBy: 1, createdAt: 1, _id: 1 });
 issueSchema.index({ cityId: 1, expectedBy: 1, createdAt: 1, _id: 1 });
+issueSchema.index({ assigneeId: 1, expectedBy: 1, createdAt: 1, _id: 1 }); // "Assigned to me" (M6-ASSIGNEE)
 issueSchema.index({ expectedBy: 1, createdAt: 1, _id: 1 }); // super_admin, national
 // M2 SLA job: at risk, breached, escalation, auto-close. Stats: open by category.
 issueSchema.index({ slaState: 1, atRiskAt: 1 });

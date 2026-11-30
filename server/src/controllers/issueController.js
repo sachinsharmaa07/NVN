@@ -4,6 +4,7 @@ import { createIssue, getOwnIssue } from "../services/issueService.js";
 import { listMine } from "../services/issueQueryService.js";
 import { assignIssue, changeStatus, reporterAction } from "../services/issueWorkflowService.js";
 import { setHold } from "../services/issueHoldService.js";
+import { setAssignee } from "../services/issueAssigneeService.js";
 import { AppError } from "../utils/AppError.js";
 import { idempotencyKey } from "../validators/issues.js";
 
@@ -49,6 +50,10 @@ export async function reopen(req, res) {
 }
 export async function visibility(req, res) {
   res.json(await setVisibility(req.user, ticket(req), req.valid.body, ctx(req)));
+}
+
+export async function assignee(req, res) {
+  res.json(await setAssignee(req.user, ticket(req), req.valid.body, ctx(req)));
 }
 
 export async function sharing(req, res) {

@@ -22,6 +22,7 @@ const ALLOWED_KEYS = {
   "issue.resume": ["ticketId", "slaPausedAt", "expectedBy"],
   "issue.visibility": ["ticketId", "publicHidden"], // M5-HIDE; the reason goes in `reason`
   "issue.sharing": ["ticketId", "showReporterName", "photosPublic"], // M5-SHARE: the reporter's own choices
+  "issue.assignee": ["ticketId", "assigneeId"], // M6-ASSIGNEE
   // M3 moderation: never the post or comment text.
   "post.hide": ["status", "flagCount"],
   "post.restore": ["status", "flagCount"],

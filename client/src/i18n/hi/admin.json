@@ -285,5 +285,6 @@
   "admin.departments.peopleCount.other": "{count} लोग",
   "admin.departments.peopleMany": "{count}+ लोग",
   "admin.departments.noPeople": "इस विभाग में अभी कोई नहीं है।",
-  "admin.departments.invite": "इस विभाग में बुलाएं"
+  "admin.departments.invite": "इस विभाग में बुलाएं",
+  "admin.audit.action.issueAssignee": "ज़िम्मेदार बदला"
 }

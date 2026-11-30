@@ -285,5 +285,6 @@
   "admin.departments.peopleCount.other": "{count} people",
   "admin.departments.peopleMany": "{count}+ people",
   "admin.departments.noPeople": "Nobody works in this department yet.",
-  "admin.departments.invite": "Invite to this department"
+  "admin.departments.invite": "Invite to this department",
+  "admin.audit.action.issueAssignee": "Owner changed"
 }
