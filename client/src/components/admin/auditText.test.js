@@ -30,6 +30,9 @@ const SERVER_ACTIONS = [
   "department.create",
   "department.update",
   "department.coverage",
+  "invite.create",
+  "invite.revoke",
+  "invite.accept",
   "blog.create",
   "blog.update",
   "blog.delete",
@@ -46,6 +49,7 @@ describe("audit labels", () => {
       "city",
       "department",
       "blog",
+      "invite",
     ]);
   });
 

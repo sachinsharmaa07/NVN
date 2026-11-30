@@ -249,5 +249,9 @@
   "admin.departments.areas.save": "इलाके सेव करें",
   "admin.departments.areas.saved": "{name} के इलाके सेव हो गए।",
   "admin.departments.areas.moved.one": "{count} पिनकोड दूसरे विभाग से यहां आया।",
-  "admin.departments.areas.moved.other": "{count} पिनकोड दूसरे विभागों से यहां आए।"
+  "admin.departments.areas.moved.other": "{count} पिनकोड दूसरे विभागों से यहां आए।",
+  "admin.audit.action.inviteCreate": "न्योता भेजा",
+  "admin.audit.action.inviteRevoke": "न्योता वापस लिया",
+  "admin.audit.action.inviteAccept": "न्योता स्वीकार हुआ",
+  "admin.audit.target.invite": "न्योता"
 }

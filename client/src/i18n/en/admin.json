@@ -249,5 +249,9 @@
   "admin.departments.areas.save": "Save areas",
   "admin.departments.areas.saved": "Areas saved for {name}.",
   "admin.departments.areas.moved.one": "{count} pincode moved here from another department.",
-  "admin.departments.areas.moved.other": "{count} pincodes moved here from other departments."
+  "admin.departments.areas.moved.other": "{count} pincodes moved here from other departments.",
+  "admin.audit.action.inviteCreate": "Invite sent",
+  "admin.audit.action.inviteRevoke": "Invite withdrawn",
+  "admin.audit.action.inviteAccept": "Invite accepted",
+  "admin.audit.target.invite": "Invite"
 }

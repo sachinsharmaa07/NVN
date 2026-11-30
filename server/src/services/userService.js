@@ -9,6 +9,7 @@ import { clock } from "../utils/clock.js";
 import { levelOf, MFA_MIN_LEVEL, permissionsOf } from "../utils/permissions.js";
 import { lookupGeoNames } from "./geoNames.js";
 import { linkByVerifiedEmail } from "./identityLinkService.js";
+import { claimPendingInvite } from "./inviteClaimService.js";
 
 const log = logger.child({ component: "userService" });
 
@@ -211,8 +212,15 @@ async function refreshIfStale(record, claims, now) {
 export async function resolveRequestUser(claims, ctx = {}) {
   const now = clock.now();
   const { record, fresh } = await findLinkOrCreate(claims, now, ctx);
-  const current =
+  let current =
     !fresh && record.status === "active" ? await refreshIfStale(record, claims, now) : record;
+  // M6-INVITE: only on a first sign-in or a refresh write (at most every 15 minutes), never per request.
+  const wrote = fresh || current !== record;
+  // The stored email must be the one the token just verified (a refresh can keep an older address).
+  const verifiedHere = claims.emailVerified && cleanEmail(claims.email) === current.email;
+  if (wrote && verifiedHere && current.role === "citizen" && current.status === "active") {
+    current = await claimPendingInvite(current, ctx);
+  }
   return toRequestUser(current, claims);
 }
 

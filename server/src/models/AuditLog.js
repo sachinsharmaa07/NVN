@@ -31,11 +31,23 @@ export const AUDIT_ACTIONS = [
   "department.create",
   "department.update",
   "department.coverage",
+  "invite.create",
+  "invite.revoke",
+  "invite.accept",
   "blog.create",
   "blog.update",
   "blog.delete",
 ];
-export const AUDIT_TARGETS = ["user", "issue", "post", "comment", "city", "department", "blog"];
+export const AUDIT_TARGETS = [
+  "user",
+  "issue",
+  "post",
+  "comment",
+  "city",
+  "department",
+  "blog",
+  "invite",
+];
 
 const MAX_SNAPSHOT_BYTES = 4096;
 const smallEnough = (v) => v == null || JSON.stringify(v).length <= MAX_SNAPSHOT_BYTES;

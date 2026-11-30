@@ -11,6 +11,7 @@ import { trusted } from "./adminUserSupport.js";
 import { emailEnabled, sendEmail } from "./emailService.js";
 import { unsubscribeLinks } from "./unsubscribeService.js";
 import { renderNotificationEmail } from "./emailTemplates.js";
+import { drainInviteEmails } from "./inviteEmailService.js";
 
 const log = logger.child({ component: "email-outbox" });
 export const MAX_ATTEMPTS = 3;
@@ -81,6 +82,10 @@ export async function drainEmails({ limit = 50, now = clock.now() } = {}) {
       );
     }
   }
+  // M6-INVITE: invites to people without an account yet, same claim-send-release rules.
+  const invites = await drainInviteEmails({ limit, now });
+  result.sent += invites.sent;
+  result.failed += invites.failed;
   return result;
 }
 

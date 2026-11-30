@@ -2,9 +2,10 @@
 // createIndexes, never syncIndexes, so nothing we did not name is dropped.
 import { CategoryMapping } from "../models/CategoryMapping.js";
 import { Pincode } from "../models/Pincode.js";
+import { StaffInvite } from "../models/StaffInvite.js";
 import { dropIndexIfPresent, hasIndex, indexName } from "./migrationService.js";
 
-const MODELS = [CategoryMapping, Pincode];
+const MODELS = [CategoryMapping, Pincode, StaffInvite]; // StaffInvite: M6-INVITE
 // M6-AREA: one row per city and category became one per city, category and pincode; the old unique index
 // would refuse every area row.
 // The Pincode index is a prefix of { cityId, isServed, pin }, which serves every query it did.
