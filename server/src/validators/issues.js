@@ -75,6 +75,7 @@ export const staffQueueQuery = z
     category: z.enum(CATEGORIES).optional(),
     queue: z.enum(QUEUES).optional(),
     assignee: z.enum(["me", "none"]).optional(), // M6-ASSIGNEE
+    escalated: z.literal("true").optional(), // M7-STATE: state_officer only (the service checks)
   })
   .strict();
 

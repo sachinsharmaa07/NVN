@@ -28,8 +28,8 @@ export const PERMISSIONS = {
   "issue:create": ROLES.slice(0, 5),
   "issue:read_own": ROLES.slice(0, 5),
   "issue:read_scope": ROLES.slice(2),
-  "issue:assign": ["dept_head", "city_admin"],
-  "issue:update_status": ["staff", "dept_head", "city_admin"],
+  "issue:assign": ["dept_head", "city_admin", "state_officer"], // M7-STATE
+  "issue:update_status": ["staff", "dept_head", "city_admin", "state_officer"],
   "post:create": ROLES.slice(0, 5),
   "post:moderate": ["moderator", "city_admin", "super_admin"],
   "user:read_scope": ["city_admin", "state_officer", "super_admin"],

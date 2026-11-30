@@ -137,6 +137,11 @@ issueSchema.index({ slaState: 1, expectedBy: 1 });
 issueSchema.index({ slaState: 1, breachNotifiedDeptHeadAt: 1, breachNotifiedCityAdminAt: 1 });
 // Level 3: unclaimed first (equality on null), then the city-admin time as the range.
 issueSchema.index({ slaState: 1, breachNotifiedStateOfficerAt: 1, breachNotifiedCityAdminAt: 1 });
+// M7-STATE: the state desk's "Escalated to you" list. Partial: only escalated issues, a small set.
+issueSchema.index(
+  { cityId: 1, breachNotifiedStateOfficerAt: 1 },
+  { partialFilterExpression: { breachNotifiedStateOfficerAt: { $type: "date" } } },
+);
 issueSchema.index({ status: 1, resolvedAt: 1 });
 issueSchema.index({ status: 1, slaPausedAt: 1, respondNotifiedAt: 1, respondBy: 1 }); // SLA job: not assigned in time
 issueSchema.index({ status: 1, category: 1 });

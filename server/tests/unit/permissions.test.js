@@ -18,8 +18,8 @@ const DOC_TABLE = {
   "issue:create": { levels: [1, 2, 3, 4, 5], verified: true, mfa: false },
   "issue:read_own": { levels: [1, 2, 3, 4, 5], verified: false, mfa: false },
   "issue:read_scope": { levels: [3, 4, 5, 6, 7], verified: true, mfa: true },
-  "issue:assign": { levels: [4, 5], verified: true, mfa: true },
-  "issue:update_status": { levels: [3, 4, 5], verified: true, mfa: true },
+  "issue:assign": { levels: [4, 5, 6], verified: true, mfa: true }, // 6: state_officer, M7-STATE
+  "issue:update_status": { levels: [3, 4, 5, 6], verified: true, mfa: true },
   "post:create": { levels: [1, 2, 3, 4, 5], verified: true, mfa: false },
   "post:moderate": { levels: [2, 5, 7], verified: true, mfa: true },
   "user:read_scope": { levels: [5, 6, 7], verified: true, mfa: true },
@@ -68,17 +68,14 @@ describe("can(role, permission): every role x every permission", () => {
     expect(can("super_admin", "__proto__")).toBe(false);
   });
 
-  it("keeps state_officer read-only: no create, assign, promote or suspend", () => {
-    for (const p of [
-      "issue:create",
-      "issue:assign",
-      "user:promote",
-      "user:suspend",
-      "post:create",
-    ]) {
+  it("keeps state_officer off everything but issue work (M7-STATE): no create, promote or suspend", () => {
+    for (const p of ["issue:create", "user:promote", "user:suspend", "post:create"]) {
       expect(can("state_officer", p)).toBe(false);
     }
     expect(can("state_officer", "user:read_scope")).toBe(true);
+    expect(can("state_officer", "issue:assign")).toBe(true);
+    expect(can("state_officer", "issue:update_status")).toBe(true);
+    expect(can("super_admin", "issue:update_status")).toBe(false); // stays read-only on issues
   });
 });
 

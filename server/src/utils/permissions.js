@@ -8,7 +8,7 @@ export const ROLES = Object.freeze([
   "staff", // 3, department
   "dept_head", // 4, department, MFA
   "city_admin", // 5, city, MFA
-  "state_officer", // 6, state, read-only, MFA
+  "state_officer", // 6, state, MFA; writes on open issues of their state only (M7-STATE)
   "super_admin", // 7, platform, MFA
 ]);
 
@@ -47,8 +47,14 @@ export const PERMISSIONS = Object.freeze({
     true,
     true,
   ),
-  "issue:assign": entry(from("dept_head", "city_admin"), "scope", true, true),
-  "issue:update_status": entry(from("staff", "dept_head", "city_admin"), "scope", true, true),
+  // M7-STATE: a state_officer writes only on open issues of their state (issueScope applies it).
+  "issue:assign": entry(from("dept_head", "city_admin", "state_officer"), "scope", true, true),
+  "issue:update_status": entry(
+    from("staff", "dept_head", "city_admin", "state_officer"),
+    "scope",
+    true,
+    true,
+  ),
   "post:create": entry(
     from("citizen", "moderator", "staff", "dept_head", "city_admin"),
     "own",

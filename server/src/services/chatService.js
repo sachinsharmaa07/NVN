@@ -22,7 +22,7 @@ const FIELDS = {
 async function visibleFilter(actor) {
   const own = { reporterId: actor.id };
   if (!can(actor.role, "issue:read_scope")) return own;
-  return { $or: [own, await issueScope(actor, { triage: true })] };
+  return { $or: [own, await issueScope(actor, { triage: true, read: true })] };
 }
 
 async function ticketCards(rows) {

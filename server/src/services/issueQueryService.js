@@ -69,10 +69,12 @@ export async function listOpenByPincode(pincode, { cursor, limit, category, bbox
 /**
  * The issues a staff-side actor may see or work on, as a Mongo filter (scope inside the query).
  * staff and dept_head: their department. city_admin: their city, triage included.
- * state_officer: their state's cities (read only). super_admin: all.
+ * state_officer: their state's cities; for writes only the open ones (M7-STATE). super_admin: all.
  * `triage: true` (queue list and assign only, decision M2-10): a dept_head also gets their city's triage.
+ * `read: true` for lists and lookups. Writes leave it off, so a new write is narrow by default: a state
+ * desk's write on a resolved or closed issue finds nothing and is the same 404 as a missing one.
  */
-export async function issueScope(actor, { triage = false } = {}) {
+export async function issueScope(actor, { triage = false, read = false } = {}) {
   if (["staff", "dept_head"].includes(actor.role) && actor.departmentId) {
     if (triage && actor.role === "dept_head" && actor.cityId) {
       return {
@@ -84,7 +86,8 @@ export async function issueScope(actor, { triage = false } = {}) {
   if (actor.role === "city_admin" && actor.cityId) return { cityId: actor.cityId };
   if (actor.role === "state_officer" && actor.stateCode) {
     const cityIds = await City.find({ stateCode: actor.stateCode }).distinct("_id");
-    return { cityId: trusted({ $in: cityIds }) };
+    const inState = { cityId: trusted({ $in: cityIds }) };
+    return read ? inState : { ...inState, status: trusted({ $in: OPEN_STATUSES }) };
   }
   if (actor.role === "super_admin") return {};
   throw forbidden();
@@ -114,19 +117,26 @@ async function ownerNames(rows) {
 }
 
 /**
- * GET /api/staff/issues: soonest due first. Without `status`, only open issues. `assignee`: "me" uses the
+ * GET /api/staff/issues: soonest due first. Without `status`, only open issues. `escalated` (state_officer):
+ * only issues the SLA job escalated to the state. `assignee`: "me" uses the
  * { assigneeId, expectedBy, createdAt, _id } index; "none" narrows the scope's own index.
  */
 export async function listStaffQueue(
   actor,
-  { cursor, limit, status, sla, category, queue, assignee },
+  { cursor, limit, status, sla, category, queue, assignee, escalated },
 ) {
-  const filter = { ...(await issueScope(actor, { triage: true })) };
+  // M7-STATE: "Escalated to you" is the state desk's view; for anyone else it would always be empty.
+  if (escalated && actor.role !== "state_officer") {
+    throw new AppError("VALIDATION_ERROR", 400, "Only a state desk can list escalated issues.");
+  }
+  const filter = { ...(await issueScope(actor, { triage: true, read: true })) };
   if (assignee) filter.assigneeId = assignee === "me" ? actor.id : null;
   filter.status = status ?? trusted({ $in: OPEN_STATUSES });
   if (sla) filter.slaState = sla;
   if (category) filter.category = category;
   if (queue) filter.queue = queue;
+  // $type, not $ne null: it matches the partial index { cityId, breachNotifiedStateOfficerAt }.
+  if (escalated) filter.breachNotifiedStateOfficerAt = trusted({ $type: "date" });
   // $and: the scope may hold its own $or, which the cursor's $or must not overwrite.
   if (cursor) filter.$and = [laterInQueue(decodeQueueCursor(cursor))];
   const rows = await Issue.find(filter)

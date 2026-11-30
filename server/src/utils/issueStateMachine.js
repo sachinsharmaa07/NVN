@@ -1,7 +1,8 @@
 // Issue lifecycle (decision M1-2, ARCHITECTURE 12.3). Pure: every legal edge and who may take it.
 // "reporter" is the issue's own reporter (any role); "system" is the SLA job's auto-close.
-const WORKERS = Object.freeze(["staff", "dept_head", "city_admin"]);
-const LEADS = Object.freeze(["dept_head", "city_admin"]);
+// M7-STATE: the state desk makes the moves a city_admin makes (issueScope keeps it to open issues).
+const WORKERS = Object.freeze(["staff", "dept_head", "city_admin", "state_officer"]);
+const LEADS = Object.freeze(["dept_head", "city_admin", "state_officer"]);
 
 export const TRANSITIONS = Object.freeze({
   submitted: Object.freeze({ assigned: WORKERS, rejected: LEADS }),

@@ -1,10 +1,12 @@
 // migrate:m7-indexes (M7): builds the M7 indexes, then gives every user from before M7 a username.
 // Dry run by default. createIndexes, never syncIndexes, so nothing we did not name is dropped.
+import { Issue } from "../models/Issue.js";
 import { User } from "../models/User.js";
 import { suggestUsername } from "../utils/username.js";
 import { indexName } from "./migrationService.js";
 
-const MODELS = [User]; // M7-USERNAME: the unique username index
+// User: the unique username index (M7-USERNAME). Issue: the escalated-to-state list (M7-STATE).
+const MODELS = [User, Issue];
 const NO_USERNAME = { username: { $exists: false } };
 const TRIES = 3; // fresh suggestions per user when one is taken
 

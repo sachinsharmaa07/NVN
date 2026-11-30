@@ -4,10 +4,10 @@ import { ISSUE_STATUSES } from "../../src/models/Issue.js";
 import { ROLES } from "../../src/utils/permissions.js";
 import { checkTransition, needsNote, OPEN_STATUSES } from "../../src/utils/issueStateMachine.js";
 
-const W = ["staff", "dept_head", "city_admin"];
+const W = ["staff", "dept_head", "city_admin", "state_officer"]; // state_officer: M7-STATE
 const ALLOWED = {
   "submitted>assigned": W,
-  "submitted>rejected": ["dept_head", "city_admin"],
+  "submitted>rejected": ["dept_head", "city_admin", "state_officer"],
   "assigned>in_progress": W,
   "in_progress>resolved": W,
   "resolved>closed": ["reporter", "system"],

@@ -1,4 +1,4 @@
-// One-off, safe to rerun: builds the M7 indexes and fills usernames for users from before M7.
+// One-off, safe to rerun: builds the M7 indexes (usernames, escalated issues) and fills usernames for users from before M7.
 // npm run migrate:m7-indexes -w server            dry run: reports, changes nothing
 // npm run migrate:m7-indexes -w server -- --apply  writes
 // Exit codes: 0 done (or dry run), 1 error.

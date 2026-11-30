@@ -86,7 +86,7 @@ describe("PATCH /api/issues/:ticketId/assignee", () => {
       expect(res.body).toEqual(NOT_FOUND);
     }
     expect((await setOwner(w.reporter, id(w.staff))).status).toBe(403);
-    expect((await setOwner(w.state, id(w.staff))).status).toBe(403);
+    expect((await setOwner(w.root, id(w.staff))).status).toBe(403); // super_admin: read-only on issues
   });
 
   it("sending a triage issue to a department starts it without an owner", async () => {
