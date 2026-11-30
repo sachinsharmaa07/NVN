@@ -9,6 +9,7 @@ import { Issue } from "../models/Issue.js";
 import { StaffInvite } from "../models/StaffInvite.js";
 import { User } from "../models/User.js";
 import { clock } from "../utils/clock.js";
+import { stateNameFor } from "../utils/india.js";
 import { OPEN_STATUSES } from "../utils/issueStateMachine.js";
 import { forbidden, notFound, sameId, trusted } from "./adminUserSupport.js";
 
@@ -149,7 +150,12 @@ export async function getOverview(actor, { cityId } = {}) {
         c.name,
       ]),
     );
-    if (scope.stateCode) base.scope.stateCode = scope.stateCode;
+    if (scope.stateCode) {
+      Object.assign(base.scope, {
+        stateCode: scope.stateCode,
+        stateName: stateNameFor(scope.stateCode),
+      });
+    }
     return {
       ...base,
       cities: top.map((r) => ({ ...r, id: String(r.id), name: names.get(String(r.id)) ?? "" })),

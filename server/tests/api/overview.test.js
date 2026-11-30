@@ -114,7 +114,7 @@ describe("GET /api/admin/overview", () => {
 
   it("a state officer sees their state's cities only", async () => {
     const res = await get(w.state);
-    expect(res.body.scope).toEqual({ kind: "state", stateCode: "PB" });
+    expect(res.body.scope).toEqual({ kind: "state", stateCode: "PB", stateName: "Punjab" });
     expect(res.body.cities.map((c) => c.name)).toEqual(["Kapurthala"]);
     expect((await get(w.state, `?cityId=${w.city2._id}`)).body).toEqual(NOT_FOUND);
     expect((await get(w.state, `?cityId=${w.city._id}`)).body.scope.kind).toBe("city");

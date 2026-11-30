@@ -44,4 +44,13 @@ describe("Admin overview", () => {
     setup(city([]));
     expect(await screen.findByText("No departments here yet")).toBeInTheDocument();
   });
+
+  it("names a state officer's state in full", async () => {
+    setup({
+      scope: { kind: "state", stateCode: "PB", stateName: "Punjab" },
+      totals: { open: 2, atRisk: 0, breached: 0, onHold: 0, triage: null, fixed30d: 0 },
+      cities: [{ ...row("c1", "Kapurthala", 2) }],
+    });
+    expect(await screen.findByText("Open work and fixes in Punjab, by city.")).toBeInTheDocument();
+  });
 });

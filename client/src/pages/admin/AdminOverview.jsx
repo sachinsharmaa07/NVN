@@ -18,7 +18,7 @@ import { plural } from "@/lib/plural";
 function describe(data) {
   const s = data.scope;
   if (s.kind === "national") return t("admin.overview.national");
-  if (s.kind === "state") return t("admin.overview.state", { state: s.stateCode });
+  if (s.kind === "state") return t("admin.overview.state", { state: s.stateName ?? s.stateCode });
   if (s.kind === "department") {
     return t("admin.overview.department", {
       name: data.departments[0]?.name ?? "",
