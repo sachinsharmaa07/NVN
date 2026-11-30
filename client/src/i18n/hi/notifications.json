@@ -12,5 +12,6 @@
   "notifications.type.slaEscalated": "{ticket} आपके पास भेजा गया है",
   "notifications.type.slaEscalatedState": "{ticket} राज्य स्तर पर भेजा गया है",
   "notifications.type.slaRespondOverdue": "{ticket} किसी को सौंपे जाने का इंतज़ार कर रहा है",
-  "notifications.type.issueAssignedToYou": "{ticket} अब आपकी ज़िम्मेदारी है"
+  "notifications.type.issueAssignedToYou": "{ticket} अब आपकी ज़िम्मेदारी है",
+  "notifications.type.issueSupported": "{ticket} को और लोगों ने भी दर्ज किया"
 }
