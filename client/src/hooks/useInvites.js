@@ -5,7 +5,8 @@ import { useApi } from "@/hooks/useApi";
  * Staff invites (M6-INVITE). Pessimistic like role changes: they decide who gets staff access.
  * Every write refreshes the pending list and the user lists (a department's people count among them).
  */
-export const INVITE_ROLES = ["moderator", "staff", "dept_head", "city_admin"];
+// state_officer: a state desk (M7-DESK); assignableRoles leaves it to a super admin (level 6 < 7).
+export const INVITE_ROLES = ["moderator", "staff", "dept_head", "city_admin", "state_officer"];
 
 export function useInvites({ enabled = true } = {}) {
   const api = useApi();

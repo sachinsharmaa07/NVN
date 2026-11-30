@@ -358,4 +358,72 @@ describe("Invites (M6-INVITE)", () => {
       ).toBe(true),
     );
   });
+
+  describe("a state desk (M7-DESK)", () => {
+    const root = {
+      id: "u0",
+      email: "root@example.com",
+      name: "Root Admin",
+      role: "super_admin",
+      emailVerified: true,
+      status: "active",
+    };
+    const deskInvite = {
+      ...invite,
+      id: "i2",
+      email: "punjab.desk@example.com",
+      role: "state_officer",
+      cityId: null,
+      cityName: null,
+      stateCode: "PB",
+      stateName: "Punjab",
+    };
+    const setupRoot = (table) => {
+      const fetchSpy = fakeFetch({
+        "/api/admin/users": [200, page1],
+        "/api/cities": [200, { items: [{ id: "c1", name: "Ludhiana" }] }],
+        ...table,
+      });
+      vi.stubGlobal("fetch", fetchSpy);
+      renderWithAuth(<AdminUsers />, {
+        auth: authState("verified", { user: root, level: 7 }),
+        path: "/admin/users",
+        routePath: "/admin/users",
+      });
+      return fetchSpy;
+    };
+
+    it("a super admin picks State officer, gets a state picker instead of a city, and sends the state", async () => {
+      const fetchSpy = setupRoot({
+        "/api/admin/invites": (url, init) =>
+          init?.method === "POST" ? [201, deskInvite] : [200, { items: [], nextCursor: null }],
+      });
+      const dialog = await openInvite();
+      fireEvent.change(within(dialog).getByLabelText("Email address"), {
+        target: { value: "punjab.desk@example.com" },
+      });
+      fireEvent.keyDown(within(dialog).getByLabelText("New role"), { key: "Enter" });
+      fireEvent.click(await screen.findByRole("option", { name: "State officer" }));
+      expect(within(dialog).queryByLabelText("City")).not.toBeInTheDocument();
+      const send = within(dialog).getByRole("button", { name: "Send invite" });
+      expect(send).toBeDisabled(); // no state yet
+      fireEvent.keyDown(within(dialog).getByLabelText("State"), { key: "Enter" });
+      fireEvent.click(await screen.findByRole("option", { name: "PB" }));
+      fireEvent.click(send);
+      await waitFor(() => {
+        const call = fetchSpy.mock.calls.find(([, i]) => i?.method === "POST");
+        expect(JSON.parse(call[1].body)).toEqual({
+          email: "punjab.desk@example.com",
+          role: "state_officer",
+          stateCode: "PB",
+        });
+      });
+    });
+
+    it('lists a desk invite as "Punjab desk"', async () => {
+      setupRoot({ "/api/admin/invites": [200, { items: [deskInvite], nextCursor: null }] });
+      fireEvent.mouseDown(await screen.findByRole("tab", { name: "Pending invites" }));
+      expect(await screen.findByText("Punjab desk")).toBeInTheDocument();
+    });
+  });
 });

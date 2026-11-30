@@ -89,6 +89,20 @@ export const ROUTES = [
   },
   { name: "admin-cities", path: "/admin/cities", setup: (api) => (api.answers.me = SUPER_ME) },
   {
+    // M7-DESK: the invite dialog with State officer picked: a state picker, no city.
+    name: "admin-invite-desk",
+    path: "/admin/users",
+    setup: (api) => (api.answers.me = SUPER_ME),
+    act: async (page) => {
+      await page.getByRole("button", { name: "Invite someone" }).click();
+      const dialog = page.getByRole("dialog", { name: "Invite someone" });
+      await dialog.getByLabel("Email address").fill("punjab.desk@example.com");
+      await dialog.getByLabel("New role").click();
+      await page.getByRole("option", { name: "State officer" }).click();
+      await expect(dialog.getByLabel("State")).toBeVisible();
+    },
+  },
+  {
     name: "admin-city-add",
     path: "/admin/cities",
     setup: (api) => (api.answers.me = SUPER_ME),

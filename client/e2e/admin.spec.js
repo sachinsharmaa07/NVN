@@ -360,6 +360,55 @@ test("a city admin invites staff from a department card, then withdraws it from 
   ).toBe(true);
 });
 
+test("a super admin invites the Punjab desk (M7-DESK) and sees it in Pending invites", async ({
+  page,
+  api,
+}) => {
+  api.answers.me = SUPER_ME;
+  await page.goto("/admin/users");
+  await page.getByRole("button", { name: "Invite someone" }).click();
+  const dialog = page.getByRole("dialog", { name: "Invite someone" });
+  await dialog.getByLabel("Email address").fill("punjab.desk@example.com");
+  await dialog.getByLabel("New role").click();
+  await page.getByRole("option", { name: "State officer" }).click();
+  await expect(dialog.getByLabel("City")).toHaveCount(0);
+  await dialog.getByLabel("State").click();
+  await page.getByRole("option", { name: "PB" }).click();
+  await dialog.getByRole("button", { name: "Send invite" }).click();
+  await expect(page.getByText("Invite sent to punjab.desk@example.com.")).toBeVisible();
+  expect(sentBody(api, "POST", "/api/admin/invites")).toEqual({
+    email: "punjab.desk@example.com",
+    role: "state_officer",
+    stateCode: "PB",
+  });
+
+  api.answers.invites = [
+    200,
+    {
+      items: [
+        {
+          id: "6750e2e0e2e0e2e0e2e0f002",
+          email: "punjab.desk@example.com",
+          role: "state_officer",
+          cityId: null,
+          departmentId: null,
+          stateCode: "PB",
+          stateName: "Punjab",
+          cityName: null,
+          departmentName: null,
+          status: "pending",
+          expiresAt: "2026-12-14T08:00:00.000Z",
+          createdAt: "2026-11-30T08:00:00.000Z",
+        },
+      ],
+      nextCursor: null,
+    },
+  ];
+  await page.reload();
+  await page.getByRole("tab", { name: "Pending invites" }).click();
+  await expect(page.getByText("Punjab desk")).toBeVisible();
+});
+
 test("the overview: a city admin's departments, and a super admin opens a city and comes back", async ({
   page,
   api,

@@ -142,6 +142,20 @@ How a city admin brings their district online (a super admin does the same for a
 New indexes for all of this: `npm run migrate:m6-indexes -w server -- --apply` (dry run without `--apply`).
 Demo data for screenshots and walkthroughs: `seed:demo` under [Scripts](#scripts).
 
+### State desks
+
+A stuck report doesn't stop at the city. If it is still open 48 hours after the city admin was told it missed its
+deadline, the SLA job escalates it to the state's desk, a `state_officer` account (one shared account per state).
+
+- **Setting one up** (super admin): Users, **Invite someone**, role State officer, pick the state. The desk signs in
+  at `/authority` with that email (an email code or Google; there are no passwords) and sets up MFA on that first
+  sign-in.
+- **The mailbox matters**: whoever reads it receives the sign-in codes, so use an address on a domain you control.
+  The desk shares one MFA authenticator, and the audit log names the desk, not the person at it.
+- **Work**: the desk's queue opens on **Escalated to you**; **All open** shows every open report in the state. It
+  can assign, set an owner, change status or hide a report from the public map, like a city admin, but only while
+  the report is open. Holding a report stays with the department head.
+
 ## Architecture
 
 ```mermaid

@@ -270,6 +270,7 @@
   "admin.invite.empty": "No pending invites",
   "admin.invite.emptyHint": "Invite someone and they'll show here until they sign in.",
   "admin.invite.expires": "Expires {date}",
+  "admin.invite.desk": "{state} desk",
   "admin.invite.withdraw": "Withdraw",
   "admin.invite.withdrawLabel": "Withdraw the invite to {email}",
   "admin.invite.withdrawTitle": "Withdraw the invite to {email}?",

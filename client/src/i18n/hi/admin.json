@@ -270,6 +270,7 @@
   "admin.invite.empty": "कोई बाकी न्योता नहीं",
   "admin.invite.emptyHint": "किसी को बुलाएं, साइन इन करने तक वे यहां दिखेंगे।",
   "admin.invite.expires": "{date} को खत्म",
+  "admin.invite.desk": "{state} डेस्क",
   "admin.invite.withdraw": "वापस लें",
   "admin.invite.withdrawLabel": "{email} का न्योता वापस लें",
   "admin.invite.withdrawTitle": "{email} का न्योता वापस लें?",

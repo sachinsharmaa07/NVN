@@ -20,7 +20,11 @@ import { roleName } from "@/lib/roles";
 import { toast } from "@/lib/toast";
 
 /** "Staff, Roads, Ludhiana" */
-const whereOf = (i) => [roleName(i.role), i.departmentName, i.cityName].filter(Boolean).join(", ");
+// "Staff, Roads, Ludhiana", or "Punjab desk" for a state desk (M7-DESK).
+const whereOf = (i) =>
+  i.role === "state_officer"
+    ? t("admin.invite.desk", { state: i.stateName ?? i.stateCode })
+    : [roleName(i.role), i.departmentName, i.cityName].filter(Boolean).join(", ");
 
 /** Pending invites (M6-INVITE): one card of rows, each with Withdraw behind a confirm step. */
 export function InvitesList() {

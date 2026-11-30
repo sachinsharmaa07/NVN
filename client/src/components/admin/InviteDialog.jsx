@@ -22,7 +22,8 @@ const CODE_COPY = {
 };
 
 /*
- * Invite someone who has no account yet (M6-INVITE): email, role and the scope it needs, the same fields
+ * Invite someone who has no account yet (M6-INVITE; a super admin also a state desk, M7-DESK): email, role
+ * and the scope it needs, the same fields
  * as a role change without the reason. `preset` = { role, cityId, departmentId } from a department card.
  * Pessimistic; the page gives each opening a new `key`, so it always starts fresh.
  */
@@ -48,7 +49,8 @@ export function InviteDialog({ actor, open, onOpenChange, preset = {}, returnFoc
     EMAIL_RE.test(email) &&
     form.role &&
     (!needs.city || form.cityId) &&
-    (!needs.department || form.departmentId);
+    (!needs.department || form.departmentId) &&
+    (!needs.state || form.stateCode);
   const requestClose = (next) => !(!next && create.isPending) && onOpenChange(next);
 
   async function submit(event) {
@@ -61,6 +63,7 @@ export function InviteDialog({ actor, open, onOpenChange, preset = {}, returnFoc
         role: form.role,
         ...(needs.city && { cityId: form.cityId }),
         ...(needs.department && { departmentId: form.departmentId }),
+        ...(needs.state && { stateCode: form.stateCode }), // M7-DESK
       });
       toast.success(t("admin.invite.sent", { email }));
       onOpenChange(false);
