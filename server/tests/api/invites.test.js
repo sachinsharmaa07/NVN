@@ -299,3 +299,76 @@ describe("invite email", () => {
     expect(await drainInviteEmails()).toEqual({ sent: 1, failed: 0 });
   });
 });
+
+describe("a state desk invite (M7-DESK)", () => {
+  const desk = (over = {}) => ({
+    email: "Punjab.Desk@Example.com",
+    role: "state_officer",
+    stateCode: "PB",
+    ...over,
+  });
+
+  it("a super admin invites a state desk with its state, audited with the state", async () => {
+    const res = await as(w.root).post(desk());
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({
+      email: "punjab.desk@example.com",
+      role: "state_officer",
+      cityId: null,
+      departmentId: null,
+      stateCode: "PB",
+      stateName: "Punjab",
+    });
+    const audit = await AuditLog.findOne({ action: "invite.create" }).lean();
+    expect(audit.after).toEqual({ role: "state_officer", stateCode: "PB" });
+    expect(JSON.stringify(audit)).not.toContain("punjab.desk@");
+  });
+
+  it("only a super admin may: a city admin gets 403, and nothing is written", async () => {
+    const res = await as(w.admin).post(desk());
+    expect(res.status).toBe(403);
+    expect(await StaffInvite.countDocuments({})).toBe(0);
+  });
+
+  it("needs a state, and a city or department is not allowed", async () => {
+    const noState = await as(w.root).post(desk({ stateCode: undefined }));
+    expect(noState.status).toBe(400);
+    expect(noState.body.error.details.fields).toEqual([
+      { path: "stateCode", message: "required for state_officer" },
+    ]);
+    const withCity = await as(w.root).post(desk({ cityId: String(w.cityA._id) }));
+    expect(withCity.status).toBe(400);
+    expect((await as(w.root).post(desk({ stateCode: "XX" }))).status).toBe(400);
+  });
+
+  it("a super admin lists and revokes it; a city admin never sees it and gets 404", async () => {
+    const made = (await as(w.root).post(desk())).body;
+    expect((await as(w.root).list()).body.items.map((i) => i.id)).toContain(made.id);
+    expect((await as(w.admin).list()).body.items).toEqual([]);
+    const theirs = await as(w.admin).revoke(made.id);
+    expect(theirs.status).toBe(404);
+    expect(theirs.body).toEqual(NOT_FOUND);
+    expect((await as(w.root).revoke(made.id)).status).toBe(204);
+  });
+
+  it("the first verified sign-in becomes the desk: MFA flag first, state set, both audit rows", async () => {
+    await as(w.root).post(desk());
+    const res = await firstSignIn("punjab.desk@example.com", { mfa: true });
+    expect(res.body.user).toMatchObject({ role: "state_officer", stateCode: "PB", cityId: null });
+    expect(mfaCalls()).toEqual([{ auth0Id: "auth0|punjab.desk@example.com", flag: true }]);
+    const change = await AuditLog.findOne({ action: "user.role_change" }).lean();
+    expect(change).toMatchObject({
+      actorId: w.root._id,
+      after: { role: "state_officer", stateCode: "PB" },
+    });
+    expect(await AuditLog.countDocuments({ action: "invite.accept" })).toBe(1);
+  });
+
+  it("emails the desk with its state's name, in English and Hindi", async () => {
+    await as(w.root).post(desk());
+    expect(await drainInviteEmails()).toEqual({ sent: 1, failed: 0 });
+    const [mail] = vi.mocked(sendEmail).mock.calls[0];
+    expect(mail.text).toContain("as the state desk for Punjab");
+    expect(mail.text).toContain("राज्य डेस्क");
+  });
+});

@@ -68,8 +68,9 @@ async function claim(user, ctx) {
       );
       if (!claimed || !doc) throw Object.assign(new Error(TAKEN), { name: TAKEN }); // rolls back the invite too
       doc.role = invite.role;
-      doc.cityId = invite.cityId;
+      doc.cityId = invite.cityId ?? undefined;
       doc.departmentId = invite.departmentId ?? undefined;
+      doc.stateCode = invite.stateCode ?? undefined; // M7-DESK
       await doc.save({ session });
       const after = { status: "accepted", acceptedUserId: user._id };
       await record(
@@ -83,7 +84,12 @@ async function claim(user, ctx) {
           action: "user.role_change",
           targetId: doc._id,
           before: { role: "citizen" },
-          after: { role: doc.role, cityId: doc.cityId, departmentId: doc.departmentId ?? null },
+          after: {
+            role: doc.role,
+            cityId: doc.cityId ?? null,
+            departmentId: doc.departmentId ?? null,
+            stateCode: doc.stateCode ?? null,
+          },
           reason: "Accepted a staff invite",
         },
         { session },

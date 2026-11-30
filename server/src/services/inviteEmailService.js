@@ -5,6 +5,7 @@ import { config } from "../config/env.js";
 import { logger } from "../config/logger.js";
 import { StaffInvite } from "../models/StaffInvite.js";
 import { clock } from "../utils/clock.js";
+import { stateNameFor } from "../utils/india.js";
 import { trusted } from "./adminUserSupport.js";
 import { sendEmail } from "./emailService.js";
 import { escapeHtml as e } from "./emailTemplates.js";
@@ -19,11 +20,18 @@ const ROLE = {
     staff: "staff",
     dept_head: "department head",
     city_admin: "city admin",
+    state_officer: "the state desk", // M7-DESK
   },
-  hi: { moderator: "मॉडरेटर", staff: "कर्मचारी", dept_head: "विभाग प्रमुख", city_admin: "शहर एडमिन" },
+  hi: {
+    moderator: "मॉडरेटर",
+    staff: "कर्मचारी",
+    dept_head: "विभाग प्रमुख",
+    city_admin: "शहर एडमिन",
+    state_officer: "राज्य डेस्क",
+  },
 };
 
-/** { subject, text, html } for one invite. `where` is "Roads, Kapurthala" or "Kapurthala". */
+/** { subject, text, html } for one invite. `where` is "Roads, Kapurthala", "Kapurthala" or "Punjab" (a desk). */
 export function renderInviteEmail({ role, where, url }) {
   const en = `You're invited to Nivaran as ${ROLE.en[role]} for ${where}. Sign in with this email address to start.`;
   const hi = `आपको निवारण पर ${where} के लिए ${ROLE.hi[role]} के रूप में बुलाया गया है। शुरू करने के लिए इसी ईमेल से साइन इन करें।`;
@@ -57,9 +65,11 @@ export async function drainInviteEmails({ limit = 50, now = clock.now() } = {}) 
       { $set: { emailedAt: now }, $inc: { emailAttempts: 1 } },
     );
     if (claim.modifiedCount === 0) continue;
-    const where = [names.department(invite.departmentId), names.city(invite.cityId)]
-      .filter(Boolean)
-      .join(", ");
+    const where = invite.stateCode
+      ? stateNameFor(invite.stateCode)
+      : [names.department(invite.departmentId), names.city(invite.cityId)]
+          .filter(Boolean)
+          .join(", ");
     const mail = renderInviteEmail({
       role: invite.role,
       where,

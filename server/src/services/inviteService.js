@@ -7,6 +7,7 @@ import { User } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
 import { clock } from "../utils/clock.js";
 import { decodeCursor, pageOf } from "../utils/cursor.js";
+import { stateNameFor } from "../utils/india.js";
 import { levelOf } from "../utils/permissions.js";
 import { record } from "./auditService.js";
 import {
@@ -44,8 +45,10 @@ function view(i, names) {
     id: String(i._id),
     email: i.email,
     role: i.role,
-    cityId: String(i.cityId),
+    cityId: i.cityId ? String(i.cityId) : null, // null for a state desk
     departmentId: i.departmentId ? String(i.departmentId) : null,
+    stateCode: i.stateCode ?? null,
+    stateName: i.stateCode ? stateNameFor(i.stateCode) : null,
     cityName: names.city(i.cityId),
     departmentName: names.department(i.departmentId),
     status: i.status,
@@ -57,6 +60,10 @@ function view(i, names) {
 /** POST /api/admin/invites. The ladder and scope come from the actor in the DB, never the body. */
 export async function createInvite(actor, input, ctx = {}) {
   assertActorScope(actor, "user:promote");
+  // M7-DESK: the ladder already stops a city_admin (level 5 < 6); said out loud for the next reader.
+  if (input.role === "state_officer" && actor.role !== "super_admin") {
+    throw forbidden("Only a super admin can invite a state desk.");
+  }
   assertAssignable(actor, input.role);
   const scope = await resolveScope(actor, {}, input.role, input);
   const email = input.email.trim().toLowerCase();
@@ -84,6 +91,7 @@ export async function createInvite(actor, input, ctx = {}) {
             role: input.role,
             cityId: scope.cityId,
             departmentId: scope.departmentId,
+            stateCode: scope.stateCode,
             invitedBy: actor.id,
             invitedByRole: actor.role,
             expiresAt: new Date(now.getTime() + INVITE_TTL_MS),
@@ -100,6 +108,7 @@ export async function createInvite(actor, input, ctx = {}) {
           role: doc.role,
           cityId: doc.cityId,
           departmentId: doc.departmentId,
+          stateCode: doc.stateCode,
         },
         session,
       );
@@ -113,7 +122,10 @@ export async function createInvite(actor, input, ctx = {}) {
   return view(invite, await lookupGeoNames([invite]));
 }
 
-/** GET /api/admin/invites: pending, unexpired, newest first. city_admin: own city; super_admin: all or one. */
+/**
+ * GET /api/admin/invites: pending, unexpired, newest first. city_admin: own city (never a state desk, which
+ * has no city); super_admin: all (desks included) or one city.
+ */
 export async function listInvites(actor, { cityId, cursor, limit = 20 }) {
   assertActorScope(actor, "user:promote");
   const city = actor.role === "super_admin" ? cityId : actor.cityId;

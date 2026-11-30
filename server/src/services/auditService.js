@@ -39,7 +39,7 @@ const ALLOWED_KEYS = {
   "department.update": ["name"],
   "department.coverage": ["areas"], // M6-AREA: { category: [pincode] }
   // M6-INVITE: never the email.
-  "invite.create": ["role", "cityId", "departmentId"],
+  "invite.create": ["role", "cityId", "departmentId", "stateCode"],
   "invite.revoke": ["status"],
   "invite.accept": ["status", "acceptedUserId"],
   // M4-BLOG: never the title or body.

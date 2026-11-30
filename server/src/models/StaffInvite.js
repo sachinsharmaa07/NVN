@@ -2,11 +2,19 @@
 // The first sign-in with that verified email applies it (inviteService.claimInvite). Rows are kept as
 // history: accepted, revoked and expired invites are never deleted.
 import mongoose from "mongoose";
+import { INDIA_STATE_CODES } from "../utils/india.js";
 import { SCOPE_RULES } from "../utils/permissions.js";
 
 const { ObjectId } = mongoose.Schema.Types;
 
-export const INVITE_ROLES = Object.freeze(["moderator", "staff", "dept_head", "city_admin"]);
+// state_officer: a state desk (M7-DESK), invited by a super_admin only.
+export const INVITE_ROLES = Object.freeze([
+  "moderator",
+  "staff",
+  "dept_head",
+  "city_admin",
+  "state_officer",
+]);
 export const INVITE_STATUSES = Object.freeze(["pending", "accepted", "revoked", "expired"]);
 export const INVITE_TTL_MS = 14 * 24 * 3600_000;
 
@@ -14,8 +22,10 @@ const staffInviteSchema = new mongoose.Schema(
   {
     email: { type: String, required: true, lowercase: true, trim: true, maxlength: 254 },
     role: { type: String, enum: INVITE_ROLES, required: true },
-    cityId: { type: ObjectId, ref: "City", required: true }, // every invited role works in a city
+    // Scope by SCOPE_RULES (hook below): a city for city roles, a state for a state desk.
+    cityId: { type: ObjectId, ref: "City" },
     departmentId: { type: ObjectId, ref: "Department" },
+    stateCode: { type: String, enum: INDIA_STATE_CODES },
     status: { type: String, enum: INVITE_STATUSES, default: "pending", required: true },
     invitedBy: { type: ObjectId, ref: "User", required: true },
     invitedByRole: { type: String, required: true }, // the audit actor's role when the invite is claimed
@@ -30,11 +40,13 @@ const staffInviteSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// The department follows the role's scope rule, like User (SCOPE_RULES is the one table).
+// Scope follows the role's rule, like User (SCOPE_RULES is the one table).
 staffInviteSchema.pre("validate", function () {
-  const needsDept = SCOPE_RULES[this.role]?.departmentId === "R";
-  if (needsDept !== (this.departmentId != null)) {
-    this.invalidate("departmentId", needsDept ? `required for ${this.role}` : "not allowed");
+  for (const f of ["cityId", "departmentId", "stateCode"]) {
+    const needed = SCOPE_RULES[this.role]?.[f] === "R";
+    if (needed !== (this[f] != null)) {
+      this.invalidate(f, needed ? `required for ${this.role}` : "not allowed");
+    }
   }
 });
 
