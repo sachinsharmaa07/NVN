@@ -11,7 +11,7 @@ export const UPLOAD_RULES = Object.freeze({
   allowedFormats: ["jpg", "png", "webp", "heic"],
 });
 // An incoming transformation re-encodes the stored original, which drops EXIF (GPS, camera) metadata.
-const INCOMING = "c_limit,w_1600,h_1600";
+export const INCOMING = "c_limit,w_1600,h_1600";
 
 /** Where report photos live; the photo check refuses anything outside it. */
 export const reportsFolder = () => `nivaran/${config.NODE_ENV}/reports`;

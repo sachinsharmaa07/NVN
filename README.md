@@ -300,17 +300,31 @@ Run from the repository root. Add `-w server` or `-w client` to target one works
 
 | Command | What it does |
 | --- | --- |
-| `setup:data` | Everything a fresh database needs, applied: M1 + M2 + M3 indexes, pincode import, departments, SLA defaults |
+| `setup:data` | Everything a fresh database needs, applied: M1 to M4 and M6 indexes, pincode import, departments, SLA defaults |
 | `import:pincodes` | Loads `data/pincodes.tsv`; one city per (state, district), e.g. `PB-KAPURTHALA` |
 | `import:boundaries` | Optional exact pincode polygons from GeoJSON (`data/boundaries/*.geojson`) |
 | `seed:departments` | Roads, Sanitation, Electrical, Water, Drainage per city, plus the category map |
 | `seed:sla` | National respond and fix hours per category |
 | `migrate:m1-indexes` · `migrate:m2-indexes` · `migrate:m3-indexes` | Build indexes (production never builds them at start-up). M3 refuses `--apply` while duplicate flags exist |
+| `migrate:m4-indexes` · `migrate:m6-indexes` | M4: public lists and blog; M6: areas, invites, ticket owners, a department's people (drops the indexes they replace) |
+| `seed:demo` | Demo data for 15 cities (below). `--remove` counts it, `--remove --yes` deletes it |
 | `bootstrap:super-admin` | Makes `SUPER_ADMIN_EMAIL` the first super admin (applies directly, safe to rerun) |
 | `sync:mfa-flags` | Re-syncs Auth0 MFA flags from the database (applies directly, safe to rerun) |
 | `migrate:users-v1` · `migrate:users-v2` · `migrate:users-v3` | Historical user migrations (v1 applies directly; v2 and v3 need `--apply`). v3 removes the old `auth0Id` field once it is copied. Idempotent |
 
 </details>
+
+**Demo data** (`seed:demo`, decision M6-SEED). On a database that has run `setup:data`, `npm run seed:demo -w server -- --apply`
+adds, for 15 cities across India: a city admin, a staff member and a department head for each department (Mumbai also gets
+"Roads South", which takes potholes in 400001), five issues per city covering every status and deadline state, supports,
+community posts (one hidden by three flags in 110001), and eight blog posts. Photos come from Wikimedia Commons
+(`server/scripts/seed/images.json`: public domain or CC0 for reports, credited CC BY / BY-SA for blog covers) and are
+copied into your Cloudinary folders when the keys are set. Demo people sign in as `demo|…` ids that no Auth0 user has, use
+`@example.invalid` addresses that can't receive mail, and have notifications off; demo tickets are marked as already
+escalated, so the deadline job never alerts a real officer about them. A rerun adds nothing. `--invite
+you@example.com:staff:PB-KAPURTHALA:ROADS` also sends you a real invite so you can sign in as staff (any
+`email:role:CITY_CODE[:DEPT_CODE]`). `--remove --yes` deletes it all, including the photos tagged `nivaran_demo`; audit rows
+stay. Both refuse `NODE_ENV=production` unless you add `--allow-production`.
 
 ## Testing
 
