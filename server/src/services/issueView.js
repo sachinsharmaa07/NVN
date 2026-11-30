@@ -33,6 +33,7 @@ const timeline = (history = []) =>
 export const staffItem = (issue, ownerNames = new Map()) => ({
   ...summary(issue),
   description: issue.description,
+  cityId: String(issue.cityId), // M7-STATE: a state desk assigns within the issue's own city
   departmentId: issue.departmentId ? String(issue.departmentId) : null,
   location: { lat: issue.location.coordinates[1], lng: issue.location.coordinates[0] },
   photos: photos(issue.photos),

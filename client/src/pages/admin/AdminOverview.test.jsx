@@ -53,4 +53,43 @@ describe("Admin overview", () => {
     });
     expect(await screen.findByText("Open work and fixes in Punjab, by city.")).toBeInTheDocument();
   });
+
+  it("a state desk gets a link to what was escalated to it (M7-STATE)", async () => {
+    const state = {
+      scope: { kind: "state", stateCode: "PB", stateName: "Punjab" },
+      totals: { open: 2, atRisk: 0, breached: 1, onHold: 0, triage: null, fixed30d: 0 },
+      cities: [],
+    };
+    const desk = {
+      id: "u7",
+      email: "d@example.com",
+      name: "Punjab desk",
+      role: "state_officer",
+      stateCode: "PB",
+      emailVerified: true,
+      status: "active",
+    };
+    vi.stubGlobal(
+      "fetch",
+      fakeFetch({
+        "/api/admin/overview": [200, state],
+        "escalated=true": [
+          200,
+          { items: [{ ticketId: "a" }, { ticketId: "b" }], nextCursor: null },
+        ],
+      }),
+    );
+    renderWithAuth(<AdminOverview />, {
+      auth: authState("verified", { user: desk, level: 6 }),
+      path: "/admin",
+    });
+    const link = await screen.findByRole("link", { name: "2 issues escalated to you" });
+    expect(link).toHaveAttribute("href", "/staff");
+  });
+
+  it("a city admin sees no escalated link", async () => {
+    setup(city([row("d1", "Roads", 3)]));
+    await screen.findByText("Roads");
+    expect(screen.queryByRole("link", { name: /escalated/ })).toBeNull();
+  });
 });

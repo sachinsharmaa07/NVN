@@ -78,6 +78,8 @@ function Actions({ issue, onPanel }) {
   const can = useCan();
   const resume = useStaffSubmit(issue, () => {});
   const take = useStaffSubmit(issue, () => {});
+  // M7-STATE: the state desk writes only on open issues; the rest of its state it reads.
+  if (user.role === "state_officer" && !OPEN_STATUSES.includes(issue.status)) return null;
   const isHead = canHoldIssues(user);
   const options = can("issue:update_status") ? nextStatuses(issue, user.role) : [];
   const next = options.find((s) => s !== "rejected");

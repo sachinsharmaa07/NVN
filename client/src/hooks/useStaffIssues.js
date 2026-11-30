@@ -17,10 +17,10 @@ export const STAFF_KEY = ["staff", "issues"];
 /** Staff queue query options, shared by the hook and the nav prefetch (default filters there). */
 export const staffQueueQuery = (
   api,
-  { status = "", sla = "", category = "", queue = "", assignee = "" } = {},
+  { status = "", sla = "", category = "", queue = "", assignee = "", escalated = "" } = {},
 ) =>
   infiniteQueryOptions({
-    queryKey: [...STAFF_KEY, { status, sla, category, queue, assignee }],
+    queryKey: [...STAFF_KEY, { status, sla, category, queue, assignee, escalated }],
     initialPageParam: "",
     queryFn: ({ pageParam, signal }) => {
       const params = new URLSearchParams({ limit: "25" });
@@ -29,6 +29,7 @@ export const staffQueueQuery = (
       if (category) params.set("category", category);
       if (queue) params.set("queue", queue);
       if (assignee) params.set("assignee", assignee);
+      if (escalated) params.set("escalated", escalated); // M7-STATE: state desk only
       if (pageParam) params.set("cursor", pageParam);
       return api(`/api/staff/issues?${params}`, { signal });
     },
@@ -40,9 +41,23 @@ export const staffQueueQuery = (
  * keepPreviousData: a filter change keeps the old rows on screen (dimmed by the page) until the new
  * ones arrive, so the list never blanks to a skeleton.
  */
-export function useStaffIssues(filters) {
+export function useStaffIssues(filters, { enabled = true } = {}) {
   const api = useApi();
-  return useInfiniteQuery({ ...staffQueueQuery(api, filters), placeholderData: keepPreviousData });
+  return useInfiniteQuery({
+    ...staffQueueQuery(api, filters),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+/**
+ * M7-STATE: how many issues are escalated to the state desk, from the first page of that list (cursors
+ * give no total): { count, more } with `more` when there is a next page, or null until loaded or when off.
+ */
+export function useEscalatedCount(enabled) {
+  const query = useStaffIssues({ escalated: "true" }, { enabled });
+  const first = query.data?.pages[0];
+  return first ? { count: first.items.length, more: Boolean(first.nextCursor) } : null;
 }
 
 /**

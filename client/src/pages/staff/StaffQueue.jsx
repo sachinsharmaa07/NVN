@@ -3,6 +3,8 @@ import { SearchXIcon } from "@/components/system/icons/SearchXIcon";
 import { startTransition, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { RequireAuth } from "@/components/auth/RequireAuth";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { IssueDrawer } from "@/components/staff/IssueDrawer";
 import { QueueFilters } from "@/components/staff/QueueFilters";
 import { QueueCard } from "@/components/staff/QueueList";
@@ -11,14 +13,20 @@ import { QUEUE_FILTER_KEYS } from "@/components/staff/queueFilterKeys";
 import { EmptyState } from "@/components/system/EmptyState";
 import { LedgerTable } from "@/components/system/LedgerTable";
 import { PageHeader } from "@/components/system/PageHeader";
-import { useStaffIssues } from "@/hooks/useStaffIssues";
+import { useAuth } from "@/hooks/useAuth";
+import { useEscalatedCount, useStaffIssues } from "@/hooks/useStaffIssues";
 import { t } from "@/i18n/t";
 import { plural } from "@/lib/plural";
 
 function Queue() {
   const [params, setParams] = useSearchParams();
+  const { user } = useAuth();
   const filters = Object.fromEntries(QUEUE_FILTER_KEYS.map((k) => [k, params.get(k) ?? ""]));
-  const query = useStaffIssues(filters);
+  // M7-STATE: a state desk opens on "Escalated to you"; ?view=all is everything open in its state.
+  const desk = user?.role === "state_officer";
+  const view = desk && params.get("view") !== "all" ? "escalated" : "all";
+  const query = useStaffIssues({ ...filters, escalated: view === "escalated" ? "true" : "" });
+  const escalated = useEscalatedCount(desk);
   const issues = query.data?.pages.flatMap((p) => p.items) ?? [];
   // The drawer keeps only the ticket ID; the row comes from the cache, so refetches keep it current.
   // When the issue leaves this view (e.g. resolved), the drawer closes.
@@ -87,9 +95,9 @@ function Queue() {
     filters.status ? "staff.queue.count" : "staff.queue.countOpen",
   );
 
-  return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 md:px-6 md:py-12 lg:px-8">
-      <PageHeader title={t("staff.queue.title")} description={t("staff.queue.description")} />
+  const emptyKey = view === "escalated" ? "staff.queue.escalatedEmpty" : "staff.queue.empty";
+  const list = (
+    <>
       <QueueFilters filters={filters} onChange={setFilters} />
       <LedgerTable
         columns={queueColumns(open)}
@@ -109,14 +117,49 @@ function Queue() {
         empty={
           <EmptyState
             icon={filtered ? SearchXIcon : InboxIcon}
-            title={filtered ? t("staff.queue.noMatch") : t("staff.queue.empty")}
-            hint={filtered ? t("staff.queue.noMatchHint") : t("staff.queue.emptyHint")}
+            title={filtered ? t("staff.queue.noMatch") : t(emptyKey)}
+            hint={filtered ? t("staff.queue.noMatchHint") : t(`${emptyKey}Hint`)}
           />
         }
         hasMore={query.hasNextPage}
         onLoadMore={loadMore}
         loadingMore={query.isFetchingNextPage}
       />
+    </>
+  );
+
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 md:px-6 md:py-12 lg:px-8">
+      <PageHeader
+        title={t("staff.queue.title")}
+        description={t(desk ? "staff.queue.deskDescription" : "staff.queue.description")}
+      />
+      {desk ? (
+        <Tabs
+          value={view}
+          // Filters stay as they are; only the view changes ("" = the default, Escalated).
+          onValueChange={(v) => setFilters({ view: v === "all" ? "all" : "" })}
+          className="gap-6"
+        >
+          <TabsList aria-label={t("staff.queue.views")}>
+            <TabsTrigger value="escalated">
+              {t("staff.queue.tabEscalated")}
+              {escalated && (
+                <Badge variant="secondary" className="ms-2 rounded-lg tabular-nums">
+                  {escalated.count}
+                  {escalated.more && "+"}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="all">{t("staff.queue.tabAll")}</TabsTrigger>
+          </TabsList>
+          <TabsContent value={view} className="flex flex-col gap-6">
+            {list}
+          </TabsContent>
+        </Tabs>
+      ) : (
+        list
+      )}
       <p role="status" className="sr-only">
         {announcement}
       </p>

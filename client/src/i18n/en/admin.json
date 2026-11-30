@@ -316,5 +316,7 @@
   "admin.overview.empty": "No departments here yet",
   "admin.overview.emptyHint": "Add departments and their numbers will show here.",
   "admin.overview.invites.one": "{count} invite waiting to be accepted.",
-  "admin.overview.invites.other": "{count} invites waiting to be accepted."
+  "admin.overview.invites.other": "{count} invites waiting to be accepted.",
+  "admin.overview.escalated.one": "{count} issue escalated to you",
+  "admin.overview.escalated.other": "{count}{more} issues escalated to you"
 }

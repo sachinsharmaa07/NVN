@@ -1,6 +1,7 @@
 // M6-ASSIGNEE: who owns a department issue. dept_head and city_admin set or clear the owner; staff may
 // only take an unowned issue themselves. Any staff of the department may still change its status (a
 // pool with an owner, not a lock). Same path as every issue write: scope 404, version 409, one commit.
+import { City } from "../models/City.js";
 import { Department } from "../models/Department.js";
 import { User } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
@@ -72,7 +73,12 @@ export async function listMembers(actor, { departmentId }) {
     dept = actor.departmentId;
   } else {
     if (!dept) throw new AppError("VALIDATION_ERROR", 400, "Choose a department.");
-    if (!(await Department.exists({ _id: dept, cityId: actor.cityId }))) throw notFound();
+    // city_admin: their city. state_officer (M7-STATE): any city of their state.
+    const cityId =
+      actor.role === "state_officer"
+        ? trusted({ $in: await City.find({ stateCode: actor.stateCode }).distinct("_id") })
+        : actor.cityId;
+    if (!(await Department.exists({ _id: dept, cityId }))) throw notFound();
   }
   const rows = await User.find(
     { departmentId: dept, status: "active", role: trusted({ $in: OWNER_ROLES }) },

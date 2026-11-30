@@ -140,4 +140,86 @@ describe("Staff queue", () => {
       expect(JSON.parse(call[1].body)).toEqual({ assigneeId: "u9", version: 2 });
     });
   });
+
+  describe("state desk (M7-STATE)", () => {
+    const desk = {
+      id: "u7",
+      email: "punjab.desk@example.com",
+      name: "Punjab desk",
+      role: "state_officer",
+      stateCode: "PB",
+      emailVerified: true,
+      status: "active",
+    };
+    const escalatedRow = {
+      ...row,
+      ticketId: "NIV-2026-000077",
+      title: "Broken main",
+      slaState: "breached",
+    };
+    const resolvedRow = {
+      ...row,
+      ticketId: "NIV-2026-000088",
+      title: "Fixed light",
+      status: "resolved",
+    };
+    const deskSetup = (table = {}) => {
+      const spy = fakeFetch({
+        "/api/staff/issues": [200, { items: [row, resolvedRow], nextCursor: null }],
+        "escalated=true": [200, { items: [escalatedRow], nextCursor: "c2" }],
+        ...table,
+      });
+      vi.stubGlobal("fetch", spy);
+      renderWithAuth(<StaffQueue />, {
+        auth: authState("verified", { user: desk, level: 6 }),
+        path: "/staff",
+        routePath: "/staff",
+      });
+      return spy;
+    };
+    const urls = (spy) => spy.mock.calls.map(([u]) => String(u));
+
+    it("opens on Escalated to you, with the loaded count (+ when there is more)", async () => {
+      const spy = deskSetup();
+      expect(await screen.findByRole("button", { name: /Broken main/ })).toBeInTheDocument();
+      const tab = screen.getByRole("tab", { name: /Escalated to you/ });
+      expect(tab).toHaveAttribute("aria-selected", "true");
+      await waitFor(() => expect(tab).toHaveTextContent("1+"));
+      expect(screen.queryByRole("button", { name: /Deep pothole/ })).toBeNull();
+      expect(urls(spy).every((u) => u.includes("escalated=true"))).toBe(true);
+    });
+
+    it("All open lists everything open in the state, without the escalated filter", async () => {
+      const spy = deskSetup();
+      await screen.findByRole("button", { name: /Broken main/ });
+      const all = screen.getByRole("tab", { name: "All open" });
+      fireEvent.mouseDown(all, { button: 0 });
+      expect(await screen.findByRole("button", { name: /Deep pothole/ })).toBeInTheDocument();
+      expect(all).toHaveAttribute("aria-selected", "true");
+      expect(urls(spy).some((u) => !u.includes("escalated"))).toBe(true);
+    });
+
+    it("works an open row, but a resolved row offers no actions", async () => {
+      deskSetup();
+      fireEvent.click(await screen.findByRole("button", { name: /Broken main/ }));
+      expect(await screen.findByRole("button", { name: "Start work" })).toBeInTheDocument();
+      fireEvent.keyDown(document.activeElement, { key: "Escape" });
+      await waitFor(() => expect(screen.queryByRole("button", { name: "Start work" })).toBeNull());
+
+      fireEvent.mouseDown(screen.getByRole("tab", { name: "All open" }), { button: 0 });
+      fireEvent.click(await screen.findByRole("button", { name: /Fixed light/ }));
+      expect(await screen.findByRole("heading", { name: "Fixed light" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Hide from public map" })).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: /Change status|Set owner|Change owner/ }),
+      ).toBeNull();
+    });
+
+    it("staff see no tabs and never ask for the escalated list", async () => {
+      const spy = setup();
+      await screen.findByRole("button", { name: /Deep pothole/ });
+      expect(screen.queryByRole("tab")).toBeNull();
+      expect(urls(spy).some((u) => u.includes("escalated"))).toBe(false);
+    });
+  });
 });

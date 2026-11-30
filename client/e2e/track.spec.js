@@ -1,6 +1,7 @@
 // M2 track and resolve end to end against the fake backend in fixtures.js (ADR 0003).
 import {
   DEPARTMENTS,
+  DESK_ME,
   HEAD_ME,
   NOTIFICATION,
   RESOLVED,
@@ -135,4 +136,33 @@ test("g) a dept_head assigns a city triage issue to a department", async ({ page
   await expect(page.getByText("Assigned to Water")).toBeVisible();
   expect(sentBody(api, "/assign")).toEqual({ departmentId: DEPARTMENTS[1].id, version: 2 });
   expect(api.count("GET", `/api/departments?cityId=${HEAD_ME.cityId}`)).toBe(1);
+});
+
+test("h) the state desk sends an escalated triage issue to a department (M7-STATE)", async ({
+  page,
+  api,
+}) => {
+  api.answers.me = DESK_ME;
+  const escalated = { ...STAFF_ROW, status: "submitted", queue: "triage", departmentId: null };
+  api.answers.staffIssues = [200, { items: [escalated], nextCursor: null }];
+  api.answers.writes.assign = [200, { ...RESOLVED, status: "assigned", version: 3 }];
+  await page.goto("/staff");
+  await expect(page.getByRole("tab", { name: /Escalated to you/ })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  expect(
+    api.requests.some(
+      (r) => r.url.includes("/api/staff/issues?") && r.url.includes("escalated=true"),
+    ),
+  ).toBe(true);
+  await page.getByRole("button", { name: /Deep pothole/ }).click();
+  await page.getByRole("button", { name: "Assign department" }).click();
+  await page.getByRole("combobox", { name: "Department" }).click();
+  await page.getByRole("option", { name: "Water" }).click();
+  await page.getByRole("button", { name: "Assign", exact: true }).click();
+  await expect(page.getByText("Assigned to Water")).toBeVisible();
+  expect(sentBody(api, "/assign")).toEqual({ departmentId: DEPARTMENTS[1].id, version: 2 });
+  // The issue's own city, not the desk's (it has none).
+  expect(api.count("GET", `/api/departments?cityId=${STAFF_ROW.cityId}`)).toBe(1);
 });

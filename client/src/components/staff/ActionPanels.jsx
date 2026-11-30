@@ -132,8 +132,8 @@ export function StatusPanel({ issue, onDone, initial }) {
 }
 
 export function AssignPanel({ issue, onDone }) {
-  const { user } = useAuth();
-  const departments = useDepartments(user.cityId ?? "");
+  // The issue's own city: a state desk (M7-STATE) has no city of its own.
+  const departments = useDepartments(issue.cityId ?? "");
   const [departmentId, setDepartmentId] = useState("");
   const { submit, error, pending } = useStaffSubmit(issue, onDone);
   const name = departments.data?.find((d) => d.id === departmentId)?.name;

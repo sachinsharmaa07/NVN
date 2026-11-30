@@ -316,5 +316,7 @@
   "admin.overview.empty": "यहां अभी कोई विभाग नहीं",
   "admin.overview.emptyHint": "विभाग जोड़ें, उनके आंकड़े यहां दिखेंगे।",
   "admin.overview.invites.one": "{count} न्योता स्वीकार होना बाकी है।",
-  "admin.overview.invites.other": "{count} न्योते स्वीकार होने बाकी हैं।"
+  "admin.overview.invites.other": "{count} न्योते स्वीकार होने बाकी हैं।",
+  "admin.overview.escalated.one": "{count} शिकायत आपको भेजी गई",
+  "admin.overview.escalated.other": "{count}{more} शिकायतें आपको भेजी गईं"
 }

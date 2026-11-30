@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { ManagePage } from "@/components/admin/ManagePage";
 import { cityColumns, departmentColumns, overviewCard } from "@/components/admin/overviewColumns";
 import { RequireAuth } from "@/components/auth/RequireAuth";
@@ -9,8 +10,10 @@ import { LedgerTable } from "@/components/system/LedgerTable";
 import { SkeletonList } from "@/components/system/SkeletonList";
 import { StatCard } from "@/components/system/StatCard";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 import { useCan } from "@/hooks/useCan";
 import { useOverview } from "@/hooks/useOverview";
+import { useEscalatedCount } from "@/hooks/useStaffIssues";
 import { t } from "@/i18n/t";
 import { plural } from "@/lib/plural";
 
@@ -52,6 +55,9 @@ function Tiles({ totals }) {
  */
 function Overview() {
   const can = useCan();
+  const { user } = useAuth();
+  // M7-STATE: the state desk's work starts with what was escalated to it; the queue opens on that tab.
+  const escalated = useEscalatedCount(user?.role === "state_officer");
   const [city, setCity] = useState(null); // { id, name } a state or national caller opened
   const query = useOverview(city?.id);
   const data = query.data;
@@ -85,6 +91,15 @@ function Overview() {
       {data && (
         <>
           <Tiles totals={data.totals} />
+          {escalated?.count > 0 && (
+            <Button asChild variant="secondary" className="self-start">
+              <Link to="/staff">
+                {plural(escalated.count, "admin.overview.escalated", {
+                  more: escalated.more ? "+" : "",
+                })}
+              </Link>
+            </Button>
+          )}
           {data.pendingInvites > 0 && (
             <p className="text-sm text-muted-foreground">
               {plural(data.pendingInvites, "admin.overview.invites")}

@@ -254,9 +254,16 @@ export async function listDepartments(actor, { cityId }) {
   return departmentsOf(cityId);
 }
 
-/** issue:assign holders without user:promote (dept_head), to assign triage: own city only, else 404. */
+/**
+ * issue:assign holders without user:promote, to assign triage: a dept_head their own city; a state_officer
+ * any city of their state (M7-STATE). Anything else is 404.
+ */
 export async function listAssignableDepartments(actor, { cityId }) {
-  if (!sameId(actor.cityId, cityId)) throw notFound();
+  const ok =
+    actor.role === "state_officer"
+      ? await City.exists({ _id: cityId, stateCode: actor.stateCode })
+      : sameId(actor.cityId, cityId);
+  if (!ok) throw notFound();
   return departmentsOf(cityId);
 }
 

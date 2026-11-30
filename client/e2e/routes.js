@@ -3,6 +3,7 @@ import {
   ADMIN_ME,
   BLOG_POST,
   PIN,
+  DESK_ME,
   HEAD_ME,
   MOD_ME,
   POST,
@@ -58,6 +59,7 @@ export const ROUTES = [
   { name: "notfound", path: "/nope" },
   { name: "staff", path: "/staff", setup: (api) => (api.answers.me = STAFF_ME) },
   { name: "staff-head", path: "/staff", setup: (api) => (api.answers.me = HEAD_ME) },
+  { name: "staff-desk", path: "/staff", setup: (api) => (api.answers.me = DESK_ME) }, // M7-STATE
   {
     name: "staff-drawer",
     path: "/staff",

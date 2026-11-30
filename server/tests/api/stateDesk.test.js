@@ -156,3 +156,29 @@ describe("GET /api/staff/issues?escalated=true", () => {
     expect(JSON.stringify(plan)).toContain("cityId_1_breachNotifiedStateOfficerAt_1");
   });
 });
+
+describe("the desk's pickers (M7-STATE)", () => {
+  it("lists departments of any city in its state, and 404s another state's", async () => {
+    const ok = await as(app, w.state).get(`/api/departments?cityId=${w.city._id}`);
+    expect(ok.status).toBe(200);
+    expect(ok.body.items.map((d) => d.name)).toEqual(["Roads", "Water"]);
+    const other = await as(app, w.state).get(`/api/departments?cityId=${w.city2._id}`);
+    expect(other.status).toBe(404);
+  });
+
+  it("lists a department's people in its state for the owner picker, and 404s another state's", async () => {
+    const ok = await as(app, w.state).get(`/api/staff/members?departmentId=${w.water._id}`);
+    expect(ok.status).toBe(200);
+    expect(ok.body.items.map((m) => m.id)).toEqual([String(w.waterStaff._id)]);
+    const other = await as(app, w.state).get(`/api/staff/members?departmentId=${w.roads2._id}`);
+    expect(other.status).toBe(404);
+  });
+
+  it("queue rows carry the issue's cityId, so the panel asks for the right city", async () => {
+    const issue = await makeIssue(w);
+    const res = await queue(w.state);
+    expect(res.body.items.find((i) => i.ticketId === issue.ticketId).cityId).toBe(
+      String(w.city._id),
+    );
+  });
+});

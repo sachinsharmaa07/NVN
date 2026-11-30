@@ -35,7 +35,7 @@ geoRoutes.get(
 geoRoutes.get(
   "/departments",
   ...who,
-  // Admins keep the user:promote rules; dept_head (issue:assign) gets their own city only.
+  // Admins keep the user:promote rules; dept_head (issue:assign) their own city, state_officer their state's.
   requireAnyPermission("user:promote", "issue:assign"),
   adminReadLimit,
   validate({ query: departmentsQuery }),

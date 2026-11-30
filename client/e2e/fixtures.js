@@ -104,6 +104,7 @@ export const STAFF_ROW = {
   slaState: "at_risk",
   version: 2,
   description: "A deep pothole outside the bus stand, two feet wide.",
+  cityId: "6750e2e0e2e0e2e0e2e0e2e2", // the staff and dept head's city (M7-STATE: rows carry it)
   departmentId: CREATED.department.id,
   location: { lat: CENTROID[1], lng: CENTROID[0] },
   photos: [photo],
@@ -137,6 +138,30 @@ export const HEAD_ME = {
   role: "dept_head",
   level: 4,
   permissions: [...STAFF_ME.permissions, "issue:assign"],
+};
+// M7-STATE: the Punjab desk (state_officer), no city of its own.
+export const DESK_ME = {
+  ...STAFF_ME,
+  id: "6750e2e0e2e0e2e0e2e0e2eb",
+  email: "punjab.desk@example.com",
+  name: "Punjab desk",
+  username: "user_5b2e", // "punjab..." is reserved, so the generator fell back
+  role: "state_officer",
+  level: 6,
+  // As the server's permissionsOf("state_officer"): no issue:create or issue:read_own.
+  permissions: [
+    "public:read",
+    "profile:read_own",
+    "profile:update_own",
+    "issue:read_scope",
+    "issue:assign",
+    "issue:update_status",
+    "user:read_scope",
+    "blog:write",
+  ],
+  cityId: null,
+  departmentId: null,
+  stateCode: "PB",
 };
 export const DEPARTMENTS = [
   { id: CREATED.department.id, name: "Roads", code: "ROADS" },
