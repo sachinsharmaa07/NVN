@@ -124,6 +124,58 @@ describe("POST /api/issues", () => {
     });
   });
 
+  describe("areas (M6-AREA)", () => {
+    beforeEach(async () => {
+      world.north = await Department.create({
+        cityId: world.city._id,
+        name: "Roads North",
+        code: "ROADS_N",
+      });
+      await Pincode.create({
+        pin: "144602",
+        district: "Kapurthala",
+        state: "Punjab",
+        cityId: world.city._id,
+        isServed: true,
+        centroid: { type: "Point", coordinates: [75.38, 31.38] },
+        radiusM: 4000,
+      });
+      await CategoryMapping.create({
+        cityId: world.city._id,
+        category: "pothole",
+        departmentId: world.north._id,
+        queue: "department",
+        pincode: "144602",
+      });
+    });
+
+    it("an issue in an area pincode goes to the area's department", async () => {
+      const res = await submit(body({ pincode: "144602" }));
+      expect(res.status).toBe(201);
+      expect(res.body.department).toEqual({ id: String(world.north._id), name: "Roads North" });
+    });
+
+    it("a neighbouring pincode keeps the city default", async () => {
+      const res = await submit(body());
+      expect(res.body.department).toEqual({ id: String(world.roads._id), name: "Roads" });
+    });
+
+    it("'other' stays in triage even with an area department", async () => {
+      const res = await submit(body({ pincode: "144602", category: "other" }));
+      expect(res.body).toMatchObject({ queue: "triage", department: null });
+    });
+
+    it("an area row without a city default still routes its own pincode only", async () => {
+      await CategoryMapping.deleteOne({
+        cityId: world.city._id,
+        category: "pothole",
+        pincode: null,
+      });
+      expect((await submit(body({ pincode: "144602" }))).body.department.name).toBe("Roads North");
+      expect((await submit(body())).body).toMatchObject({ queue: "triage", department: null });
+    });
+  });
+
   it("sends 'other' to the city triage queue", async () => {
     const res = await submit(body({ category: "other" }));
     expect(res.status).toBe(201);

@@ -31,7 +31,10 @@ async function seedBatch(cityIds, apply, report) {
     }
   }
 
-  const mapped = await CategoryMapping.find({ cityId: inIds }, "cityId category").lean();
+  const mapped = await CategoryMapping.find(
+    { cityId: inIds, pincode: null }, // city defaults only, never area rows (M6-AREA)
+    "cityId category",
+  ).lean();
   const have = new Set(mapped.map((m) => key(m.cityId, m.category)));
   const mapOps = [];
   for (const cityId of cityIds) {
@@ -43,7 +46,7 @@ async function seedBatch(cityIds, apply, report) {
         throw new Error(`No ${code} department for city ${cityId}`);
       mapOps.push({
         updateOne: {
-          filter: { cityId, category },
+          filter: { cityId, category, pincode: null },
           update: { $setOnInsert: { departmentId, queue: code ? "department" : "triage" } },
           upsert: true,
         },

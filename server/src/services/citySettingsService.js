@@ -25,7 +25,7 @@ export async function getCitySettings(actor, { cityId }) {
   const city = await cityFor(actor, cityId);
   const [departments, mappings, policies] = await Promise.all([
     Department.find({ cityId: city._id }, { name: 1 }).sort({ name: 1 }).lean(),
-    CategoryMapping.find({ cityId: city._id }).lean(),
+    CategoryMapping.find({ cityId: city._id, pincode: null }).lean(), // defaults only; areas: M6 step 02
     SlaPolicy.find({ cityId: trusted({ $in: [city._id, null] }) }).lean(),
   ]);
   const categories = CATEGORIES.map((category) => {
@@ -67,11 +67,11 @@ export async function updateCategory(actor, category, body, ctx = {}) {
 
   return inTransaction(async (session) => {
     const queue = departmentId ? "department" : "triage";
-    const before = await CategoryMapping.findOne({ cityId: city._id, category })
+    const before = await CategoryMapping.findOne({ cityId: city._id, category, pincode: null })
       .session(session)
       .lean();
     await CategoryMapping.findOneAndUpdate(
-      { cityId: city._id, category },
+      { cityId: city._id, category, pincode: null },
       { $set: { departmentId: departmentId ?? null, queue } },
       { upsert: true, runValidators: true, session },
     );

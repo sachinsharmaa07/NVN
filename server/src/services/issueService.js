@@ -17,12 +17,20 @@ import { detail as view } from "./issueView.js";
 
 const notFound = () => new AppError("NOT_FOUND", 404, "We couldn't find that.");
 
-/** Decision 2 and M1-6: the city's mapping; no mapping (or "other") goes to the city triage queue. */
-async function route(cityId, category, session) {
-  const m = await CategoryMapping.findOne({ cityId, category }, "departmentId queue")
+/**
+ * Decision 2, M1-6, M6-AREA: the area row for this pincode, else the city default; none (or "other") goes
+ * to the city triage queue.
+ */
+async function route(cityId, category, pincode, session) {
+  if (category === "other") return { departmentId: null, queue: "triage" };
+  const rows = await CategoryMapping.find(
+    { cityId, category, pincode: mongoose.trusted({ $in: [pincode, null] }) },
+    "departmentId queue pincode",
+  )
     .session(session)
     .lean();
-  if (!m || category === "other" || !m.departmentId) return { departmentId: null, queue: "triage" };
+  const m = rows.find((r) => r.pincode === pincode) ?? rows.find((r) => r.pincode == null);
+  if (!m?.departmentId) return { departmentId: null, queue: "triage" };
   return { departmentId: m.departmentId, queue: "department" };
 }
 
@@ -65,7 +73,12 @@ export async function createIssue(actor, input, key, ctx = {}) {
   const write = () =>
     inTransaction(async (session) => {
       const now = clock.now();
-      const { departmentId, queue } = await route(pincode.cityId, input.category, session);
+      const { departmentId, queue } = await route(
+        pincode.cityId,
+        input.category,
+        input.pincode,
+        session,
+      );
       const hours = await slaHours(pincode.cityId, input.category, session);
       const due = expectedBy(now, hours.resolveHours);
       const [issue] = await Issue.create(
