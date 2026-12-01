@@ -1,4 +1,5 @@
 import { listByAuthor } from "../services/blogAuthorService.js";
+import * as reader from "../services/blogReaderService.js";
 import * as blog from "../services/blogService.js";
 
 const ctx = (req) => ({ ip: req.ip, requestId: req.id });
@@ -39,4 +40,21 @@ export async function update(req, res) {
 export async function remove(req, res) {
   await blog.deletePost(req.user, req.valid.params.id, ctx(req));
   res.status(204).end();
+}
+
+// M7-REACT: a signed-in reader's Helpful and poll vote, and what they did on a post.
+export async function helpfulOn(req, res) {
+  res.json(await reader.setHelpful(req.user, req.valid.params.slug, true));
+}
+
+export async function helpfulOff(req, res) {
+  res.json(await reader.setHelpful(req.user, req.valid.params.slug, false));
+}
+
+export async function vote(req, res) {
+  res.json(await reader.vote(req.user, req.valid.params.slug, req.valid.body));
+}
+
+export async function readerState(req, res) {
+  res.json(await reader.mine(req.user, req.valid.params.slug));
 }

@@ -43,6 +43,16 @@ export const publicBlogQuery = z
   })
   .strict()
   .refine((q) => !q.scope || (!q.pincode && !q.state), "Use scope, pincode or state, not two.");
+// M7-REACT: a poll in a create or update body; null removes it. Option ids are the server's.
+const poll = z
+  .object({
+    question: z.string().trim().min(5).max(140),
+    options: z.array(z.string().trim().min(1).max(60)).min(2).max(4),
+    closesAt: z.iso.datetime({ offset: true }).nullable().optional(),
+  })
+  .strict();
+export const voteBody = z.object({ optionId: z.enum(["o1", "o2", "o3", "o4"]) }).strict();
+
 // GET /api/blog/authors/:username (M7-BLOG). Lowercased: handles are stored that way.
 export const authorParams = z
   .object({ username: z.string().toLowerCase().regex(USERNAME_RE) })
@@ -56,6 +66,7 @@ export const createBlogBody = z
     stateCode: z.enum(INDIA_STATE_CODES).optional(),
     pincode: z.string().regex(PINCODE_RE).optional(),
     tags: tags.default([]),
+    poll: poll.nullable().optional(),
     ...cover,
   })
   .strict()
@@ -67,6 +78,7 @@ export const updateBlogBody = z
     body: fields.body.optional(),
     status: z.enum(BLOG_STATUSES).optional(),
     tags: tags.optional(),
+    poll: poll.nullable().optional(),
     ...cover,
   })
   .strict()

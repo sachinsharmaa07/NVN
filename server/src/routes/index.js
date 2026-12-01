@@ -1,7 +1,7 @@
 // Mounts every feature router under /api (app.js adds the /api prefix).
 import { Router } from "express";
 import { adminUserRoutes } from "./adminUserRoutes.js";
-import { blogAdminRoutes, blogRoutes } from "./blogRoutes.js";
+import { blogAdminRoutes, blogReaderRoutes, blogRoutes } from "./blogRoutes.js";
 import { chatRoutes, helpRoutes } from "./chatRoutes.js";
 import { emailRoutes } from "./emailRoutes.js";
 import { auditRoutes } from "./auditRoutes.js";
@@ -48,5 +48,6 @@ apiRoutes.use("/chat", chatRoutes);
 apiRoutes.use("/help", helpRoutes); // public, general questions only
 apiRoutes.use("/email", emailRoutes); // public, one-click unsubscribe
 apiRoutes.use("/blog", blogRoutes); // public
+apiRoutes.use("/blog", blogReaderRoutes); // M7-REACT: signed in
 apiRoutes.use("/admin/blog", blogAdminRoutes);
 apiRoutes.use(geoRoutes); // /cities and /departments

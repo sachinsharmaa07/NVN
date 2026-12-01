@@ -53,7 +53,8 @@ const { adminWaitlistRoutes, cityAdminRoutes } =
 const { departmentAdminRoutes } = await import("../../src/routes/departmentAdminRoutes.js");
 const { inviteRoutes } = await import("../../src/routes/inviteRoutes.js");
 const { overviewRoutes } = await import("../../src/routes/overviewRoutes.js");
-const { blogRoutes, blogAdminRoutes } = await import("../../src/routes/blogRoutes.js");
+const { blogRoutes, blogAdminRoutes, blogReaderRoutes } =
+  await import("../../src/routes/blogRoutes.js");
 const { authenticate } = await import("../../src/middleware/auth.js");
 const { loadUser, requireActive, requireVerifiedEmail } =
   await import("../../src/middleware/access.js");
@@ -89,6 +90,7 @@ const MOUNTS = [
   { prefix: "/admin/waitlist", router: adminWaitlistRoutes },
   { prefix: "/blog", router: blogRoutes, isPublic: true },
   { prefix: "/admin/blog", router: blogAdminRoutes },
+  { prefix: "/blog", router: blogReaderRoutes }, // M7-REACT
 ];
 
 /** Every { method, path, handlers } of a router, flattened. */

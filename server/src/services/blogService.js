@@ -1,11 +1,15 @@
 // Blog (M4-BLOG). Anyone reads published posts; blog:write holders write. An author edits their own posts,
 // super_admin any; someone else's post is the same 404 as a missing one.
 import { randomBytes } from "node:crypto";
+import { BlogPollVote } from "../models/BlogPollVote.js";
 import { BlogPost } from "../models/BlogPost.js";
+import { BlogReaction } from "../models/BlogReaction.js";
 import { Pincode } from "../models/Pincode.js";
 import { User } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
+import { nextPoll, pollView, toPoll } from "../utils/blogPoll.js";
 import { countEmbeds, MAX_EMBEDS, readingMinutes } from "../utils/blogText.js";
+import { clock } from "../utils/clock.js";
 import { stateCodeFor, stateNameFor } from "../utils/india.js";
 import { decodeCursor, pageOf } from "../utils/cursor.js";
 import { record } from "./auditService.js";
@@ -43,6 +47,7 @@ const summary = (p, author) => ({
   cover: p.coverPublicId ? { url: photoUrl(p.coverPublicId), alt: p.coverAlt } : null,
   tags: p.tags ?? [], // M7-BLOG
   readingMinutes: readingMinutes(p.body),
+  helpfulCount: p.helpfulCount ?? 0, // M7-REACT
 });
 
 // M5-COVER: a new cover must be ours, in the blog folder, and a usable image (before the transaction:
@@ -55,7 +60,12 @@ async function coverFields({ coverPublicId, coverAlt }) {
     ...(coverAlt !== undefined && { coverAlt }),
   };
 }
-const full = (p, author) => ({ ...summary(p, author), body: p.body });
+// M7-REACT: the poll without totals while it is open, except for its author's editor (`withVotes`).
+const full = (p, author, { withVotes = false } = {}) => ({
+  ...summary(p, author),
+  body: p.body,
+  poll: pollView(p.poll, clock.now(), { withVotes }),
+});
 
 async function authorsOf(rows) {
   const ids = [...new Set(rows.map((r) => String(r.authorId)))];
@@ -155,7 +165,7 @@ const ownScope = (actor) => (actor.role === "super_admin" ? {} : { authorId: act
 export async function getForEdit(actor, id) {
   const p = await BlogPost.findOne({ _id: id, ...ownScope(actor) }).lean();
   if (!p) throw notFound();
-  return full(p, (await authorsOf([p]))(p));
+  return full(p, (await authorsOf([p]))(p), { withVotes: true });
 }
 
 const audit = (actor, ctx, action, post, after, session) =>
@@ -187,10 +197,11 @@ function checkEmbeds(body) {
 /** POST /api/blog */
 export async function createPost(
   actor,
-  { scope, stateCode, pincode, coverPublicId, coverAlt, ...input },
+  { scope, stateCode, pincode, coverPublicId, coverAlt, poll, ...input },
   ctx = {},
 ) {
   checkEmbeds(input.body);
+  if (poll) input.poll = toPoll(poll, clock.now());
   const where = await scopeFor(actor, { scope, stateCode, pincode });
   Object.assign(input, await coverFields({ coverPublicId, coverAlt }));
   return inTransaction(async (session) => {
@@ -207,22 +218,31 @@ export async function createPost(
       { session },
     );
     await audit(actor, ctx, "blog.create", p, { slug: p.slug, status: p.status }, session);
-    return full(p.toObject(), (await authorsOf([p]))(p));
+    return full(p.toObject(), (await authorsOf([p]))(p), { withVotes: true }); // the author's editor
   });
 }
 
 /** PATCH /api/blog/:id. The slug never changes, so shared links keep working. */
-export async function updatePost(actor, id, { coverPublicId, coverAlt, ...changes }, ctx = {}) {
+export async function updatePost(
+  actor,
+  id,
+  { coverPublicId, coverAlt, poll, ...changes },
+  ctx = {},
+) {
   checkEmbeds(changes.body);
   Object.assign(changes, await coverFields({ coverPublicId, coverAlt }));
   return inTransaction(async (session) => {
     const p = await BlogPost.findOne({ _id: id, ...ownScope(actor) }).session(session);
     if (!p) throw notFound();
     Object.assign(p, changes);
+    // M7-REACT: locked once anyone voted. A vote racing this edit writes the same post in its own
+    // transaction, so one of the two retries and then sees the other (votes stay counted).
+    const polled = nextPoll(p.poll?.toObject?.() ?? p.poll, poll, clock.now());
+    if (polled !== undefined) p.poll = polled;
     if (p.status === "published" && !p.publishedAt) p.publishedAt = new Date();
     await p.save({ session });
     await audit(actor, ctx, "blog.update", p, { slug: p.slug, status: p.status }, session);
-    return full(p.toObject(), (await authorsOf([p]))(p));
+    return full(p.toObject(), (await authorsOf([p]))(p), { withVotes: true }); // the author's editor
   });
 }
 
@@ -231,6 +251,9 @@ export async function deletePost(actor, id, ctx = {}) {
   await inTransaction(async (session) => {
     const p = await BlogPost.findOneAndDelete({ _id: id, ...ownScope(actor) }, { session }).lean();
     if (!p) throw notFound();
+    // M7-REACT: the post's reactions and votes go with it.
+    await BlogReaction.deleteMany({ postId: p._id }, { session });
+    await BlogPollVote.deleteMany({ postId: p._id }, { session });
     await audit(actor, ctx, "blog.delete", p, { slug: p.slug, status: p.status }, session);
   });
 }

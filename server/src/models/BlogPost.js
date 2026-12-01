@@ -17,6 +17,31 @@ export const BLOG_TAGS = Object.freeze([
   "fixed",
 ]);
 export const MAX_TAGS = 3;
+// M7-REACT: a poll is a question and 2-4 options; ids o1..o4 are set by the server, in order.
+export const POLL_OPTIONS = Object.freeze({ min: 2, max: 4 });
+
+const pollOptionSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true, match: /^o[1-4]$/ },
+    label: { type: String, required: true, trim: true, minlength: 1, maxlength: 60 },
+    votes: { type: Number, default: 0, min: 0 },
+  },
+  { _id: false },
+);
+const pollSchema = new mongoose.Schema(
+  {
+    question: { type: String, required: true, trim: true, minlength: 5, maxlength: 140 },
+    options: {
+      type: [pollOptionSchema],
+      validate: {
+        validator: (v) => v.length >= POLL_OPTIONS.min && v.length <= POLL_OPTIONS.max,
+        message: "a poll has 2 to 4 options",
+      },
+    },
+    closesAt: { type: Date, default: null }, // null: open until the author removes it
+  },
+  { _id: false },
+);
 
 const blogPostSchema = new mongoose.Schema(
   {
@@ -32,6 +57,8 @@ const blogPostSchema = new mongoose.Schema(
     scope: { type: String, enum: BLOG_SCOPES, default: "india", immutable: true },
     stateCode: { type: String, enum: INDIA_STATE_CODES, immutable: true }, // state and pincode posts
     pincode: { type: String, match: PINCODE_RE, immutable: true }, // pincode posts only
+    helpfulCount: { type: Number, default: 0, min: 0 }, // M7-REACT
+    poll: { type: pollSchema, default: null }, // M7-REACT
     tags: {
       type: [{ type: String, enum: BLOG_TAGS }],
       default: [],
