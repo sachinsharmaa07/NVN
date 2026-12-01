@@ -55,6 +55,7 @@ describe("GET /api/pincodes/:pin", () => {
       pin: "144601",
       district: "Kapurthala",
       state: "Punjab",
+      stateCode: "PB", // M7-BLOG
       cityName: "Kapurthala",
       localities: ["Kapurthala", "Sultanpur Road"],
       centroid: { type: "Point", coordinates: [75.38, 31.38] },

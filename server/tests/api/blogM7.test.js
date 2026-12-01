@@ -91,6 +91,14 @@ describe("tags (M7-BLOG)", () => {
     expect(titles(next)).toEqual(["Old pothole news"]);
     expect((await list("?tag=nope")).status).toBe(400);
   });
+
+  it("?scope=india lists only India-wide posts, and can't be mixed with an area", async () => {
+    await post(w.admin, { title: "Kapurthala news" });
+    await post(w.root, { scope: "india", title: "News for India", tags: ["update"] });
+    expect(titles(await list("?scope=india"))).toEqual(["News for India"]);
+    expect(titles(await list("?scope=india&tag=pothole"))).toEqual([]);
+    expect((await list("?scope=india&pincode=144601")).status).toBe(400);
+  });
 });
 
 describe("reading time", () => {

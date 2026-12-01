@@ -83,9 +83,10 @@ export async function page(filter, { cursor, limit }) {
 
 /**
  * GET /api/blog: published only, newest first. `pincode`: India + that pincode's state + that pincode;
- * `state`: India + that state; neither: everything. `tag` (M7-BLOG) narrows every branch.
+ * `state`: India + that state; `scope=india`: only India-wide posts; none: everything. `tag` (M7-BLOG)
+ * narrows every branch.
  */
-export async function listPublished({ pincode, state, tag, ...q }) {
+export async function listPublished({ pincode, state, tag, scope, ...q }) {
   // shortcut: with an area, the tag is matched after each branch's area index, fine below ~10k posts;
   // add { status, scope, tags, ... } indexes per branch then.
   const withTag = tag ? { tags: tag } : {};
@@ -95,6 +96,7 @@ export async function listPublished({ pincode, state, tag, ...q }) {
     if (!pin) throw new AppError("PINCODE_NOT_FOUND", 404, "We don't know this pincode.");
     stateCode = stateCodeFor(pin.state);
   }
+  if (scope === "india") return page({ status: "published", scope, ...withTag }, q);
   if (!pincode && !state) return page({ status: "published", ...withTag }, q);
   // One branch per audience, each served by its own { status, scope, ..., createdAt } index.
   return page(

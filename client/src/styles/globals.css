@@ -700,6 +700,30 @@
   }
 }
 
+/*
+ * M7-BLOG: a post's reading progress bar, driven by the page's scroll (no JS). Hidden where scroll timelines
+ * aren't supported, and under reduced motion (it scales), so nothing half-works.
+ */
+@keyframes reading-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@utility reading-progress {
+  display: none;
+  transform-origin: 0 50%;
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      display: block;
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
 /* Page view transitions (02-lld "Motion and transition contracts"): only the `.page` boundary animates. */
 @keyframes vt-fade-out {
   to {

@@ -28,6 +28,7 @@ export const AdminAudit = lazy(load.AdminAudit);
 export const NotFound = lazy(load.NotFound);
 export const Blog = lazy(load.Blog);
 export const BlogPost = lazy(load.BlogPost);
+export const BlogAuthor = lazy(load.BlogAuthor);
 export const AdminBlog = lazy(load.AdminBlog);
 export const BlogEditor = lazy(load.BlogEditor);
 export const Authority = lazy(load.Authority);

@@ -5,11 +5,37 @@ import { apiGet } from "@/lib/api";
 // M4-BLOG. Public reads go without a token (apiGet); the admin side uses the signed-in api.
 const withCursor = (path, cursor) => `${path}${cursor ? `&cursor=${cursor}` : ""}`;
 
-/** pincode (optional): posts for India, that pincode's state and that pincode. */
-export function useBlogList(pincode) {
-  const path = `/api/blog?limit=20${pincode ? `&pincode=${pincode}` : ""}`;
+/**
+ * The public list (M7-BLOG). `area`: "all", "india" (India-wide only), "state" (India + `state`) or "pincode"
+ * (India + its state + `pin`); `tag` one topic. Each combination is its own cache entry.
+ */
+export const blogListPath = ({ area = "all", pin, state, tag, limit = 20 } = {}) => {
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (area === "india") params.set("scope", "india");
+  if (area === "state" && state) params.set("state", state);
+  if (area === "pincode" && pin) params.set("pincode", pin);
+  if (tag) params.set("tag", tag);
+  return `/api/blog?${params}`;
+};
+
+export function useBlogList(filters = {}, { enabled = true } = {}) {
+  const path = blogListPath(filters);
   return useInfiniteQuery({
-    queryKey: ["blog", "list", pincode ?? "all"],
+    queryKey: ["blog", "list", path],
+    enabled,
+    staleTime: 60_000,
+    initialPageParam: "",
+    queryFn: ({ pageParam, signal }) => apiGet(withCursor(path, pageParam), { signal }),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  });
+}
+
+/** An author's page (M7-BLOG): { author, items, nextCursor } per page. */
+export function useBlogAuthor(username, { enabled = true } = {}) {
+  const path = `/api/blog/authors/${encodeURIComponent(username ?? "")}?limit=20`;
+  return useInfiniteQuery({
+    queryKey: ["blog", "author", username],
+    enabled: Boolean(username) && enabled,
     staleTime: 60_000,
     initialPageParam: "",
     queryFn: ({ pageParam, signal }) => apiGet(withCursor(path, pageParam), { signal }),

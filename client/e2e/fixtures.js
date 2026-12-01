@@ -34,6 +34,7 @@ export const KAPURTHALA = {
   pin: PIN,
   district: "Kapurthala",
   state: "Punjab",
+  stateCode: "PB", // M7-BLOG
   cityName: "Kapurthala",
   localities: ["Kapurthala", "Sultanpur Road"],
   centroid: { type: "Point", coordinates: CENTROID },
@@ -459,6 +460,8 @@ export const BLOG_POST = {
   publishedAt: "2026-11-25T06:30:00.000Z",
   updatedAt: "2026-11-25T06:30:00.000Z",
   author: { name: "Asha Rao", role: "city_admin", username: "asha_k7f2" },
+  tags: ["pothole", "update"], // M7-BLOG
+  readingMinutes: 1,
   body: "## What changed\n\nReports reach Roads within the hour.\n\n- Patched **12** potholes\n- More at https://example.org/roads",
 };
 
@@ -480,6 +483,20 @@ export const test = base.extend({
         publicIssues: [200, { items: [PUBLIC_ISSUE], nextCursor: null }],
         blogList: [200, { items: [BLOG_POST], nextCursor: null }],
         blogPost: [200, BLOG_POST],
+        // M7-BLOG: GET /api/blog/authors/:username
+        blogAuthor: [
+          200,
+          {
+            author: {
+              username: "asha_k7f2",
+              name: "Asha Rao",
+              role: "city_admin",
+              area: "Kapurthala",
+            },
+            items: [BLOG_POST],
+            nextCursor: null,
+          },
+        ],
         adminBlog: [200, { items: [BLOG_POST], nextCursor: null }],
         nearby: [200, { items: [] }],
         issues: [201, CREATED],
@@ -696,6 +713,9 @@ export const test = base.extend({
           : json(route, [200, { ...BLOG_POST, scope: "india" }]),
       );
       await page.route(/\/api\/blog\/[a-z0-9-]+$/, (route) => reply(route, answers.blogPost));
+      await page.route(/\/api\/blog\/authors\/[a-z0-9_]+(\?.*)?$/, (route) =>
+        reply(route, answers.blogAuthor),
+      );
       await page.route("**/api/pincodes/locate", (route) => json(route, answers.locate));
       await page.route(/\/api\/pincodes\/\d{6}\/check-point$/, (route) =>
         json(route, answers.checkPoint),

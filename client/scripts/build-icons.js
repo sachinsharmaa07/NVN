@@ -88,6 +88,7 @@ const ICONS = {
   SearchXIcon: ["MagnifyingGlassMinus", TILE],
   SealCheckIcon: ["SealCheck", TILE],
   SendIcon: ["PaperPlaneTilt", TILE],
+  ShareIcon: ["ShareNetwork", UI], // M7-BLOG: share a post
   Settings2Icon: ["GearSix", UI],
   ShieldCheckIcon: ["ShieldCheck", UI],
   SlidersHorizontalIcon: ["SlidersHorizontal", UI],

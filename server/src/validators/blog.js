@@ -39,8 +39,10 @@ export const publicBlogQuery = z
     pincode: z.string().regex(PINCODE_RE).optional(),
     state: z.enum(INDIA_STATE_CODES).optional(),
     tag: z.enum(BLOG_TAGS).optional(), // M7-BLOG
+    scope: z.literal("india").optional(), // M7-BLOG: only posts for all of India
   })
-  .strict();
+  .strict()
+  .refine((q) => !q.scope || (!q.pincode && !q.state), "Use scope, pincode or state, not two.");
 // GET /api/blog/authors/:username (M7-BLOG). Lowercased: handles are stored that way.
 export const authorParams = z
   .object({ username: z.string().toLowerCase().regex(USERNAME_RE) })

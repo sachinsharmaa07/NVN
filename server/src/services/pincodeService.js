@@ -5,7 +5,7 @@ import { City } from "../models/City.js";
 import { Pincode } from "../models/Pincode.js";
 import { AppError } from "../utils/AppError.js";
 import { distanceM } from "../utils/geo.js";
-import { PINCODE_RE } from "../utils/india.js";
+import { PINCODE_RE, stateCodeFor } from "../utils/india.js";
 
 /** Pure: a pincode takes reports only when it is served and its city is active (an onboarding city is paused). */
 export const servesReports = (isServed, city) => Boolean(isServed && city?.status === "active");
@@ -63,6 +63,7 @@ export async function lookupPincode(pin) {
     pin: row.pin,
     district: row.district,
     state: row.state,
+    stateCode: stateCodeFor(row.state), // M7-BLOG: the blog's "your state" filter takes a code
     cityName: row.cityId?.name ?? null,
     localities: row.localities,
     centroid: row.centroid ?? null,

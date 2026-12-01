@@ -31,6 +31,7 @@ export const pageLoaders = {
   NotFound: withStrings(() => import("@/pages/NotFound")),
   Blog: withStrings(() => import("@/pages/Blog")),
   BlogPost: withStrings(() => import("@/pages/BlogPost")),
+  BlogAuthor: withStrings(() => import("@/pages/BlogAuthor")), // M7-BLOG
   AdminBlog: withStrings(() => import("@/pages/admin/AdminBlog")),
   BlogEditor: withStrings(() => import("@/pages/admin/BlogEditor")),
   Authority: withStrings(() => import("@/pages/Authority")),

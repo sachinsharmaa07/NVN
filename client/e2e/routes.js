@@ -33,6 +33,7 @@ export const ROUTES = [
   },
   { name: "blog", path: "/blog" },
   { name: "blog-post", path: `/blog/${BLOG_POST.slug}` },
+  { name: "blog-author", path: "/blog/by/asha_k7f2" }, // M7-BLOG
   { name: "authority", path: "/authority" },
   { name: "unsubscribe", path: `/unsubscribe?${UNSUBSCRIBE_QUERY}` },
   { name: "admin-blog", path: "/admin/blog", setup: (api) => (api.answers.me = ADMIN_ME) },

@@ -11,6 +11,7 @@ import {
   Unsubscribe,
   Blog,
   BlogEditor,
+  BlogAuthor,
   BlogPost,
   AdminUsers,
   AdminWaitlist,
@@ -62,6 +63,7 @@ const pages = [
   // M4: public blog, the authorities' editor and the authority sign-in.
   { path: "blog", element: <Blog /> },
   { path: "blog/:slug", element: <BlogPost /> },
+  { path: "blog/by/:username", element: <BlogAuthor /> }, // M7-BLOG
   { path: "admin/blog", element: <AdminBlog /> },
   { path: "admin/blog/:id", element: <BlogEditor /> },
   { path: "authority", element: <Authority /> },

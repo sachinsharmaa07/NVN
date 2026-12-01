@@ -1,3 +1,5 @@
+import { headingsOf } from "./blogHeadings";
+
 /*
  * Markdown-lite for blog posts (M4-BLOG): blocks split on blank lines; "## " and "### " headings;
  * lines starting "- " make a list; http(s) URLs become links; **bold**. Everything is React text, never
@@ -35,6 +37,8 @@ function inline(text, keyPrefix = "") {
 
 export function BlogBody({ body }) {
   const blocks = body.replace(/\r\n/g, "\n").split(/\n{2,}/);
+  // M7-BLOG: "## " headings carry the ids the contents list links to.
+  const ids = new Map(headingsOf(body).map((h) => [h.index, h.id]));
   return (
     <div className="flex flex-col gap-5 text-[1.0625rem] leading-[1.7]">
       {blocks.map((block, n) => {
@@ -47,7 +51,7 @@ export function BlogBody({ body }) {
           );
         if (block.startsWith("## "))
           return (
-            <h2 key={n} className="mt-4 text-2xl">
+            <h2 key={n} id={ids.get(n)} className="mt-4 scroll-mt-24 text-2xl">
               {inline(block.slice(3), n)}
             </h2>
           );
