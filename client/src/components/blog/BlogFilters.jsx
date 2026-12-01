@@ -11,17 +11,19 @@ import { BLOG_TAGS, tagLabel } from "./blogTags";
 const isPin = (v) => /^[1-9][0-9]{5}$/.test(v);
 
 /** A 36 px filter pill (UI.md §5); a check marks the chosen one, so colour is never the only sign. */
-function Chip({ active, onClick, children }) {
+export function Chip({ active, onClick, disabled, children }) {
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={onClick}
+      disabled={disabled}
       className={cn(
         "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[0.9375rem] font-semibold transition-colors duration-fast pointer-coarse:h-12",
         active
           ? "border-transparent bg-accent text-accent-foreground"
           : "bg-card hover:bg-secondary",
+        "disabled:pointer-events-none disabled:opacity-50",
         focusRing,
       )}
     >

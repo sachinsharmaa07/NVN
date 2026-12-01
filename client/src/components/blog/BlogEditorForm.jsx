@@ -1,23 +1,22 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { BlogBody } from "@/components/blog/BlogBody";
 import { BlogScopeFields } from "@/components/blog/BlogScopeFields";
+import { BodyEditor } from "@/components/blog/BodyEditor";
 import { CoverField } from "@/components/blog/CoverField";
 import { usePhotoUploads } from "@/components/report/usePhotoUploads";
 import { DeletePostButton } from "@/components/blog/DeletePostButton";
+import { TagPicker } from "@/components/blog/TagPicker";
 import { FieldError } from "@/components/system/FieldError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
 import { useSaveBlogPost } from "@/hooks/useBlog";
 import { useClaimPagePrimary } from "@/hooks/usePagePrimary";
 import { t } from "@/i18n/t";
 import { toast } from "@/lib/toast";
 
-const EMPTY = { title: "", excerpt: "", body: "" };
+const EMPTY = { title: "", excerpt: "", body: "", tags: [] };
 
 // Which audiences each role may write for (the server enforces the same, M4-SCOPE).
 const SCOPES_BY_ROLE = {
@@ -44,7 +43,9 @@ export function EditorForm({ id, loaded }) {
   const navigate = useNavigate();
   const save = useSaveBlogPost(id);
   const [form, setForm] = useState(() =>
-    loaded ? { title: loaded.title, excerpt: loaded.excerpt, body: loaded.body } : EMPTY,
+    loaded
+      ? { title: loaded.title, excerpt: loaded.excerpt, body: loaded.body, tags: loaded.tags ?? [] }
+      : EMPTY,
   );
   const [errors, setErrors] = useState({});
   // M5-COVER: the saved cover (null once removed), a new upload, and its alt text.
@@ -101,7 +102,12 @@ export function EditorForm({ id, loaded }) {
           toast.success(t(toastKey));
           if (!id) navigate(`/admin/blog/${post.id}`, { replace: true });
         },
-        onError: (err) => toast.error(err.message),
+        onError: (err) => {
+          // M7-EMBED: too many ticket cards belongs under the body, where it can be fixed.
+          if (err.code === "TOO_MANY_EMBEDS") {
+            setErrors((e) => ({ ...e, body: t("blog.editor.tooManyEmbeds") }));
+          } else toast.error(err.message);
+        },
       },
     );
   }
@@ -132,8 +138,9 @@ export function EditorForm({ id, loaded }) {
             onChange={set("title")}
             maxLength={120}
             aria-invalid={Boolean(errors.title) || undefined}
-            aria-describedby={errors.title ? "blog-title-error" : undefined}
+            aria-describedby={`blog-title-count${errors.title ? " blog-title-error" : ""}`}
           />
+          <Counter id="blog-title-count" value={form.title} max={120} />
           <FieldError id="blog-title-error">{errors.title}</FieldError>
         </div>
         <div className="grid gap-2 p-4">
@@ -143,12 +150,14 @@ export function EditorForm({ id, loaded }) {
             value={form.excerpt}
             onChange={set("excerpt")}
             maxLength={280}
-            aria-describedby="blog-excerpt-hint"
+            aria-describedby="blog-excerpt-hint blog-excerpt-count"
           />
           <p id="blog-excerpt-hint" className="text-sm text-muted-foreground">
             {t("blog.editor.fieldExcerptHint")}
           </p>
+          <Counter id="blog-excerpt-count" value={form.excerpt} max={280} />
         </div>
+        <TagPicker value={form.tags} onChange={(tags) => setForm((f) => ({ ...f, tags }))} />
       </div>
 
       <CoverField
@@ -160,33 +169,11 @@ export function EditorForm({ id, loaded }) {
         error={errors.coverAlt}
       />
 
-      <Tabs defaultValue="write">
-        <TabsList>
-          <TabsTrigger value="write">{t("blog.editor.fieldBody")}</TabsTrigger>
-          <TabsTrigger value="preview">{t("blog.editor.preview")}</TabsTrigger>
-        </TabsList>
-        <TabsContent value="write" className="grid gap-2">
-          <Label htmlFor="blog-body" className="sr-only">
-            {t("blog.editor.fieldBody")}
-          </Label>
-          <Textarea
-            id="blog-body"
-            value={form.body}
-            onChange={set("body")}
-            maxLength={20000}
-            className="min-h-80 leading-relaxed"
-            aria-invalid={Boolean(errors.body) || undefined}
-            aria-describedby={`blog-body-hint${errors.body ? " blog-body-error" : ""}`}
-          />
-          <p id="blog-body-hint" className="text-sm text-muted-foreground">
-            {t("blog.editor.hint")}
-          </p>
-          <FieldError id="blog-body-error">{errors.body}</FieldError>
-        </TabsContent>
-        <TabsContent value="preview" className="panel min-h-80 p-6">
-          <BlogBody body={form.body} />
-        </TabsContent>
-      </Tabs>
+      <BodyEditor
+        value={form.body}
+        onChange={(body) => setForm((f) => ({ ...f, body }))}
+        error={errors.body}
+      />
 
       <div className="flex flex-wrap justify-end gap-2">
         {id && <DeletePostButton id={id} title={loaded?.title ?? form.title} />}
@@ -219,5 +206,14 @@ export function EditorForm({ id, loaded }) {
         )}
       </div>
     </form>
+  );
+}
+
+/** "12 of 120" under a field, so the limit is never a surprise. */
+function Counter({ id, value, max }) {
+  return (
+    <p id={id} className="text-xs text-muted-foreground tabular-nums">
+      {t("blog.editor.count", { count: value.length, max })}
+    </p>
   );
 }

@@ -1,4 +1,10 @@
+import { lazy, Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { headingsOf } from "./blogHeadings";
+
+// M7-EMBED: a paragraph that is exactly a ticket ID. The card's code loads only when a post has one.
+const TICKET_RE = /^NIV-\d{4}-\d{6}$/;
+const TicketEmbed = lazy(() => import("./TicketEmbed"));
 
 /*
  * Markdown-lite for blog posts (M4-BLOG): blocks split on blank lines; "## " and "### " headings;
@@ -43,6 +49,12 @@ export function BlogBody({ body }) {
     <div className="flex flex-col gap-5 text-[1.0625rem] leading-[1.7]">
       {blocks.map((block, n) => {
         const lines = block.split("\n");
+        if (TICKET_RE.test(block.trim()))
+          return (
+            <Suspense key={n} fallback={<Skeleton className="h-28 w-full rounded-card" />}>
+              <TicketEmbed ticketId={block.trim()} />
+            </Suspense>
+          );
         if (block.startsWith("### "))
           return (
             <h3 key={n} className="mt-2 text-xl">

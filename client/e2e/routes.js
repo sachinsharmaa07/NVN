@@ -2,6 +2,7 @@
 import {
   ADMIN_ME,
   BLOG_POST,
+  PUBLIC_ISSUE,
   PIN,
   DESK_ME,
   HEAD_ME,
@@ -34,6 +35,16 @@ export const ROUTES = [
   { name: "blog", path: "/blog" },
   { name: "blog-post", path: `/blog/${BLOG_POST.slug}` },
   { name: "blog-author", path: "/blog/by/asha_k7f2" }, // M7-BLOG
+  {
+    // M7-EMBED: a post with a live ticket card under its body.
+    name: "blog-post-ticket",
+    path: `/blog/${BLOG_POST.slug}`,
+    setup: (api) =>
+      (api.answers.blogPost = [
+        200,
+        { ...BLOG_POST, body: `${BLOG_POST.body}\n\n${PUBLIC_ISSUE.ticketId}` },
+      ]),
+  },
   { name: "authority", path: "/authority" },
   { name: "unsubscribe", path: `/unsubscribe?${UNSUBSCRIBE_QUERY}` },
   { name: "admin-blog", path: "/admin/blog", setup: (api) => (api.answers.me = ADMIN_ME) },
