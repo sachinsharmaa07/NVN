@@ -29,8 +29,9 @@ for (const width of [360, 320]) {
     await page.goto("/staff");
     await expect(rowButton(page)).toBeVisible();
     await expect(page.getByRole("table")).toHaveCount(0);
+    // offsetWidth, not clientWidth: on Linux, clientWidth includes the 15px reserved by scrollbar-gutter.
     const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      () => document.documentElement.scrollWidth - document.documentElement.offsetWidth,
     );
     expect(overflow).toBe(0);
   });
