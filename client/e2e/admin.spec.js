@@ -418,7 +418,12 @@ test("the overview: a city admin's departments, and a super admin opens a city a
   await page.goto("/admin");
   await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
   await expect(page.getByText("Open work and fixes in Kapurthala, by department.")).toBeVisible();
-  await expect(page.getByText("Waiting in triage")).toBeVisible();
+  await expect(page.getByText("Waiting in triage", { exact: true })).toBeVisible();
+  // M7-INBOX: the waiting work comes first, each row a link to where it is done.
+  await expect(page.getByRole("link", { name: "2 reports waiting in triage" })).toHaveAttribute(
+    "href",
+    "/staff?queue=triage",
+  );
   await expect(page.getByText("1 invite waiting to be accepted.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Roads" })).toHaveAttribute(
     "href",

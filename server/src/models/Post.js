@@ -21,5 +21,6 @@ const postSchema = new mongoose.Schema(
 
 postSchema.index({ pincode: 1, status: 1, createdAt: -1, _id: -1 }); // the feed
 postSchema.index({ cityId: 1, status: 1, createdAt: -1, _id: -1 }); // moderation queue
+postSchema.index({ status: 1, createdAt: -1, _id: -1 }); // super_admin: hidden, all cities (M7-INBOX)
 
 export const Post = mongoose.model("Post", postSchema);

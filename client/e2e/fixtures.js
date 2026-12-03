@@ -375,6 +375,17 @@ export const OVERVIEW_CITY = {
   scope: { kind: "city", cityId: MOD_ME.cityId, cityName: "Kapurthala" },
   totals: { open: 14, atRisk: 3, breached: 2, onHold: 1, triage: 2, fixed30d: 9 },
   pendingInvites: 1,
+  // M7-INBOX
+  needsYou: [
+    { kind: "triage", count: 2 },
+    { kind: "breached", count: 2 },
+    { kind: "flaggedPosts", count: 1 },
+  ],
+  setup: [
+    { key: "categories", done: true },
+    { key: "heads", done: false },
+    { key: "hours", done: true },
+  ],
   departments: [
     { id: "6750e2e0e2e0e2e0e2e0d001", name: "Roads", ...counts(9, 2, 2, 1, 6, 41.5), staff: 4 },
     { id: "6750e2e0e2e0e2e0e2e0d002", name: "Water", ...counts(3, 1, 0, 0, 3, 18), staff: 2 },
@@ -382,6 +393,7 @@ export const OVERVIEW_CITY = {
 };
 export const OVERVIEW_NATIONAL = {
   scope: { kind: "national" },
+  needsYou: [{ kind: "invites", count: 1 }],
   totals: { open: 61, atRisk: 9, breached: 5, onHold: 2, triage: null, fixed30d: 40 },
   cities: [
     { id: "6750e2e0e2e0e2e0e2e0c001", name: "Pune", ...counts(40, 6, 4, 1, 22, 30) },

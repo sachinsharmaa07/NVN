@@ -3,14 +3,17 @@
 import { BlogPollVote } from "../models/BlogPollVote.js";
 import { BlogPost } from "../models/BlogPost.js";
 import { BlogReaction } from "../models/BlogReaction.js";
+import { Comment } from "../models/Comment.js";
 import { Issue } from "../models/Issue.js";
+import { Post } from "../models/Post.js";
 import { User } from "../models/User.js";
 import { suggestUsername } from "../utils/username.js";
 import { indexName } from "./migrationService.js";
 
 // User: the unique username index (M7-USERNAME). Issue: the escalated-to-state list (M7-STATE).
 // BlogPost: the tag filter (M7-BLOG). BlogReaction, BlogPollVote: one per person (M7-REACT).
-const MODELS = [User, Issue, BlogPost, BlogReaction, BlogPollVote];
+// Post, Comment: hidden content across all cities (M7-INBOX).
+const MODELS = [User, Issue, BlogPost, BlogReaction, BlogPollVote, Post, Comment];
 const NO_USERNAME = { username: { $exists: false } };
 const TRIES = 3; // fresh suggestions per user when one is taken
 

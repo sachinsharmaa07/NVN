@@ -40,8 +40,9 @@ describe("migrateM3Indexes", () => {
     expect(dry.missingIndexes.Post).toEqual([
       "pincode_1_status_1_createdAt_-1__id_-1",
       "cityId_1_status_1_createdAt_-1__id_-1",
+      "status_1_createdAt_-1__id_-1", // M7-INBOX: createIndexes builds every index the model has
     ]);
-    expect(dry.missingIndexes.Comment).toHaveLength(2);
+    expect(dry.missingIndexes.Comment).toHaveLength(3);
     expect(dry.missingIndexes.Issue).toContain(NEW);
     expect(dry.staleIndexes).toEqual([OLD]);
     expect(await names(Flag)).toEqual(["_id_"]);

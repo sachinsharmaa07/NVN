@@ -337,6 +337,18 @@ describe("Invites (M6-INVITE)", () => {
     expect(await within(dialog).findByText(/already has an account/)).toBeInTheDocument();
   });
 
+  it("?tab=invites opens on Pending invites (M7-INBOX)", async () => {
+    setup(
+      { "/api/admin/invites": [200, { items: [invite], nextCursor: null }] },
+      { path: "/admin/users?tab=invites" },
+    );
+    expect(await screen.findByRole("tab", { name: "Pending invites" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(await screen.findByText("asha@example.com")).toBeInTheDocument();
+  });
+
   it("lists pending invites and withdraws one after confirming", async () => {
     const { fetchSpy } = setup({
       "/api/admin/invites": (url, init) =>

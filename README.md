@@ -344,7 +344,7 @@ Run from the repository root. Add `-w server` or `-w client` to target one works
 | `seed:sla` | National respond and fix hours per category |
 | `migrate:m1-indexes` · `migrate:m2-indexes` · `migrate:m3-indexes` | Build indexes (production never builds them at start-up). M3 refuses `--apply` while duplicate flags exist |
 | `migrate:m4-indexes` · `migrate:m6-indexes` | M4: public lists and blog; M6: areas, invites, ticket owners, a department's people (drops the indexes they replace) |
-| `migrate:m7-indexes` | M7: the unique username index, then a username for every user from before M7; the state desk's escalated-issues index; the blog tag index; one Helpful and one poll vote per person |
+| `migrate:m7-indexes` | M7: the unique username index, then a username for every user from before M7; the state desk's escalated-issues index; the blog tag index; one Helpful and one poll vote per person; hidden posts and comments across cities |
 | `seed:demo` | Demo data for 15 cities (below). `--remove` counts it, `--remove --yes` deletes it |
 | `bootstrap:super-admin` | Makes `SUPER_ADMIN_EMAIL` the first super admin (applies directly, safe to rerun) |
 | `sync:mfa-flags` | Re-syncs Auth0 MFA flags from the database (applies directly, safe to rerun) |

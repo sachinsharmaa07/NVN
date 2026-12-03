@@ -122,8 +122,12 @@ function AdminUsersContent() {
         )
       }
     >
+      {/* ?tab=invites: the "Needs you" row for expiring invites opens here (M7-INBOX). */}
       {canInvite ? (
-        <Tabs defaultValue="people" className="gap-6">
+        <Tabs
+          defaultValue={params.get("tab") === "invites" ? "invites" : "people"}
+          className="gap-6"
+        >
           <TabsList aria-label={t("admin.users.tabs")}>
             <TabsTrigger value="people">{t("admin.users.tabPeople")}</TabsTrigger>
             <TabsTrigger value="invites">{t("admin.users.tabInvites")}</TabsTrigger>

@@ -19,5 +19,6 @@ const commentSchema = new mongoose.Schema(
 
 commentSchema.index({ postId: 1, status: 1, createdAt: 1, _id: 1 }); // a thread, oldest first
 commentSchema.index({ cityId: 1, status: 1, createdAt: -1, _id: -1 }); // moderation queue
+commentSchema.index({ status: 1, createdAt: -1, _id: -1 }); // super_admin: hidden, all cities (M7-INBOX)
 
 export const Comment = mongoose.model("Comment", commentSchema);

@@ -11,6 +11,8 @@ import { User } from "../models/User.js";
 import { clock } from "../utils/clock.js";
 import { stateNameFor } from "../utils/india.js";
 import { OPEN_STATUSES } from "../utils/issueStateMachine.js";
+import { can } from "../utils/permissions.js";
+import { citySetup, needsYou } from "./adminInboxService.js";
 import { forbidden, notFound, sameId, trusted } from "./adminUserSupport.js";
 
 const oid = (id) => new mongoose.Types.ObjectId(String(id));
@@ -140,7 +142,11 @@ export async function getOverview(actor, { cityId } = {}) {
   const rows = await tally(scope.match, byCity ? "$cityId" : "$departmentId", now);
   // Triage belongs to the city: shown for a city, not for one department or a list of cities.
   const triage = scope.kind === "city" ? (rows.get("null")?.open ?? 0) : null;
-  const base = { scope: { kind: scope.kind }, totals: totalsOf(rows, triage) };
+  const base = {
+    scope: { kind: scope.kind },
+    totals: totalsOf(rows, triage),
+    needsYou: await needsYou(actor, now), // M7-INBOX: the viewer's own area, whichever city is open
+  };
 
   if (byCity) {
     const top = [...rows.values()].sort((a, b) => b.open - a.open).slice(0, TOP_CITIES);
@@ -183,8 +189,14 @@ export async function getOverview(actor, { cityId } = {}) {
     cityName: city?.name ?? "",
     ...(scope.departmentId && { departmentId: String(scope.departmentId) }),
   };
+  // M7-INBOX: the checklist is for people who can finish it.
+  const setup =
+    scope.kind === "city" && can(actor.role, "user:promote")
+      ? await citySetup(oid(scope.cityId), departments)
+      : null;
   return {
     ...base,
+    setup,
     pendingInvites,
     // Every department, also the quiet ones: an empty row is information too.
     departments: departments.map((d) => {
