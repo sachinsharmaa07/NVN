@@ -451,6 +451,25 @@ export const PUBLIC_ISSUE = {
 // A well-formed one-click unsubscribe link (the fake backend accepts any).
 export const UNSUBSCRIBE_QUERY = `u=${"a".repeat(24)}&t=${"b".repeat(64)}`;
 
+// M7-REACT: a poll as the public sees it while open, and with totals once you've voted.
+export const BLOG_POLL = {
+  question: "Which road should we fix first?",
+  closesAt: "2026-12-20T18:29:59.000Z",
+  closed: false,
+  options: [
+    { id: "o1", label: "Mall Road" },
+    { id: "o2", label: "GT Road near the bus stand" },
+  ],
+};
+export const BLOG_POLL_RESULTS = {
+  ...BLOG_POLL,
+  options: [
+    { ...BLOG_POLL.options[0], votes: 3 },
+    { ...BLOG_POLL.options[1], votes: 9 },
+  ],
+  totalVotes: 12,
+};
+
 export const BLOG_POST = {
   id: "64b0000000000000000000b1",
   slug: "fixing-potholes-faster-3fa9c1",
@@ -462,6 +481,8 @@ export const BLOG_POST = {
   author: { name: "Asha Rao", role: "city_admin", username: "asha_k7f2" },
   tags: ["pothole", "update"], // M7-BLOG
   readingMinutes: 1,
+  helpfulCount: 4, // M7-REACT
+  poll: null,
   body: "## What changed\n\nReports reach Roads within the hour.\n\n- Patched **12** potholes\n- More at https://example.org/roads",
 };
 
@@ -483,6 +504,10 @@ export const test = base.extend({
         publicIssues: [200, { items: [PUBLIC_ISSUE], nextCursor: null }],
         blogList: [200, { items: [BLOG_POST], nextCursor: null }],
         blogPost: [200, BLOG_POST],
+        // M7-REACT: GET .../mine, PUT .../helpful, POST .../poll/vote
+        blogMine: [200, { helpful: false, vote: null, poll: null }],
+        blogHelpful: [200, { helpful: true, helpfulCount: 5 }],
+        blogVote: [200, { vote: "o2", poll: BLOG_POLL_RESULTS }],
         // M7-BLOG: GET /api/blog/authors/:username
         blogAuthor: [
           200,
@@ -713,6 +738,15 @@ export const test = base.extend({
           : json(route, [200, { ...BLOG_POST, scope: "india" }]),
       );
       await page.route(/\/api\/blog\/[a-z0-9-]+$/, (route) => reply(route, answers.blogPost));
+      await page.route(/\/api\/blog\/[a-z0-9-]+\/(mine|helpful|poll\/vote)$/, (route) => {
+        const url = route.request().url();
+        const key = url.endsWith("/mine")
+          ? "blogMine"
+          : url.endsWith("/helpful")
+            ? "blogHelpful"
+            : "blogVote";
+        return reply(route, answers[key]);
+      });
       await page.route(/\/api\/blog\/authors\/[a-z0-9_]+(\?.*)?$/, (route) =>
         reply(route, answers.blogAuthor),
       );

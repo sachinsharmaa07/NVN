@@ -1,6 +1,8 @@
 // The routes the visual and accessibility harnesses visit, with the fixture changes and actions each needs.
 import {
   ADMIN_ME,
+  BLOG_POLL,
+  BLOG_POLL_RESULTS,
   BLOG_POST,
   PUBLIC_ISSUE,
   PIN,
@@ -36,6 +38,20 @@ export const ROUTES = [
   { name: "blog-post", path: `/blog/${BLOG_POST.slug}` },
   { name: "blog-author", path: "/blog/by/asha_k7f2" }, // M7-BLOG
   {
+    // M7-REACT: a post with an open poll, then the same poll's results after voting.
+    name: "blog-post-poll",
+    path: `/blog/${BLOG_POST.slug}`,
+    setup: (api) => (api.answers.blogPost = [200, { ...BLOG_POST, poll: BLOG_POLL }]),
+  },
+  {
+    name: "blog-post-voted",
+    path: `/blog/${BLOG_POST.slug}`,
+    setup: (api) => {
+      api.answers.blogPost = [200, { ...BLOG_POST, poll: BLOG_POLL }];
+      api.answers.blogMine = [200, { helpful: true, vote: "o2", poll: BLOG_POLL_RESULTS }];
+    },
+  },
+  {
     // M7-EMBED: a post with a live ticket card under its body.
     name: "blog-post-ticket",
     path: `/blog/${BLOG_POST.slug}`,
@@ -49,6 +65,15 @@ export const ROUTES = [
   { name: "unsubscribe", path: `/unsubscribe?${UNSUBSCRIBE_QUERY}` },
   { name: "admin-blog", path: "/admin/blog", setup: (api) => (api.answers.me = ADMIN_ME) },
   { name: "blog-editor", path: "/admin/blog/new", setup: (api) => (api.answers.me = ADMIN_ME) },
+  {
+    name: "blog-editor-poll",
+    path: "/admin/blog/new",
+    setup: (api) => (api.answers.me = ADMIN_ME),
+    act: async (page) => {
+      await page.getByRole("button", { name: "Add a poll" }).click();
+      await expect(page.getByLabel("Question")).toBeVisible();
+    },
+  },
   { name: "report", path: "/report" },
   // The wizard's later steps and its receipt, reached the way a person gets there.
   { name: "report-pin", path: "/report", act: toMapStep },

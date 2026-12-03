@@ -5,6 +5,8 @@ import { BodyEditor } from "@/components/blog/BodyEditor";
 import { CoverField } from "@/components/blog/CoverField";
 import { usePhotoUploads } from "@/components/report/usePhotoUploads";
 import { DeletePostButton } from "@/components/blog/DeletePostButton";
+import { PollFields } from "@/components/blog/PollFields";
+import { pollError, pollPayload, pollStateOf } from "@/components/blog/pollForm";
 import { TagPicker } from "@/components/blog/TagPicker";
 import { FieldError } from "@/components/system/FieldError";
 import { Button } from "@/components/ui/button";
@@ -48,6 +50,7 @@ export function EditorForm({ id, loaded }) {
       : EMPTY,
   );
   const [errors, setErrors] = useState({});
+  const [poll, setPoll] = useState(() => pollStateOf(loaded?.poll)); // M7-REACT
   // M5-COVER: the saved cover (null once removed), a new upload, and its alt text.
   const [existingCover, setExistingCover] = useState(loaded?.cover ?? null);
   const [coverAlt, setCoverAlt] = useState(loaded?.cover?.alt ?? "");
@@ -70,7 +73,9 @@ export function EditorForm({ id, loaded }) {
     if (hasCover && coverAlt.trim().length < 5) next.coverAlt = t("blog.cover.altError");
     if (!coverUploads.ready) next.coverAlt = t("blog.cover.wait");
     setErrors(next);
-    if (next.title || next.body || next.pincode || next.coverAlt) return;
+    next.poll = pollError(poll, loaded?.poll);
+    if (next.title || next.body || next.pincode || next.coverAlt || next.poll) return;
+    const polled = pollPayload(poll, loaded?.poll);
     // Only what changed: a new cover with its alt, a removed one (null), or new alt text.
     const cover = newCover
       ? { coverPublicId: newCover, coverAlt: coverAlt.trim() }
@@ -90,7 +95,7 @@ export function EditorForm({ id, loaded }) {
           ...(where.scope === "pincode" ? { pincode: where.pincode } : {}),
         };
     save.mutate(
-      { ...form, ...audience, ...cover, status },
+      { ...form, ...audience, ...cover, ...(polled !== undefined && { poll: polled }), status },
       {
         onSuccess: (post) => {
           const toastKey =
@@ -106,6 +111,8 @@ export function EditorForm({ id, loaded }) {
           // M7-EMBED: too many ticket cards belongs under the body, where it can be fixed.
           if (err.code === "TOO_MANY_EMBEDS") {
             setErrors((e) => ({ ...e, body: t("blog.editor.tooManyEmbeds") }));
+          } else if (err.code === "POLL_LOCKED") {
+            setErrors((e) => ({ ...e, poll: t("blog.editor.poll.lockedNow") }));
           } else toast.error(err.message);
         },
       },
@@ -174,6 +181,7 @@ export function EditorForm({ id, loaded }) {
         onChange={(body) => setForm((f) => ({ ...f, body }))}
         error={errors.body}
       />
+      <PollFields value={poll} onChange={setPoll} saved={loaded?.poll} error={errors.poll} />
 
       <div className="flex flex-wrap justify-end gap-2">
         {id && <DeletePostButton id={id} title={loaded?.title ?? form.title} />}

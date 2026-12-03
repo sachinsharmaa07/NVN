@@ -2,6 +2,8 @@ import { FileQuestionIcon } from "@/components/system/icons/FileQuestionIcon";
 import { useParams } from "react-router";
 import { BlogBody } from "@/components/blog/BlogBody";
 import { Byline, PostBadges } from "@/components/blog/BlogMeta";
+import { HelpfulButton } from "@/components/blog/HelpfulButton";
+import { PollCard } from "@/components/blog/PollCard";
 import { Contents, MorePosts, ReadingProgress, ShareButton } from "@/components/blog/PostExtras";
 import { EmptyState } from "@/components/system/EmptyState";
 import { ErrorState } from "@/components/system/ErrorState";
@@ -100,6 +102,8 @@ export function BlogPost() {
       )}
       <Contents body={post.body} />
       <BlogBody body={post.body} />
+      <PollCard post={post} />
+      <HelpfulButton post={post} />
       <More post={post} />
     </article>
   );
