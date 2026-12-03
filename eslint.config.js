@@ -34,7 +34,7 @@ const impureNodeModules = ["fs", "fs/promises", "http", "https", "net", "child_p
 
 export default defineConfig([
   globalIgnores([
-    "docs/", // git-ignored, so CI never lints it; keep the local check the same
+    "docs/", // notes and reference snippets, not app code
     "**/node_modules/",
     "**/dist/",
     "**/dist-e2e/",

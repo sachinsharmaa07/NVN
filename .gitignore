@@ -32,10 +32,16 @@ logs/
 # Cleanup holding area (untracked files waiting for deletion)
 _to_delete/
 
-# Local working notes and AI tooling: kept on disk, not published
-docs/
-.claude/
-CLAUDE.md
+# Private working notes and local Claude Code files; the rest of docs/ and .claude/ is published
+docs/prompts/
+docs/frontend/
+docs/design/
+docs/claude-setup/
+docs/CLAUDE_CODE_SETUP.md
+.claude/settings.local.json
+.claude/launch.json
+.claude/skills/
+.claude/worktrees/
 
 # Graphify knowledge graph (regenerate with: graphify extract . --code-only)
 graphify-out/
@@ -47,5 +53,6 @@ data/boundaries/india.geojson
 
 # Personal Claude Code notes (never committed)
 CLAUDE.local.md
-Claude outputs/ # keeps that folder out of git
-Claude outputs/ # keeps that folder out of git
+
+# Claude's scratch output (git has no inline comments: a "#" mid-line becomes part of the pattern)
+Claude outputs/
