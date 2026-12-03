@@ -7,6 +7,7 @@ import { Department } from "../models/Department.js";
 import { Issue } from "../models/Issue.js";
 import { Pincode } from "../models/Pincode.js";
 import { Support } from "../models/Support.js";
+import { INDIA_STATE_CODES } from "../utils/india.js";
 import { inTransaction } from "./adminUserSupport.js";
 import { createPosts, ensureBlog } from "./demoSeedContent.js";
 import { buildIssues } from "./demoSeedIssues.js";
@@ -63,24 +64,29 @@ async function addSupports(issues, citizens, session) {
   return n;
 }
 
-/** --invite email:role:CITY_CODE[:DEPT_CODE]: a real invite from the demo super admin (M6-INVITE). */
+/** Where an invite points: a state desk takes a state code (M7-DESK), everyone else a city and department. */
+async function inviteScope(spec) {
+  const [, role, area, deptCode] = spec.split(":");
+  if (role === "state_officer") {
+    if (!INDIA_STATE_CODES.includes(area)) throw new Error(`--invite ${spec}: unknown state`);
+    return { stateCode: area };
+  }
+  const city = await City.findOne({ code: area }).lean();
+  const dept = deptCode
+    ? await Department.findOne({ cityId: city?._id, code: deptCode }).lean()
+    : null;
+  if (!city || (deptCode && !dept)) throw new Error(`--invite ${spec}: unknown city or department`);
+  return { cityId: String(city._id), ...(dept && { departmentId: String(dept._id) }) };
+}
+
+/** --invite email:role:CITY_CODE[:DEPT_CODE] (or email:state_officer:STATE): a real invite (M6-INVITE). */
 async function sendInvites(invites, root, log) {
   for (const spec of invites) {
-    const [email, role, cityCode, deptCode] = spec.split(":");
-    const city = await City.findOne({ code: cityCode }).lean();
-    const dept = deptCode
-      ? await Department.findOne({ cityId: city?._id, code: deptCode }).lean()
-      : null;
-    if (!city || (deptCode && !dept))
-      throw new Error(`--invite ${spec}: unknown city or department`);
+    const [email, role] = spec.split(":");
+    const scope = await inviteScope(spec);
     try {
       const actor = { id: String(root._id), role: "super_admin" };
-      await createInvite(actor, {
-        email,
-        role,
-        cityId: String(city._id),
-        ...(dept && { departmentId: String(dept._id) }),
-      });
+      await createInvite(actor, { email, role, ...scope });
       log(`invite sent to ${email} as ${role}`);
     } catch (err) {
       if (err?.status !== 409) throw err;
@@ -138,6 +144,7 @@ export async function seedDemo(ctx) {
         photos: byCategory,
         notes: content.NOTES,
         reports: content.REPORTS,
+        escalate: place.escalated,
         now,
         session,
       });

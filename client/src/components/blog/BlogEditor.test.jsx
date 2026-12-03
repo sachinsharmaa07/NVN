@@ -111,6 +111,37 @@ describe("the editor (M7-BLOG)", () => {
     await waitFor(() => expect(body()).toHaveValue(`Fixed this week:\n\n${ID}\n\n`));
   });
 
+  // The dialog is a portal, but React still bubbles its form's submit up to the editor's form.
+  it("Enter in the ticket box inserts the card without saving the post", async () => {
+    const spy = fakeFetch({ [`/api/open-issues/${ID}`]: [200, openIssue] });
+    vi.stubGlobal("fetch", spy);
+    const published = {
+      id: "b1",
+      slug: "fixed-this-week-abc123",
+      title: "Fixed this week",
+      excerpt: "",
+      body: "Twenty characters of text here.",
+      status: "published",
+      tags: [],
+      scope: "india",
+      cover: null,
+      poll: null,
+    };
+    // A published post: a stray save here would put half-written edits live.
+    renderWithAuth(<EditorForm id="b1" loaded={published} />, {
+      auth: authState("admin"),
+      path: "/admin/blog/b1",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Insert ticket" }));
+    const dialog = await screen.findByRole("dialog", { name: "Insert a ticket card" });
+    const box = within(dialog).getByRole("textbox");
+    fireEvent.change(box, { target: { value: ID } });
+    fireEvent.submit(box.closest("form"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(body().value).toContain(ID);
+    expect(spy.mock.calls.filter(([url]) => String(url).includes("/api/admin/blog"))).toEqual([]);
+  });
+
   it("topics: up to three, then the rest switch off", () => {
     renderEditor();
     for (const name of ["Potholes", "Guide", "Update"]) {

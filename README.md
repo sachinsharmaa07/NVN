@@ -155,6 +155,8 @@ deadline, the SLA job escalates it to the state's desk, a `state_officer` accoun
 - **Work**: the desk's queue opens on **Escalated to you**; **All open** shows every open report in the state. It
   can assign, set an owner, change status or hide a report from the public map, like a city admin, but only while
   the report is open. Holding a report stays with the department head.
+- **Trying it**: after `seed:demo`, one overdue Phagwara report has reached the Punjab desk. Invite yourself as that
+  desk with `seed:demo -- --apply --invite you+desk@example.com:state_officer:PB`.
 
 ## Architecture
 
@@ -357,11 +359,12 @@ adds, for 15 cities across India: a city admin, a staff member and a department 
 "Roads South", which takes potholes in 400001), five issues per city covering every status and deadline state, supports,
 community posts (one hidden by three flags in 110001), and eight blog posts. Photos come from Wikimedia Commons
 (`server/scripts/seed/images.json`: public domain or CC0 for reports, credited CC BY / BY-SA for blog covers) and are
-copied into your Cloudinary folders when the keys are set. Demo people sign in as `demo|…` ids that no Auth0 user has, use
-`@example.invalid` addresses that can't receive mail, and have notifications off; demo tickets are marked as already
-escalated, so the deadline job never alerts a real officer about them. A rerun adds nothing. `--invite
+copied into your Cloudinary folders when the keys are set. Blog posts carry topics, and the Punjab one a live ticket card
+and a poll. One overdue ticket in Phagwara has reached the Punjab desk. Demo people sign in as `demo|…` ids that no Auth0 user has, use
+`@example.invalid` addresses that can't receive mail, and have notifications off; demo tickets are marked so the deadline
+job never alerts a real officer about them. A rerun adds nothing. `--invite
 you@example.com:staff:PB-KAPURTHALA:ROADS` also sends you a real invite so you can sign in as staff (any
-`email:role:CITY_CODE[:DEPT_CODE]`). `--remove --yes` deletes it all, including the photos tagged `nivaran_demo`; audit rows
+`email:role:CITY_CODE[:DEPT_CODE]`; for a state desk, `you+desk@example.com:state_officer:PB`). `--remove --yes` deletes it all, including the photos tagged `nivaran_demo`; audit rows
 stay. Both refuse `NODE_ENV=production` unless you add `--allow-production`.
 
 ## Testing

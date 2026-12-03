@@ -32,11 +32,17 @@ export function Blog() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const [pin, setPin] = useState(() => user?.defaultPincode || lastPin());
-  const place = useLookupPincode(pin).data;
-  const fromUrl = params.get("area");
-  const area = AREAS.includes(fromUrl) ? fromUrl : pin ? "pincode" : "all";
-  const tag = BLOG_TAGS.includes(params.get("tag")) ? params.get("tag") : "";
+  const lookup = useLookupPincode(pin);
+  const place = lookup.data;
   const stateCode = place?.stateCode ?? null;
+  const fromUrl = params.get("area");
+  const wanted = AREAS.includes(fromUrl) ? fromUrl : pin ? "pincode" : "all";
+  // A shared link can ask for "your state" or "your pincode" of a reader we can't place: show all then.
+  const unplaced =
+    (wanted === "pincode" && !pin) ||
+    (wanted === "state" && (!pin || (!lookup.isPending && !stateCode)));
+  const area = unplaced ? "all" : wanted;
+  const tag = BLOG_TAGS.includes(params.get("tag")) ? params.get("tag") : "";
   // "Your state" waits for the pincode lookup; without its code the list would silently be "all".
   const query = useBlogList(
     { area, pin, state: stateCode, tag },

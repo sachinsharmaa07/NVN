@@ -21,6 +21,8 @@ export function InsertTicketDialog({ open, onOpenChange, onInsert }) {
 
   async function submit(event) {
     event?.preventDefault();
+    // The dialog is a portal, yet React still bubbles this submit to the editor's form, which would save.
+    event?.stopPropagation();
     if (!TICKET_RE.test(id)) return setError(t("blog.editor.ticketFormat"));
     setChecking(true);
     setError("");

@@ -2,7 +2,7 @@
 // never resolved or closed ones and never another state's; "Escalated to you" lists only escalated issues.
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useFakeAuth0 } from "../helpers/authSeam.js";
-import { useTestDb } from "../helpers/testDb.js";
+import { seedUser, useTestDb } from "../helpers/testDb.js";
 import { as, makeIssue, seedIssueWorld } from "../helpers/issueWorld.js";
 
 vi.mock("../../src/middleware/auth.js", async (orig) =>
@@ -41,6 +41,16 @@ describe("state desk writes (M7-STATE)", () => {
     expect(res.body.status).toBe("assigned");
     const audit = await AuditLog.findOne({ action: "issue.status_change" }).lean();
     expect(audit).toMatchObject({ actorId: w.state._id, actorRole: "state_officer" });
+  });
+
+  // Resolving needs an "after" photo, so the desk must be able to upload one (it can't file reports).
+  it("gets a photo upload signature, so it can add the after photo and resolve", async () => {
+    const res = await as(app, w.state).post("/api/uploads/sign").send({});
+    expect(res.status).toBe(200);
+    expect(res.body.signature).toBeTruthy();
+    // Still nobody without either permission.
+    const root = await seedUser("super_admin");
+    expect((await as(app, root).post("/api/uploads/sign").send({})).status).toBe(403);
   });
 
   it("rejects with a note, like a city admin", async () => {

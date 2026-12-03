@@ -4,6 +4,8 @@
 import { CategoryMapping } from "../models/CategoryMapping.js";
 import { Department } from "../models/Department.js";
 import { User } from "../models/User.js";
+import { stateNameFor } from "../utils/india.js";
+import { suggestUsername } from "../utils/username.js";
 import { trusted } from "./adminUserSupport.js";
 import { setCoverage } from "./departmentCoverageService.js";
 import { seedDepartments } from "./departmentSeedService.js";
@@ -16,20 +18,33 @@ const slugify = (s) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 
-/** The demo user for `slug`, created once. `scope` holds cityId / departmentId / stateCode as the role needs. */
+/** A handle nobody holds yet (M7-USERNAME). Check-then-insert is fine: the seed is the only writer. */
+async function freeUsername(name, email, session) {
+  let username = suggestUsername(name, email);
+  while (await User.exists({ username }).session(session)) username = suggestUsername(name, email);
+  return username;
+}
+
+/**
+ * The demo user for `slug`, created once. `scope` holds cityId / departmentId / stateCode as the role needs,
+ * and a fixed `username` for the offices whose reserved handle no resident could take.
+ */
 export async function ensureUser(slug, name, role, scope = {}, session = null) {
   const auth0Id = `${DEMO_ID_PREFIX}${slug}`;
   const found = await User.findOne({ auth0Ids: auth0Id }).session(session).lean();
   if (found) return { user: found, created: false };
+  const email = `${slug}@example.invalid`;
+  const username = scope.username ?? (await freeUsername(name, email, session));
   const [user] = await User.create(
     [
       {
         auth0Ids: [auth0Id],
-        email: `${slug}@example.invalid`,
+        email,
         emailVerified: true,
         name,
         role,
         ...scope,
+        username,
         emailNotifications: false,
         lastLoginAt: new Date(),
       },
@@ -47,18 +62,19 @@ export async function ensureNationalPeople(citizenNames) {
   for (const name of citizenNames) {
     citizens.push(count(await ensureUser(`citizen-${slugify(name)}`, name, "citizen")));
   }
-  const root = count(await ensureUser("super-admin", "Nivaran Demo Team", "super_admin"));
+  const root = count(
+    await ensureUser("super-admin", "Nivaran Demo Team", "super_admin", {
+      username: "nivaran_team",
+    }),
+  );
   const officers = {};
   for (const stateCode of STATE_OFFICERS) {
+    const state = stateNameFor(stateCode);
     officers[stateCode] = count(
-      await ensureUser(
-        `state-${stateCode.toLowerCase()}`,
-        `${stateCode} State Office`,
-        "state_officer",
-        {
-          stateCode,
-        },
-      ),
+      await ensureUser(`state-${stateCode.toLowerCase()}`, `${state} Desk`, "state_officer", {
+        stateCode,
+        username: `${slugify(state).replace(/-/g, "_")}_desk`,
+      }),
     );
   }
   return { citizens, root, officers, created };

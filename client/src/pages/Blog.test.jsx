@@ -42,6 +42,28 @@ function renderBlog(table, user = { ...people.citizen, defaultPincode: "144601" 
 }
 
 describe("Blog list (M7-BLOG)", () => {
+  // A shared ?area=state link carries no pincode: the reader may have none, or one we can't place.
+  it.each([
+    ["no pincode of their own", { ...people.citizen, defaultPincode: undefined }],
+    ["a pincode we don't know", { ...people.citizen, defaultPincode: "999999" }],
+  ])("a shared 'your state' link still lists posts for a reader with %s", async (_, user) => {
+    const spy = fakeFetch({
+      "/api/blog": page([post("1")]),
+      "/api/pincodes/999999": [404, { error: { code: "PINCODE_NOT_FOUND", message: "x" } }],
+    });
+    vi.stubGlobal("fetch", spy);
+    renderWithAuth(<Blog />, {
+      auth: authState("verified", { user }),
+      path: "/blog?area=state",
+      routePath: "/blog",
+    });
+    expect(await screen.findByText("Post 1", {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "All posts" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
   it("starts on the reader's pincode, and each chip asks for its own list", async () => {
     const spy = renderBlog();
     await screen.findByText("Post 1");

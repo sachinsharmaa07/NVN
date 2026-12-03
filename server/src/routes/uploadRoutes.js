@@ -1,10 +1,12 @@
-// Signed Cloudinary uploads for report photos. Signed-in, verified residents only: each signature costs storage.
+// Signed Cloudinary uploads for report photos. Signed-in, verified people who file or resolve reports only:
+// each signature costs storage.
 import { Router } from "express";
 import { validate } from "../middleware/validate.js";
 import { authenticate } from "../middleware/auth.js";
 import {
   loadUser,
   requireActive,
+  requireAnyPermission,
   requirePermission,
   requireVerifiedEmail,
 } from "../middleware/access.js";
@@ -29,7 +31,8 @@ const who = [
   loadUser,
   requireActive,
   requireVerifiedEmail,
-  requirePermission("issue:create"),
+  // Filing a report, or resolving one with an "after" photo: a state desk does only the second (M7-STATE).
+  requireAnyPermission("issue:create", "issue:update_status"),
 ];
 
 uploadRoutes.post("/sign", ...who, signLimit, validate({ body: none, query: none }), sign);

@@ -9,8 +9,33 @@ import { trusted } from "./adminUserSupport.js";
 import { SCENARIOS, TRIAGE_OK } from "./demoSeedScenarios.js";
 import { slaHours } from "./issueService.js";
 import { locatePoint } from "./pincodeService.js";
+import { ESCALATE_AFTER_MS, STATE_ESCALATE_AFTER_MS } from "./slaJobService.js";
 
 const HOUR = 3600_000;
+// A demo ticket must never alert a real officer, nor look escalated to a state desk (M7-STATE). Its
+// city-admin step is dated far ahead, so the SLA job treats it as done and never reaches the state step.
+const NEVER = new Date("9999-01-01T00:00:00Z");
+// How long past its deadline the one escalated demo ticket is: enough for all three steps to have happened.
+const ESCALATED_OVERDUE_HOURS = 96;
+
+/** The "who has been told" timestamps of one demo ticket. */
+function toldFields(escalated, due, now) {
+  if (!escalated) {
+    return {
+      respondNotifiedAt: now,
+      breachNotifiedDeptHeadAt: now,
+      breachNotifiedCityAdminAt: NEVER,
+      breachNotifiedStateOfficerAt: null,
+    };
+  }
+  const cityAdminAt = new Date(due.getTime() + ESCALATE_AFTER_MS);
+  return {
+    respondNotifiedAt: now,
+    breachNotifiedDeptHeadAt: due,
+    breachNotifiedCityAdminAt: cityAdminAt,
+    breachNotifiedStateOfficerAt: new Date(cityAdminAt.getTime() + STATE_ESCALATE_AFTER_MS),
+  };
+}
 
 const at = (v, R) => (typeof v === "function" ? v(R) : v);
 
@@ -48,7 +73,8 @@ const slaAt = (due, risk, when) =>
 
 /**
  * The issue documents for one place (no ticket ids yet). `ctx`: { index, city, pincode, people, citizens,
- * photos (category -> [photo]), notes, reports, now, session }.
+ * photos (category -> [photo]), notes, reports, escalate (this place's overdue ticket went to the state),
+ * now, session }.
  */
 export async function buildIssues(ctx) {
   const { index: i, city, pincode, people, citizens, now, session } = ctx;
@@ -66,7 +92,9 @@ export async function buildIssues(ctx) {
     }
     const hours = await slaHours(city._id, category, session);
     const R = hours.resolveHours;
-    const createdAt = new Date(now.getTime() - at(sc.age, R) * HOUR);
+    const escalated = Boolean(ctx.escalate) && sc.name === "breached";
+    const ageHours = escalated ? R + ESCALATED_OVERDUE_HOURS : at(sc.age, R);
+    const createdAt = new Date(now.getTime() - ageHours * HOUR);
     const reporter = citizens[(i * 5 + k) % citizens.length];
     const route = await routeFor(city._id, category, pincode.pin, session);
     const crew = route.departmentId ? people.crew.get(String(route.departmentId)) : null;
@@ -143,11 +171,7 @@ export async function buildIssues(ctx) {
             : "citizen_confirmed"
           : null,
       reopenCount: reopened ? 1 : 0,
-      // Already "told": the SLA job must not send real officers alerts about demo tickets.
-      respondNotifiedAt: now,
-      breachNotifiedDeptHeadAt: now,
-      breachNotifiedCityAdminAt: now,
-      breachNotifiedStateOfficerAt: now,
+      ...toldFields(escalated, due, now),
       idempotencyKey: `demo-${pincode.pin}-${k}`,
       createdAt,
       scenario: sc.name, // dropped before insert; tests and the summary read it

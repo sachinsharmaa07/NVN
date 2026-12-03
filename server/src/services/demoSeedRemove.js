@@ -2,7 +2,9 @@
 // ids): their issues, supports, notifications, posts, comments, flags, blog posts and invites, the area
 // department when nobody real uses it, the people, and the Cloudinary assets tagged nivaran_demo.
 // Audit rows stay (history). A real person's issue is never deleted; one a demo crew owned just loses its owner.
+import { BlogPollVote } from "../models/BlogPollVote.js";
 import { BlogPost } from "../models/BlogPost.js";
+import { BlogReaction } from "../models/BlogReaction.js";
 import { CategoryMapping } from "../models/CategoryMapping.js";
 import { City } from "../models/City.js";
 import { Comment } from "../models/Comment.js";
@@ -41,13 +43,14 @@ export async function removeDemo({ apply = false, area, fetchImpl } = {}) {
   const postIds = await Post.find({ authorId: IN(ids) }).distinct("_id");
   const commentFilter = { $or: [{ authorId: IN(ids) }, { postId: IN(postIds) }] };
   const commentIds = await Comment.find(commentFilter).distinct("_id");
+  const blogIds = await BlogPost.find({ authorId: IN(ids) }).distinct("_id");
   const dept = await areaDepartment(area, ids);
   const counts = {
     users: ids.length,
     issues: issueIds.length,
     posts: postIds.length,
     comments: commentIds.length,
-    blogPosts: await BlogPost.countDocuments({ authorId: IN(ids) }),
+    blogPosts: blogIds.length,
     areaDepartment: dept ? 1 : 0,
   };
   if (!apply) return { ...counts, applied: false };
@@ -59,7 +62,10 @@ export async function removeDemo({ apply = false, area, fetchImpl } = {}) {
   });
   await Comment.deleteMany({ _id: IN(commentIds) });
   await Post.deleteMany({ _id: IN(postIds) });
-  await BlogPost.deleteMany({ authorId: IN(ids) });
+  // M7-REACT: what real readers left on demo posts goes with the posts.
+  await BlogReaction.deleteMany({ postId: IN(blogIds) });
+  await BlogPollVote.deleteMany({ postId: IN(blogIds) });
+  await BlogPost.deleteMany({ _id: IN(blogIds) });
   await StaffInvite.deleteMany({ invitedBy: IN(ids) });
   await Issue.deleteMany({ _id: IN(issueIds) });
   // Real reports a demo crew member owned keep their place in the queue, unowned.

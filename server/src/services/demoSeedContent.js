@@ -4,7 +4,9 @@
 import { BlogPost } from "../models/BlogPost.js";
 import { Comment } from "../models/Comment.js";
 import { Flag } from "../models/Flag.js";
+import { Issue } from "../models/Issue.js";
 import { Post } from "../models/Post.js";
+import { toPoll } from "../utils/blogPoll.js";
 
 const HOUR = 3600_000;
 
@@ -78,6 +80,13 @@ export async function createPosts({ index: i, city, pin, citizens, posts, flagge
 const credit = (image) =>
   `Photo: ${image.author}, ${image.license}, Wikimedia Commons (${image.pageUrl}).`;
 
+/** M7-EMBED: the paragraphs that show a demo ticket's live card; none when its place wasn't seeded. */
+async function ticketCard(ticket) {
+  if (!ticket) return [];
+  const issue = await Issue.findOne({ idempotencyKey: ticket.key }, "ticketId").lean();
+  return issue ? [ticket.intro, issue.ticketId] : [];
+}
+
 /**
  * The blog posts that don't exist yet (by slug). `authorFor(post)` returns the author's user or null (a
  * pincode post whose city wasn't seeded is skipped). `covers` maps cover key -> uploaded photo.
@@ -91,17 +100,20 @@ export async function ensureBlog({ blog, images, covers, authorFor, now }) {
     const image = images.find((img) => img.key === post.cover);
     const cover = covers.get(post.cover);
     const publishedAt = new Date(now.getTime() - (n + 1) * 3 * 24 * HOUR);
+    const paragraphs = [post.body, ...(await ticketCard(post.ticket)), image && credit(image)];
     await BlogPost.create({
       slug: post.slug,
       authorId: author._id,
       title: post.title,
       excerpt: post.excerpt,
-      body: image ? `${post.body}\n\n${credit(image)}` : post.body,
+      body: paragraphs.filter(Boolean).join("\n\n"),
       coverPublicId: cover?.publicId ?? null,
       coverAlt: cover ? post.alt : null,
       status: "published",
       publishedAt,
       scope: post.scope,
+      tags: post.tags,
+      poll: post.poll ? toPoll(post.poll, now) : null,
       ...(post.stateCode && { stateCode: post.stateCode }),
       ...(post.pincode && { pincode: post.pincode }),
       createdAt: publishedAt,

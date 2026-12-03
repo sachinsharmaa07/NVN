@@ -16,7 +16,14 @@ const { Post } = await import("../../src/models/Post.js");
 const { Flag } = await import("../../src/models/Flag.js");
 const { Support } = await import("../../src/models/Support.js");
 const { BlogPost } = await import("../../src/models/BlogPost.js");
-const { TRANSITIONS } = await import("../../src/utils/issueStateMachine.js");
+const { BlogReaction } = await import("../../src/models/BlogReaction.js");
+const { BlogPollVote } = await import("../../src/models/BlogPollVote.js");
+const { Notification } = await import("../../src/models/Notification.js");
+const { StaffInvite } = await import("../../src/models/StaffInvite.js");
+const { runSlaTick } = await import("../../src/services/slaJobService.js");
+const { countEmbeds } = await import("../../src/utils/blogText.js");
+const { USERNAME_RE } = await import("../../src/utils/username.js");
+const { OPEN_STATUSES, TRANSITIONS } = await import("../../src/utils/issueStateMachine.js");
 
 useTestDb();
 
@@ -63,21 +70,22 @@ const run = (over = {}) =>
     ...over,
   });
 
+const served = (pin, cityId, [lng, lat]) => ({
+  pin,
+  cityId,
+  district: "x",
+  state: "x",
+  isServed: true,
+  centroid: { type: "Point", coordinates: [lng, lat] },
+  radiusM: 3000,
+});
+
 beforeEach(async () => {
   const base = { status: "active" };
   const [delhi, mumbai] = await City.create([
     { ...base, name: "Central Delhi", code: "DL-CENTRAL-DELHI", stateCode: "DL" },
     { ...base, name: "Mumbai", code: "MH-MUMBAI", stateCode: "MH" },
   ]);
-  const served = (pin, cityId, [lng, lat]) => ({
-    pin,
-    cityId,
-    district: "x",
-    state: "x",
-    isServed: true,
-    centroid: { type: "Point", coordinates: [lng, lat] },
-    radiusM: 3000,
-  });
   await Pincode.create([
     served("110001", delhi._id, [77.22, 28.63]),
     served("400001", mumbai._id, [72.835, 18.94]),
@@ -183,5 +191,79 @@ describe("seed:demo", () => {
       String(survivor.departmentId) === String(real.departmentId) && done.areaDepartment === 0,
     );
     if (!southLeft) expect(await CategoryMapping.countDocuments({ pincode: "400001" })).toBe(0);
+  });
+});
+
+describe("seed:demo: Punjab desk and blog extras (M7)", () => {
+  const PUNJAB_POST = "punjab-keep-the-drains-clear-this-monsoon";
+  // The whole place list, as the script passes it: only the three pincodes below exist here.
+  const runWithPunjab = (over) => run({ places: content.PLACES, ...over });
+
+  beforeEach(async () => {
+    const kapurthala = await City.create({
+      status: "active",
+      name: "Kapurthala",
+      code: "PB-KAPURTHALA",
+      stateCode: "PB",
+    });
+    await Pincode.create(served("144401", kapurthala._id, [75.77, 31.22]));
+  });
+
+  it("leaves one ticket escalated to the Punjab desk, and the SLA job alerts nobody about demo tickets", async () => {
+    await runWithPunjab();
+    const open = (await Issue.find().lean()).filter((i) => OPEN_STATUSES.includes(i.status));
+    const escalated = open.filter((i) => i.breachNotifiedStateOfficerAt);
+    expect(escalated).toHaveLength(1);
+    const [one] = escalated;
+    expect(one).toMatchObject({ pincode: "144401", slaState: "breached" });
+    const day = 24 * 3600_000;
+    expect(one.breachNotifiedDeptHeadAt).toEqual(one.expectedBy);
+    expect(one.breachNotifiedCityAdminAt - one.breachNotifiedDeptHeadAt).toBe(day);
+    expect(one.breachNotifiedStateOfficerAt - one.breachNotifiedCityAdminAt).toBe(2 * day);
+    expect(one.breachNotifiedStateOfficerAt <= NOW).toBe(true);
+
+    await runSlaTick(new Date(NOW.getTime() + 30 * day));
+    const alerts = (await Notification.find().lean()).filter((n) => n.type.startsWith("sla_"));
+    expect(alerts).toEqual([]);
+  });
+
+  it("gives demo people usernames, and the Punjab post topics, a live ticket card and a poll", async () => {
+    await runWithPunjab();
+    const people = await User.find().lean();
+    expect(people.every((u) => USERNAME_RE.test(u.username))).toBe(true);
+    const desk = await User.findOne({ auth0Ids: "demo|state-pb" }).lean();
+    expect(desk).toMatchObject({ name: "Punjab Desk", username: "punjab_desk" });
+
+    const posts = await BlogPost.find().lean();
+    expect(posts.every((p) => p.tags.length > 0)).toBe(true);
+    const post = posts.find((p) => p.slug === PUNJAB_POST);
+    const drain = await Issue.findOne({ pincode: "144401", category: "drainage" }).lean();
+    expect(countEmbeds(post.body)).toBe(1);
+    expect(post.body).toContain(`\n\n${drain.ticketId}\n\n`);
+    expect(post.poll.options.map((o) => [o.id, o.votes])).toEqual([
+      ["o1", 0],
+      ["o2", 0],
+      ["o3", 0],
+    ]);
+  });
+
+  it("--invite email:state_officer:PB invites a state desk", async () => {
+    await runWithPunjab({ invites: ["me+desk@example.com:state_officer:PB"] });
+    const invite = await StaffInvite.findOne({ email: "me+desk@example.com" }).lean();
+    expect(invite).toMatchObject({ role: "state_officer", stateCode: "PB", status: "pending" });
+    await expect(runWithPunjab({ invites: ["a@example.com:state_officer:XX"] })).rejects.toThrow(
+      /unknown state/,
+    );
+  });
+
+  it("--remove also deletes the Helpful rows and poll votes on demo posts", async () => {
+    await runWithPunjab();
+    const reader = await seedUser("citizen");
+    const post = await BlogPost.findOne({ slug: PUNJAB_POST }).lean();
+    await BlogReaction.create({ postId: post._id, userId: reader._id });
+    await BlogPollVote.create({ postId: post._id, userId: reader._id, optionId: "o1" });
+    await removeDemo({ apply: true, area: content.AREA_DEPARTMENT, fetchImpl: cloudinary() });
+    expect(await BlogReaction.countDocuments()).toBe(0);
+    expect(await BlogPollVote.countDocuments()).toBe(0);
   });
 });

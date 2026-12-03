@@ -3,6 +3,8 @@
 // npm run seed:demo -w server -- --apply              writes (photos too, when Cloudinary keys are set)
 // npm run seed:demo -w server -- --apply --invite you@example.com:staff:PB-KAPURTHALA:ROADS
 //                                                     also a real invite (email:role:CITY_CODE[:DEPT_CODE])
+// npm run seed:demo -w server -- --apply --invite you+desk@example.com:state_officer:PB
+//                                                     a state desk takes a state code; it signs in by email code
 // npm run seed:demo -w server -- --remove             counts what --remove --yes would delete
 // npm run seed:demo -w server -- --remove --yes       deletes the demo data and its photos
 // Refuses NODE_ENV=production unless --allow-production. Exit codes: 0 done, 1 error.

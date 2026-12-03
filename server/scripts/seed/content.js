@@ -17,7 +17,8 @@ export const PLACES = [
   { pin: "781001", cityCode: "AS-KAMRUP", name: "Guwahati" },
   { pin: "682011", cityCode: "KL-ERNAKULAM", name: "Kochi" },
   { pin: "160017", cityCode: "CH-CHANDIGARH", name: "Chandigarh" },
-  { pin: "144401", cityCode: "PB-KAPURTHALA", name: "Phagwara" },
+  // `escalated`: its overdue ticket has gone all the way to the Punjab desk (M7-STATE).
+  { pin: "144401", cityCode: "PB-KAPURTHALA", name: "Phagwara", escalated: true },
 ];
 
 /** M6-AREA showcase: Mumbai's potholes in 400001 go to Roads South instead of the city's Roads. */
@@ -123,6 +124,7 @@ export const NOTES = {
 export const BLOG = [
   {
     slug: "how-to-report-a-problem-well",
+    tags: ["guide"],
     scope: "india",
     cover: "cover_report_well",
     title: "How to report a problem well",
@@ -132,6 +134,7 @@ export const BLOG = [
   },
   {
     slug: "what-the-deadline-on-your-ticket-means",
+    tags: ["guide"],
     scope: "india",
     cover: "cover_deadline",
     title: "What the deadline on your ticket means",
@@ -142,6 +145,7 @@ export const BLOG = [
   },
   {
     slug: "punjab-keep-the-drains-clear-this-monsoon",
+    tags: ["drainage", "guide"],
     scope: "state",
     stateCode: "PB",
     cover: "cover_punjab_drains",
@@ -149,9 +153,20 @@ export const BLOG = [
     excerpt: "Blocked roadside drains flood streets within an hour of rain. Report them early.",
     body: "Plastic and silt block roadside drains long before the first heavy rain.\n\n## Report before it floods\nA blocked drain reported in June is cleared before July's rain.\n\n## What to send\nA photo of the blocked stretch and the pin at its lowest point, where water collects.",
     alt: "A grassy roadside drain beside a highway",
+    // M7-EMBED: a drain report from the demo data, shown live inside the post.
+    ticket: { key: "demo-144401-1", intro: "Here is a drain report from Phagwara you can follow:" },
+    poll: {
+      question: "What goes wrong with the drain on your street?",
+      options: [
+        "It is blocked with plastic",
+        "Its cover is broken or missing",
+        "It floods after rain",
+      ],
+    },
   },
   {
     slug: "maharashtra-pothole-season",
+    tags: ["pothole", "update"],
     scope: "state",
     stateCode: "MH",
     cover: "cover_maharashtra_potholes",
@@ -162,6 +177,7 @@ export const BLOG = [
   },
   {
     slug: "kerala-sort-your-waste",
+    tags: ["garbage", "guide"],
     scope: "state",
     stateCode: "KL",
     cover: "cover_kerala_waste",
@@ -172,6 +188,7 @@ export const BLOG = [
   },
   {
     slug: "phagwara-new-street-lights-on-banga-road",
+    tags: ["streetlight", "announcement"],
     scope: "pincode",
     pincode: "144401",
     stateCode: "PB",
@@ -183,6 +200,7 @@ export const BLOG = [
   },
   {
     slug: "mumbai-fort-potholes-go-to-roads-south",
+    tags: ["pothole", "update"],
     scope: "pincode",
     pincode: "400001",
     stateCode: "MH",
@@ -194,6 +212,7 @@ export const BLOG = [
   },
   {
     slug: "delhi-report-water-leaks-early",
+    tags: ["water_leak", "guide"],
     scope: "pincode",
     pincode: "110001",
     stateCode: "DL",
