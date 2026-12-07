@@ -5,7 +5,7 @@ argument-hint: <prompt-file> <step-number>
 
 You are running ONE step of a Nivaran prompt file.
 
-1. Open `docs/prompts/$1`. Read only these parts: the "Common rules" section and the section headed `## Step $2`.
+1. Open `docs/prompts/$0`. Read only these parts: the "Common rules" section and the section headed `## Step $1`.
    Do not read or start any other step.
 2. If the step is tagged `[PLAN FIRST]` or `[CHECKPOINT]`, or it will touch more than 3 files, write the plan
    (files, what changes, tests to add, risks, what you will NOT change) and STOP. Wait for my "go".
